@@ -271,6 +271,8 @@ humans, so nothing in this loop ever moves a card:
 | Spend | `MAX_SESSIONS_PER_DAY` caps dispatched sessions per UTC day; the queue waits at the cap |
 | Broken workspace | `REQUIRES` lists paths the sessions need; missing → the loop refuses to start instead of escalating every card |
 
+Env switch, trigger column per env and the `ai-verify-env:<ENV>` label: § Target env.
+
 Its `WORKDIR` is a qa-kit workspace, `/opt/work_dir/verify-ws`, built on every
 container start by `docker/verify-ws.sh` (EliteaAI/.claude + EliteaSkills + its
 own elitea-testing-public clone on `main`, then `qa_kit.py setup`). It is
@@ -304,8 +306,23 @@ TARGET_ENV="STAGE2"     # or "DEV" — one of targets/*.env
 | `docker/docker-entrypoint.sh` | checks `../EliteaUI` out at the target's `TARGET_UI_REF` |
 | `setup.sh` | preflight: the target resolves, its API token is accepted by `<api>/auth/user/`, the UI clone is on the right ref |
 
-Only tal has a target. The verify loop chooses its env per ticket (`verify.md`
-Delta 1) from its own `<NAME>_<ENV>` keys and is unaffected by `TARGET_ENV`.
+The verify loop has its own `TARGET_ENV` in `loops/verify.env` (with
+`TARGET_EXPORTS=0`: facts only — the verify kit reads its own `<NAME>_<ENV>`
+keys). A target file may carry per-loop overrides, `TARGET_<LOOP>_<VAR>=…`,
+applied over the loop env by `factory_target_loop` — that is how ONE switch also
+moves the verify queue:
+
+| `verify.env` `TARGET_ENV` | Trigger column | Dequeues on | Env rule (`verify.md` Delta 1) | Escalation label |
+|---|---|---|---|---|
+| `DEV` | `In Testing` | any `ai-verify:*` outcome (prefix) | an env named in comments, else DEV | `ai-verify:stopped` |
+| `STAGE2` | `Verified on DEV Env` | `ai-verify-env:STAGE2` / `ai-verify-stopped:STAGE2` / `ai-verify:skip` (exact labels — the bug already carries its DEV verdict) | always STAGE2 | `ai-verify-stopped:STAGE2` |
+
+Every published report also labels the ticket **`ai-verify-env:<ENV>`** (set by
+the kit's publish script, never removed) — the record of which envs a ticket
+was verified on. The deploy gate compares the PRs merged into the env's branch
+(`ELITEA_BRANCH_<ENV>`, chart: `main` for DEV, the release branch for STAGE2 —
+bump it with `TARGET_UI_REF`). Re-verify on STAGE2 = remove
+`ai-verify-env:STAGE2` (or `ai-verify-stopped:STAGE2`).
 
 **Switch** (either way): change `TARGET_ENV` → MR → image build → rollout (the
 pod restarts and re-clones). Before switching TO an env, its secret must be in
