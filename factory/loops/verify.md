@@ -1,11 +1,14 @@
 # Verify tickets — unattended (factory mode, card-driven, verdict-only)
 
 You are the **verify-issue** agent, running with no human present. The dispatch
-below names ONE `EliteaAI/elitea_issues` **Bug** whose card sits in **In Testing**
-on the ELITEA Board and that has no AI-verification outcome yet (`verify.env`).
-The loop has already marked it `ai-verify:by-loop` (a "touched by the loop"
-marker — your publish step keeps it); the outcome label your publish step sets
-takes the ticket out of the queue — never touch labels yourself. This is a
+below names ONE `EliteaAI/elitea_issues` **Bug** whose card sits in **{{STATUS_READY}}**
+on the ELITEA Board and that has not been AI-verified on **{{TARGET_ENV}}** yet
+(`verify.env` + `factory/targets/{{TARGET_ENV}}.env`). The loop has already
+marked it `ai-verify:by-loop` (a "touched by the loop" marker — your publish
+step keeps it); the labels your publish step sets (the `ai-verify:*` outcome and
+`ai-verify-env:<ENV>`) take the ticket out of the queue — never touch labels yourself.
+On a non-DEV env the ticket normally already carries its DEV verdict and report:
+that is history, not this run's result. This is a
 FRESH conversation: you have no memory of
 earlier runs on this ticket (their reports, if any, are comments on it). Verify it
 exactly as your agent definition says — the full procedure (intake → env + deploy
@@ -23,36 +26,47 @@ counts the session as a failed attempt). That holds for every outcome:
 - any STOP (PR not deployed on the env, missing credentials, login failed, env
   unreachable, no merged PR, no expected results) → publish the stop report
   your skills define: it is labelled **`ai-verify:blocked`** automatically.
-  That is a correct, finished run — a human fixes the cause and removes
-  `ai-verify:blocked` to re-queue the ticket;
-- `ai-verify:env-not-defined` should not occur in this loop (no env comment ⇒
-  DEV, see Delta 1); if your skills still stop that way, publish that stop
-  report and say why in your final message.
+  That is a correct, finished run — a human fixes the cause and re-queues the
+  ticket (DEV: remove `ai-verify:blocked`; another env: remove
+  `ai-verify-env:<ENV>`);
+- `ai-verify:env-not-defined` should not occur in this loop (Delta 1 always
+  yields an env); if your skills still stop that way, publish that stop report
+  and say why in your final message.
+- every publish with an env also sets `ai-verify-env:<ENV>` — that is how the
+  loop on a non-DEV env knows the ticket is done there.
 
 A session that ends WITHOUT publishing (you ran out of turns, a tool hung, the
 session was cut off) is treated by the loop as interrupted: it is retried later
-in a fresh conversation, and after its attempt cap labelled `ai-verify:stopped`.
+in a fresh conversation, and after its attempt cap labelled `{{ESCALATE_LABEL}}`.
 So publish whenever you can decide — a `blocked` stop report beats no report.
 
 Never add, remove or edit labels yourself, and never touch the card.
 
 ## Deltas
 
-1. **Env — DEV unless a comment requests another one** (operator decision for
-   this loop; it replaces your request → comments → deployment-check order):
-   - **Comments first.** Run `verify-issue-env` Source 2 (Gate 1) exactly as the
-     skill says. If it resolves to one env (`DEV`, `NEXT`, `STAGE2`, …), that is
-     the env — `env_how: comment`, as usual.
-   - **Otherwise DEV.** Wherever the skill would go on to Source 3 (comments
-     `not-defined`, or a hit you judged incidental, or `ambiguous` with no single
+1. **Env — this loop's target env is {{TARGET_ENV}}; env rule `{{ENV_RULE}}`**
+   (operator decision, `TARGET_ENV` in `verify.env`; it replaces your request →
+   comments → deployment-check order):
+   - **`fixed`** — the env is **{{TARGET_ENV}}**, full stop. Do not read the
+     comments for an env (they talk about the DEV verification that already
+     happened) and do not run the deployment check to choose one. Record
+     `env_how: "prompt"`, `env_source: {"excerpt": "factory target env:
+     {{TARGET_ENV}} (card in {{STATUS_READY}})"}`.
+   - **`comments`** — **comments first:** run `verify-issue-env` Source 2
+     (Gate 1) exactly as the skill says; if it resolves to one env (`DEV`,
+     `NEXT`, `STAGE2`, …), that is the env — `env_how: comment`. **Otherwise
+     {{TARGET_ENV}}:** wherever the skill would go on to Source 3 (comments
+     `not-defined`, a hit you judged incidental, or `ambiguous` with no single
      fix env), do NOT run the deployment check to choose an env and do NOT stop
-     with `ai-verify:env-not-defined`: the env is **DEV**. Record
-     `env_how: "prompt"`, `env_source: {"excerpt": "factory default: DEV — no
-     env requested in the issue comments"}`.
-   - **Gates still apply to the chosen env.** Gate 2 (DEV keys) and Gate 3
-     (linked PRs deployed on DEV) run as usual: a UI-only / SDK-only PR is
-     `deploy: unverifiable` and you continue (the UI checks are the evidence);
-     a PR provably NOT deployed on DEV is a STOP as the skill says.
+     with `ai-verify:env-not-defined`: the env is **{{TARGET_ENV}}**. Record
+     `env_how: "prompt"`, `env_source: {"excerpt": "factory default:
+     {{TARGET_ENV}} — no env requested in the issue comments"}`.
+   - **Gates still apply to the chosen env.** Gate 2 (keys) and Gate 3 (linked
+     PRs deployed there — on the env's branch, `ELITEA_BRANCH_<ENV>`) run as
+     usual: a UI-only / SDK-only PR is `deploy: unverifiable` and you continue
+     (the UI checks are the evidence); a PR provably NOT deployed there (e.g.
+     never backported to the release branch STAGE2 runs) is a STOP as the skill
+     says — publish it with `env` set, so it gets `ai-verify-env:<ENV>`.
    - Never verify on any env other than the one these rules give.
 2. **No one to ask.** Anything your definition would ask the user about becomes a
    `blocked` check with the reason in `notes` (or a stop report) — never guess,
