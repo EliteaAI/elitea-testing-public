@@ -3,12 +3,56 @@
 > Scout-generated 2026-07-10. Update when the framework, run commands, or
 > conventions change. Analyst and implementer read this before touching tests.
 >
-> **2026-10 cut-over — one target, the DEV env.** Analysis, implementation and
-> every gate run against **`https://dev.elitea.ai` as deployed**, with **ladder
+> **2026-10 cut-over — one target env, as deployed.** Analysis, implementation and
+> every gate run against **the factory's target env as deployed** (§ Target env —
+> DEV by default, STAGE2 when the factory is switched there), with **ladder
 > locators** (§ Locator policy). Where a dated entry below (merge-gate corollaries,
 > § Unconfirmed ledger) describes a run against a local dev server or a
 > testid-only rule, it is **history** — keep it for the mechanism it records, do
-> not follow it as procedure.
+> not follow it as procedure. Where an entry says "DEV", read "the target env".
+
+## Target env (single source — every other doc defers here)
+
+The loop has **one** target env at a time: a deployed ELITEA env, never a locally
+served UI. Which one is an **operator switch, not an agent decision**:
+
+| Session | The target env is | Set by |
+|---|---|---|
+| Factory (tal loop, unattended) | `$FACTORY_TARGET_ENV` — `DEV` or `STAGE2` | `TARGET_ENV` in the factory's `factory/loops/tal.env`; the loop exports `ELITEA_URL`, `ELITEA_API_BASE`, `APP_PREFIX`, `ELITEA_PROJECT_ID`, `ELITEA_TEAM_PROJECT_ID`, `USERS_TEAM_PROJECT_ID`, `PUBLIC_PROJECT_ID`, `ELITEA_API_TOKEN`, `TEST_USER_*` and `FACTORY_TARGET_ENV` / `FACTORY_TARGET_APP_URL` / `FACTORY_TARGET_UI_REF` / `FACTORY_TARGET_BUG_ENV` into every session |
+| Interactive (a human's machine) | whatever `ELITEA_URL` in `automation/.env.test` points at — DEV unless the operator says otherwise | the operator |
+
+Known envs (facts; the factory's `factory/targets/<ENV>.env` is authoritative):
+
+| Env | App URL | Private project | Team project | EliteaUI ref it ships | `bug-env:*` label |
+|---|---|---|---|---|---|
+| `DEV` | `https://dev.elitea.ai/app` | 575 | 470 "Elitea Automation" (users tests: 400 "UI Testing") | `main` | `bug-env:DEV` |
+| `STAGE2` | `https://stage2.elitea.ai/app` | 100 | 48 "Elitea Automation" (users tests: 48) | the current release branch (e.g. `release/2.0.9`) | `bug-env:STAGE` |
+
+Rules every role follows:
+
+- **Name it, don't assume it.** Resolve the env once per session:
+  `echo "${FACTORY_TARGET_ENV:-?} ${ELITEA_URL}"` (from `automation/`,
+  `../.venv/bin/python -c 'from config import settings; print(settings.app_base_url)'`).
+  Wherever a doc, skill, memory or AFS says "DEV" / `dev.elitea.ai` as *the target*,
+  read **the target env** and its URL. Dated records that measured something on
+  `dev.elitea.ai` stay true as history — they are not instructions to go there.
+- **Never retarget a run yourself** — no editing `automation/.env.test`, no exporting
+  another `ELITEA_URL` mid-session. A wrong env is a `question` for the operator.
+- **Browser auth for the target:** `cd automation && ../.venv/bin/python scripts/storage_state.py`
+  (writes `.playwright-mcp/target-storage-state.json` for the env `ELITEA_URL` names;
+  `scripts/dev_storage_state.py` is a kept alias).
+- **Frontend source = the ref the target ships**: `${FACTORY_TARGET_UI_REF:-main}` in
+  `../EliteaUI` (`main` for DEV, the release branch for STAGE2) — read it with
+  `git show origin/<ref>:<path>`; never `main` when the target is STAGE2.
+- **Ids differ per env.** Never hardcode a project / toolkit / entity id — read it from
+  `settings` (`elitea_project_id`, `elitea_team_project_id`, `users_team_project_id`,
+  `public_project_id`) or create the entity in the test.
+- **Bugs found on the target are filed as that env**: environment line = the target's
+  URL, label `bug-env:${FACTORY_TARGET_BUG_ENV}` (STAGE2 → `bug-env:STAGE`).
+- **Switching back** (STAGE2 → DEV) changes nothing in this repo: tests landed while the
+  target was STAGE2 are green on STAGE2's release build; DEV runs ahead of it, so a
+  test that later fails on DEV is ordinary drift (`adjust-automated-test`), not a
+  regression of the landing.
 
 ## Framework
 
@@ -31,14 +75,14 @@ All from `automation/` (cwd matters — `pytest.ini`, `conftest.py`, `.env.test`
   `HEADLESS=true` for quiet runs. CI-on-deployed-envs uses the GHA workflows
   (`.github/workflows/test-ui-*.yml`) — not the local loop's concern.
 - **Local verification gate:** there is no CI before `main`; a test must run
-  green from this machine against the **DEV env** (`ELITEA_URL=https://dev.elitea.ai`,
-  `APP_PREFIX=/app` in `automation/.env.test`) before review — that is the
+  green from this machine against the **target env** (§ Target env — `ELITEA_URL` /
+  `APP_PREFIX=/app`) before review — that is the
   *implementer's* gate. The *merge* gate is separate and stricter — see § Merge gate.
-  **DEV is the only target** — never point a run at a local dev server.
-- **Browser exploration (Playwright MCP) on DEV:** the analyst/implementer MCP starts
-  with `--isolated --storage-state .playwright-mcp/dev-storage-state.json`. Refresh
+  **The target env is the only target** — never point a run at a local dev server.
+- **Browser exploration (Playwright MCP) on the target env:** the analyst/implementer MCP starts
+  with `--isolated --storage-state .playwright-mcp/target-storage-state.json`. Refresh
   that file at the start of every session, before the first browser call —
-  `cd automation && ../.venv/bin/python scripts/dev_storage_state.py` (Keycloak
+  `cd automation && ../.venv/bin/python scripts/storage_state.py` (Keycloak
   sessions expire; the script prints only path/cookie-count/origin, never values).
 
 ## Merge gate (the section the workflow skill defers to — N and semantics)
@@ -104,7 +148,7 @@ All from `automation/` (cwd matters — `pytest.ini`, `conftest.py`, `.env.test`
 - `automation/pages/` — page objects (one class per page; `base_page.py` common nav)
 - `automation/components/` — reusable UI component helpers
 - `automation/fixtures/` + `conftest.py` — fixtures, `auth_state` (Keycloak API login
-  on DEV), screenshots on failure
+  on the target env), screenshots on failure
 - `automation/api/` — API clients: generic `APIClient` uses Bearer token;
   entity clients (`ConversationAPI`, `AgentAPI`) use cookie auth from browser state
 - `automation/utils/` — helpers grouped by topic
@@ -177,14 +221,14 @@ states the policy and who owns what. See also `.agents/role-overrides.md`._
 
 ### One target, one locator source
 
-**Everything in this project's test loop targets the DEV env as deployed**
-(`https://dev.elitea.ai`, `APP_PREFIX=/app`). The DEV DOM is the only ground truth
-for a locator: if DEV serves a `data-testid`, use it; otherwise take the next
+**Everything in this project's test loop targets the target env as deployed**
+(§ Target env — DEV or STAGE2, `APP_PREFIX=/app`). The target env's DOM is the only
+ground truth for a locator: if it serves a `data-testid`, use it; otherwise take the next
 ladder rung that is unique and record a `suggested_testid=` hint. One squash commit
 per batch on `main`, pushed by the lead after review + gate, in this repo.
 
 A missing testid is **not** work — it is a hint on a lower rung. Nothing in the
-loop waits on a frontend change, and no test ever depends on a testid DEV does not
+loop waits on a frontend change, and no test ever depends on a testid the target env does not
 already serve.
 
 > Converting those hints into real testids is a separate, on-request process with
@@ -195,9 +239,9 @@ already serve.
 
 ### The ladder
 
-First rung that **uniquely and stably** identifies the element **on DEV** wins:
+First rung that **uniquely and stably** identifies the element **on the target env** wins:
 
-1. `testid=` — the element already carries a `data-testid` on DEV (the UI team and
+1. `testid=` — the element already carries a `data-testid` on the target env (the UI team and
    past migrations keep adding them — always check first)
 2. `role=` + `name=` — ARIA role + stable accessible name
 3. `label=` — form control with `<label>` / `aria-label`
@@ -270,7 +314,7 @@ the change.
 
 ## Hooks & fixtures
 
-- `conftest.py` wires auth (`auth_state` — Keycloak on DEV via
+- `conftest.py` wires auth (`auth_state` — Keycloak on the target env via
   `input[name="username"]`), screenshot-on-failure,
   report paths (JUnit XML + HTML paths set there, not pytest.ini).
 - AI responses arrive over WebSocket ~2s after send — use condition waits

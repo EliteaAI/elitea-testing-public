@@ -51,7 +51,7 @@ cd ../EliteaUI && git status --short && git fetch origin && git branch --show-cu
 - Run `sync-base-branches` for **EliteaUI** (and `elitea_assistant` if any ledger row lives in a
   Support-Assistant page object) — merge `origin/main` into `automation/testids`, testid-loss guard, push.
   Never rebase or force-push.
-- Refresh DEV auth: `cd automation && ../.venv/bin/python scripts/dev_storage_state.py` (prints path +
+- Refresh DEV auth: `cd automation && ../.venv/bin/python scripts/storage_state.py` (alias `dev_storage_state.py`; prints path +
   cookie count only).
 
 ## Step 1 — Reconcile and plan

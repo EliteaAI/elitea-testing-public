@@ -15,11 +15,11 @@ mcpServers:
       type: stdio
       command: npx
       args: ["@playwright/mcp@latest", "--image-responses", "omit", "--console-level", "error", "--snapshot-mode", "none", "--isolated"]
-  # Phase A — the DEV env as deployed (state file from automation/scripts/dev_storage_state.py).
+  # Phase A — the target env as deployed (state file from automation/scripts/storage_state.py).
   - playwright-dev:
       type: stdio
       command: npx
-      args: ["@playwright/mcp@latest", "--image-responses", "omit", "--console-level", "error", "--snapshot-mode", "none", "--isolated", "--storage-state", ".playwright-mcp/dev-storage-state.json"]
+      args: ["@playwright/mcp@latest", "--image-responses", "omit", "--console-level", "error", "--snapshot-mode", "none", "--isolated", "--storage-state", ".playwright-mcp/target-storage-state.json"]
 metadata:
   authors:
     - Aliaksei Breilian

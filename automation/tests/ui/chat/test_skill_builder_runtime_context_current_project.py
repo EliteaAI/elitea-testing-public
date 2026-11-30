@@ -21,6 +21,7 @@ import allure
 import pytest
 
 from api.client import SkillAPI
+from config import settings
 from pages.chat_page import ChatPage
 
 logger = logging.getLogger(__name__)
@@ -37,7 +38,8 @@ AI_RESPONSE_TIMEOUT = 120_000
 UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
 TOOL_CALL_PREFIX = "Elitea Skills:"
-OTHER_PROJECT_IDS = ("470", "1")  # Elitea Automation, Public
+# Team "Elitea Automation" + Public — ids differ per env (DEV 470/1, STAGE2 48/1).
+OTHER_PROJECT_IDS = (str(settings.elitea_team_project_id), str(settings.public_project_id))
 ACTIVE_PROJECT_NAME = "Private"
 
 

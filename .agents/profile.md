@@ -9,7 +9,8 @@ languages: [python]
 # Elitea Test Automation — project card
 
 Playwright/pytest suite automating onetest TMS cases against the Elitea platform,
-built and verified against the **DEV env as deployed** (2026-10). Locators follow a
+built and verified against **the target env as deployed** (2026-10; DEV or STAGE2 —
+`.agents/testing.md` § Target env). Locators follow a
 ladder (existing testid → role+name → label → css → xpath, each non-testid with a
 `suggested_testid=` hint). **Team goal: drive locator debt to zero** — measured by
 `automation/scripts/locator_inventory.py scan` (locator policy: `.agents/testing.md`).
@@ -29,14 +30,15 @@ UI-only.
 
 ## Environment & access
 
-- **Primary base URL:** `https://dev.elitea.ai` with `APP_PREFIX=/app` — the DEV env as
-  deployed. `ELITEA_URL` / `APP_PREFIX` in `.env.test` control it (template:
+- **Primary base URL:** the target env with `APP_PREFIX=/app` — `https://dev.elitea.ai`
+  (DEV, default) or `https://stage2.elitea.ai` (STAGE2). In factory sessions the loop
+  exports `ELITEA_URL` / `APP_PREFIX` / project ids for it; interactively `.env.test` controls it (template:
   `automation/.env.test.example`).
-- **API base:** `ELITEA_API_BASE` (DEV backend).
-- **Browser exploration auth:** `cd automation && ../.venv/bin/python scripts/dev_storage_state.py`
+- **API base:** `ELITEA_API_BASE` (the target env's backend).
+- **Browser exploration auth:** `cd automation && ../.venv/bin/python scripts/storage_state.py`
   at session start — writes the Playwright MCP storage state (Keycloak sessions expire).
-- **DEV is the only target.** Nothing is built or served locally; `next.elitea.ai` /
-  stage envs stay CI's job.
+- **One target at a time** (`.agents/testing.md` § Target env). Nothing is built or served
+  locally; the other deployed envs stay CI's job.
 
 ### Repo access map
 
@@ -44,7 +46,7 @@ UI-only.
 |---|---|---|
 | `EliteaAI/elitea-testing-public` | admin | this repo — tests, tracker, board. The only repo work is committed to |
 | `EliteaAI/onetest-ai-tm-Elitea` | admin | TMS — cases, runs, defects |
-| `EliteaAI/EliteaUI` | read | frontend source — **read-only reference**, grepped on `main` to answer "how is this control wired as DEV ships it". Never edited, never built, never run |
+| `EliteaAI/EliteaUI` | read | frontend source — **read-only reference**, grepped at the target env's ref (`main` for DEV, the release branch for STAGE2) to answer "how is this control wired as the target env ships it". Never edited, never built, never run |
 
 ### Roles & sample users
 
@@ -70,7 +72,7 @@ Identity rule below excludes from `gh` tracker writes. Neither is a tracker iden
 - **Project / board key**: `EliteaAI/elitea-testing-public` + GitHub Projects board **#9** (owner `EliteaAI`)
 - **URL**: https://github.com/EliteaAI/elitea-testing-public/issues · https://github.com/orgs/EliteaAI/projects/9
 - **Board status machine**: `Todo` → `Approved` (HUMAN-ONLY) → `In Progress` →
-  **`Ready`** (agent-terminal: batch reviewed APPROVED, gated 3× on DEV, pushed to
+  **`Ready`** (agent-terminal: batch reviewed APPROVED, gated 3× on the target env, pushed to
   `main` by the lead as ONE commit carrying its ledger sync + records, TMS back-write
   done, closure record with *verified*
   facts posted, issue OPEN, awaiting human acceptance) → `Done` (HUMAN-ONLY: a human
@@ -163,12 +165,12 @@ Identity rule below excludes from `gh` tracker writes. Neither is a tracker iden
   `expect.soft()` with ticket linked; blocking defect → natural fail + `blocked`
 - **Two trackers, two purposes** — do not conflate:
   - *This repo's `bug` issues* (`EliteaAI/elitea-testing-public`) — the lightweight,
-    filed-during-analysis defect notes above (observed on DEV since 2026-10). **Unchanged — stays light;
-    analysis is not distracted by DEV verification.**
+    filed-during-analysis defect notes above (observed on the target env since 2026-10). **Unchanged — stays light;
+    analysis is not distracted by target-env verification.**
   - *Application-bug tracker* `EliteaAI/elitea_issues` — the externally-visible tracker
-    the dev team reads. A defect reaches it only after DEV verification + an explicit ask.
+    the dev team reads. A defect reaches it only after verification on the target env + an explicit ask.
 - **Escalation path (know it exists; act only on an explicit ask).** A confirmed bug
-  (DEV-verified via the `reproduce-elitea-bug` skill, verdict `repro:confirmed`) is
+  (verified on the target env via the `reproduce-elitea-bug` skill, verdict `repro:confirmed`) is
   escalated to `elitea_issues` via the `file-app-bug` skill — **ONLY on an explicit
   user request.** Agents NEVER file to `elitea_issues` on their own initiative: surface
   the confirmed bug and the escalation option, and wait. The *procedure* lives in those
@@ -206,7 +208,7 @@ there is no PR: this is the **landing** policy.)_
   batch trunk `tests/batch-<slug>` is cut from a fresh `origin/main` and lands as
   **one squash commit per batch** (a single case = a batch of one).
 - **Merge policy**: **direct push by the lead — no PR, no human merge.** Once every
-  unit is review-APPROVED and the lead's own 3× DEV gate on the trunk is green, the
+  unit is review-APPROVED and the lead's own 3× gate on the target env is green on the trunk, the
   lead squash-lands the trunk on `main` and runs `env -u GITHUB_TOKEN git push origin
   main` (`.agents/role-overrides.md` § Orchestrator slot — *Landing a batch*). Only the
   lead pushes `main`; never `--force`, never a rebase. There is NO CI before `main`;

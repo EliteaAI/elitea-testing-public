@@ -57,13 +57,16 @@ dispatch. The method below does not change; **your own slot contract does.** So:
    diagnose against `origin/main` (the base branch — there is no long-lived automation
    branch to merge into). Guard first — never move a checkout under another agent's
    in-flight work. Then `git fetch origin` in the read-only frontend-source reference
-   clone, so what you read there is the product as DEV ships it (`origin/main`).
-2. **Diagnose on DEV — always.** Every test on `main` targets the DEV env as
-   deployed (`https://dev.elitea.ai`, `APP_PREFIX=/app`; Keycloak login,
-   `TEST_USER_EMAIL`/`_PASSWORD` from `.env.test`, field `input[name="username"]`).
-   Refresh the browser auth first: `cd automation && ../.venv/bin/python
-   scripts/dev_storage_state.py`.
-3. **Reproduce** on DEV, clean process:
+   clone, so what you read there is the product as the target env ships it
+   (`origin/${FACTORY_TARGET_UI_REF:-main}` — `main` for DEV, the release branch for STAGE2).
+2. **Diagnose on the target env — always.** Every test on `main` targets the target env
+   as deployed (`.agents/testing.md` § Target env — DEV `https://dev.elitea.ai` or STAGE2
+   `https://stage2.elitea.ai`, `APP_PREFIX=/app`; Keycloak login, `TEST_USER_EMAIL`/`_PASSWORD`,
+   field `input[name="username"]`). Refresh the browser auth first: `cd automation &&
+   ../.venv/bin/python scripts/storage_state.py`. A test landed while the target was the
+   other env may fail only from env drift (DEV runs ahead of STAGE2's release build) —
+   say which env it was gated on (its landing commit / closure record) in the diagnosis.
+3. **Reproduce** on the target env, clean process:
    ```bash
    cd automation && HEADLESS=true ../.venv/bin/pytest <node-id> -v -p no:cacheprovider
    ```

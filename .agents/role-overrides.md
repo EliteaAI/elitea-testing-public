@@ -4,8 +4,8 @@ _This is the bundle's designed override channel. Where anything here conflicts
 with a skill's **defaults or examples** — including the
 `test-automation-workflow` "UI example" locator ladder — **this file wins.**
 Seeded by scout 2026-07-14 after the framework-alignment audit. **Locator policy
-rewritten 2026-10 (dev-targeted factory):** tests are built against DEV with a
-locator ladder, in this repo alone. This supersedes the PR #23 "testid-only"
+rewritten 2026-10 (dev-targeted factory):** tests are built against the target env
+(DEV or STAGE2 — `.agents/testing.md` § Target env) with a locator ladder, in this repo alone. This supersedes the PR #23 "testid-only"
 ruling and every memory/AFS built on it._
 
 > ⚠️ **Delivery: this file reaches agents ONLY via the `@`-import block in
@@ -19,9 +19,10 @@ ruling and every memory/AFS built on it._
 
 ## Every role — locator policy (the #1 override)
 
-**Tests target the DEV env as deployed and use a locator LADDER; nothing outside
+**Tests target the target env as deployed (`.agents/testing.md` § Target env — DEV or
+STAGE2) and use a locator LADDER; nothing outside
 this repo is ever changed to make a locator work.** The ladder is: existing testid
-on DEV → `role`+`name` → `label` → stable `css` → declared `xpath`, every
+on the target env → `role`+`name` → `label` → stable `css` → declared `xpath`, every
 non-testid declaration carrying `suggested_testid=`. The
 `test-automation-workflow` example ladder (which puts role first and allows text)
 does **not** apply — this one does.
@@ -61,7 +62,7 @@ back-write (another repo) and the closure record follow, in the **same session**
 (`.agents/workflow.md` § After landing). Who may push `main`, and when:
 
 - **The lead (`test-automation-lead`) only**, and only a batch whose every unit is
-  reviewer-`APPROVED` and whose trunk passed the lead's own 3× DEV gate — **one
+  reviewer-`APPROVED` and whose trunk passed the lead's own 3× gate on the target env — **one
   commit per batch, nothing after it.** No separate ledger, memory or daily-log
   commits on `main`.
 - **Nobody else pushes `main`** — not the analyst, implementer, reviewer,
@@ -112,10 +113,11 @@ declaring UI behavior broken, exhaust, in order:
 4. **Blur the field** (Tab out) — some inputs commit on blur.
 5. **Compare with the nearest working analog** in the app (e.g. how does the
    Agents list search behave?).
-6. **Read the frontend source — this is the decisive step.** Read it *as DEV
-   ships it*, i.e. on `origin/main`, from the read-only reference clone:
-   `cd ../EliteaUI && git fetch origin && git grep -n "<placeholder or label text>" origin/main -- src/`
-   then `git show origin/main:<path>`. An `onChange` handler that filters = live
+6. **Read the frontend source — this is the decisive step.** Read it *as the target
+   env ships it*, i.e. on `origin/${FACTORY_TARGET_UI_REF:-main}` (`main` for DEV, the
+   release branch for STAGE2), from the read-only reference clone:
+   `cd ../EliteaUI && git fetch origin && R="origin/${FACTORY_TARGET_UI_REF:-main}" && git grep -n "<placeholder or label text>" "$R" -- src/`
+   then `git show "$R":<path>`. An `onChange` handler that filters = live
    filtering; `onKeyDown` + `Enter` or an `onClick={onSearch}` button = explicit
    activation. (Worked example: #44 — SearchBar.jsx activates on Enter/icon-click,
    not on typing.) This is a lookup, not a work surface: read the ref, never
@@ -142,7 +144,7 @@ The `pylon_main` `shared` plugin hosts:
 - `GET /shared/openapi/?all=true` — raw OpenAPI JSON (`?plugins=a,b` filters)
 - `GET /swagger/?all=true` — Swagger UI
 
-Same base URL as the app under test — the DEV env (`https://dev.elitea.ai`).
+Same base URL as the app under test — the target env (`$ELITEA_URL`).
 
 **Procedure when a UI action produces a 4xx/5xx:**
 1. Note the endpoint + full query/body from Playwright MCP's network capture.
@@ -156,7 +158,7 @@ Same base URL as the app under test — the DEV env (`https://dev.elitea.ai`).
      → backend bug. Quote the spec row.
    - **Undocumented endpoint (spec silent)** → say so explicitly; classify by
      the response body's error text plus the calling code — grep the frontend
-     source on `origin/main` for the endpoint string and read the RTK-Query
+     source on the target env's ref (step 6 above) for the endpoint string and read the RTK-Query
      slice, the same read-only lookup as step 6 of the ladder above. The
      `public_application` vs `application` split in `applications.js` is the
      canonical example — bare `/pipelines/all/{id}` without `?viewMode=owner`
@@ -199,10 +201,11 @@ lookup), never replace it.
   On "ref not found" / "not an input" / timeout: re-snapshot and retarget — never
   escalate to `browser_evaluate`/`run_code`, EXCEPT the documented overlay quirks
   (qa-engineer memory: e.g. Support Assistant launcher needs a JS-evaluate click).
-- **Session start: refresh the DEV storage state** —
-  `cd automation && ../.venv/bin/python scripts/dev_storage_state.py` — before the
+- **Session start: refresh the target-env storage state** —
+  `cd automation && ../.venv/bin/python scripts/storage_state.py` — before the
   first browser call. The MCP runs `--isolated --storage-state
-  .playwright-mcp/dev-storage-state.json`; a stale file lands you on the Keycloak
+  .playwright-mcp/target-storage-state.json` (the script also writes the legacy
+  `dev-storage-state.json` with the same content); a stale file lands you on the Keycloak
   login page. Never type credentials into the browser, never print the file.
 - **Browser-driving Bash commands: timeout=600000 (10 min)** — the 120s default
   false-fails on Keycloak + SPA navigation + WebSocket AI waits (2–30s).
@@ -234,10 +237,10 @@ Plain branching, **one thing at a time**, no concurrent checkouts. Never create 
 
 ## Analyst slot (qa-engineer)
 
-- **Handles Reference = one row per element, verified on DEV at analysis time**
-  (Playwright MCP snapshot/DOM of `https://dev.elitea.ai`): `rung` | `handle` |
-  `suggested_testid` | `provenance`. Provenance is `testid on DEV ✓` (rung 1 — use
-  it) or `ladder — no testid on DEV` with the rung you verified **unique** on the
+- **Handles Reference = one row per element, verified on the target env at analysis time**
+  (Playwright MCP snapshot/DOM of `$FACTORY_TARGET_APP_URL`): `rung` | `handle` |
+  `suggested_testid` | `provenance`. Provenance is `testid on <ENV> ✓` (rung 1 — use
+  it) or `ladder — no testid on <ENV>` with the rung you verified **unique** on the
   page/scope the test uses. Name the hint as the testid would be named
   (`{section}-{element}-{type}`, call-site section, dynamic `-{}`).
 - **Never spec a testid as work.** `testid needed: …` rows are retired. A missing
@@ -247,18 +250,18 @@ Plain branching, **one thing at a time**, no concurrent checkouts. Never create 
   "the 3rd button" / "last item", raise it as a `question` for the lead rather than
   speccing a positional pick.
 - **State is specced as an attribute/ARIA-state filter, never as a state-dependent
-  handle** (`aria-expanded`, `aria-selected`, `disabled`, or a `data-*` attribute DEV
+  handle** (`aria-expanded`, `aria-selected`, `disabled`, or a `data-*` attribute the target env
   already renders) — never `x-expanded` / `x-collapsed` variants.
 
 ## Implementer slot (test-automation-engineer)
 
-- **Use the AFS rung; climb if DEV allows.** Take the Handles Reference row as the
-  work order; if DEV now serves a testid for it, use `testid=` (rung 1 always wins).
+- **Use the AFS rung; climb if the target env allows.** Take the Handles Reference row as the
+  work order; if the target env now serves a testid for it, use `testid=` (rung 1 always wins).
   Never descend below the AFS rung "for now" — a lower rung than specified is
   escalated to the lead, not shipped.
 - **Your branch in this repo is the only artifact.** Nothing outside it is changed to
-  make a locator work: if DEV does not serve a testid, you drop a rung and write
-  the hint. Every run targets DEV as deployed — never a locally served UI.
+  make a locator work: if the target env does not serve a testid, you drop a rung and write
+  the hint. Every run targets the target env as deployed — never a locally served UI.
 - Locators are class-level `LocatorDescriptor` / `OptionalLocatorDescriptor` /
   `ScopedLocator` fields (or UPPER_CASE `[data-testid="…"]` constants) ONLY — no
   `fallback=`, no `locator=`, nothing built in method bodies, no raw selector
@@ -298,7 +301,7 @@ Plain branching, **one thing at a time**, no concurrent checkouts. Never create 
   (`css-*`, `Mui*-root`) as a `css=` rung; no text that embeds user data, counts or
   the selected model. Import-time validation catches syntax; you catch judgment.
 - **This repo only.** A unit that reaches outside it, or whose locators depend on a
-  testid DEV does not serve yet, is `CHANGES_REQUESTED` — the correct shape is a
+  testid the target env does not serve yet, is `CHANGES_REQUESTED` — the correct shape is a
   lower rung plus a `suggested_testid=` hint.
 - **TMS pair check:** every case-derived test in the diff has BOTH `@pytest.mark.tms`
   and an `@allure.issue` link to its case file, the link's file name carries the
@@ -323,18 +326,21 @@ Plain branching, **one thing at a time**, no concurrent checkouts. Never create 
 ## Orchestrator slot (test-automation-lead)
 
 - **Dispatch-prompt contract:** every analyst, implementer and reviewer dispatch
-  prompt MUST carry the line: *"Target: DEV (`https://dev.elitea.ai`, refresh
-  `scripts/dev_storage_state.py` first). Locator policy: ladder — existing testid →
+  prompt MUST carry the line, with `<ENV>` / `<URL>` = `$FACTORY_TARGET_ENV` /
+  `$FACTORY_TARGET_APP_URL` from your own session env (interactive: the env
+  `ELITEA_URL` names): *"Target: <ENV> (`<URL>`, refresh
+  `scripts/storage_state.py` first; frontend source at `origin/<FACTORY_TARGET_UI_REF>`). Locator policy: ladder — existing testid →
   role+name → label → stable css → declared xpath, every non-testid with
   `suggested_testid=`, class-level only, no positional handles
   (`.agents/testing.md` § Locator policy). Work in this repo only."*
-  The dispatch prompt is the gate — put the policy where it cannot lose.
+  The dispatch prompt is the gate — put the policy where it cannot lose. Never write
+  a literal env your session env does not name (the factory may be on STAGE2 or DEV).
 - **Closure records state verified facts.** The closure record cites the landed
   commit on `main`, the gate result, and the **locator delta** (`locator_inventory.py
   scan` on the pre-landing `origin/main` vs the landed `main`, pasted). Never copy the
   implementer's numbers — re-run the scan yourself.
 - **You own the pre-landing gate AND the landing.** Reviewer `APPROVED` on every unit +
-  your 3× DEV gate on the trunk ⇒ you push the batch to `main`. Nothing less lands.
+  your 3× gate on the target env on the trunk ⇒ you push the batch to `main`. Nothing less lands.
 - Cut every batch trunk (and a batch-of-one case branch) from a freshly fetched
   `origin/main` — there is no base branch to sync. Units inside a batch branch from
   the trunk.

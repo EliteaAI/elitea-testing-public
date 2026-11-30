@@ -53,7 +53,7 @@ repository** — never `git init` it; the sibling layout is load-bearing.
 |---|---|---|---|
 | work repo | `elitea-testing-public/` | GitHub `EliteaAI/elitea-testing-public` (admin) | the **only** repo a case commits to — tests, page objects, AFS, `.claude/`, `.agents/`. You may branch, commit, push, open PRs |
 | TMS | `onetest-ai-tm-Elitea/` | GitHub `EliteaAI/onetest-ai-tm-Elitea` (admin) | case markdown + GitHub-issue executions; the back-write target. Read freely; write only when the task says so |
-| frontend reference | `EliteaUI/` | GitHub `EliteaAI/EliteaUI` (read) | **read-only.** Grepped on `origin/main` to answer "how is this control wired as DEV ships it". Never edited, never built, never run |
+| frontend reference | `EliteaUI/` | GitHub `EliteaAI/EliteaUI` (read) | **read-only.** Grepped on `origin/<the target env's UI ref>` (`main` for DEV, the release branch for STAGE2) to answer "how is this control wired as the target env ships it". Never edited, never built, never run |
 | harness | `../automation_factory/` (outside the workspace) | **GitLab** `gitbud.epam.com/epm-elps/other_services/automation_factory` | the factory image, `run.sh`, loops. Mirrored into the work repo's `factory/`. Remote is typically unreachable from this machine |
 
 **This machine's layout is not the container's.** Here the parent folder holds
@@ -89,13 +89,20 @@ A require-PR rule on `main` would block every batch landing — flag one if you 
 
 ## Target environment
 
-**The factory builds, runs and gates every test against DEV as deployed —
-`https://dev.elitea.ai`, `APP_PREFIX=/app`. That is the only environment in the
-flow.** Nothing is served from this machine for a case. A test is green on the
+**The factory builds, runs and gates every test against ONE target env as
+deployed — DEV (`https://dev.elitea.ai`) or STAGE2 (`https://stage2.elitea.ai`),
+`APP_PREFIX=/app`.** Which one is the operator switch `TARGET_ENV` in the
+factory harness's `factory/loops/tal.env` (env facts in `factory/targets/<ENV>.env`,
+loaded by `factory/target.sh`); a session sees it as `$FACTORY_TARGET_ENV` /
+`$FACTORY_TARGET_APP_URL` / `$FACTORY_TARGET_UI_REF`. "Where does the factory
+point right now?" — answer from that file on the harness's `main` (or the
+session env), never from memory. Switching is a one-line MR to the harness +
+rollout; this repo changes nothing. Single source: `.agents/testing.md` § Target
+env. Nothing is served from this machine for a case. A test is green on the
 env it targets the day it merges, which is why a case waits on no frontend change
 and produces no artifact outside the work repo.
 
-Locators come from the DEV DOM via the ladder: existing testid on DEV →
+Locators come from the target env's DOM via the ladder: existing testid on it →
 `role`+`name` → `label` → stable `css` → declared `xpath`, every non-testid
 declaration carrying `suggested_testid=`, all of them class-level fields. A
 missing testid is a hint on a lower rung — not work, not a blocker. The

@@ -251,7 +251,7 @@ cat > /tmp/issue-body.md <<'EOF'
 - **AFS:** `<path>`
 - **Failure source:** <GHA run | local>
 - **Failure type:** <category>
-- **Environment:** dev.elitea.ai (`/app`)
+- **Environment:** <target env — dev.elitea.ai | stage2.elitea.ai> (`/app`)
 
 ## Failure Evidence
 

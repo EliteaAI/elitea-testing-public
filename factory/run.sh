@@ -58,14 +58,67 @@ for a in "$@"; do
 done
 [ -f "$FACTORY/loops/$LOOP.env" ] || { echo "no such loop: $FACTORY/loops/$LOOP.env"; exit 2; }
 [ -f "$FACTORY/loops/$LOOP.md" ]  || { echo "no loop prompt: $FACTORY/loops/$LOOP.md"; exit 2; }
+# The factory's own board (config.env). A loop env MAY point at another repo +
+# board (TRACKING_REPO / PROJECT_OWNER / PROJECT_NUMBER) — e.g. the verify loop
+# works EliteaAI/elitea_issues on the product board. Per-board/per-repo state
+# (board.json, claims) is then namespaced so it never clobbers the default's.
+HOME_REPO="$TRACKING_REPO"; HOME_BOARD="$PROJECT_OWNER/$PROJECT_NUMBER"
 . "$FACTORY/loops/$LOOP.env"
+TRACKING_REPO="${TRACKING_REPO#/}"; TRACKING_REPO="${TRACKING_REPO%.git}"
+# TARGET_ENV (loop env, e.g. "STAGE2"): the ELITEA env this loop's sessions
+# build and gate tests against. target.sh loads factory/targets/<ENV>.env and
+# exports the test-execution env (ELITEA_URL, ELITEA_API_TOKEN, project ids…)
+# for every session this process starts — loops are separate processes, so
+# another loop's env is untouched. Unknown env or empty secret = refuse to
+# dispatch: a session against the wrong (or no) env burns attempts on every card.
+if [ -n "${TARGET_ENV:-}" ]; then
+  # shellcheck source=target.sh
+  . "$FACTORY/target.sh"
+  factory_target "$TARGET_ENV" \
+    || { echo "[$LOOP] FATAL: target env \"$TARGET_ENV\" not usable (see above) — refusing to dispatch" >&2; exit 2; }
+  echo "[$LOOP] target env: $FACTORY_TARGET_ENV ($FACTORY_TARGET_APP_URL, project $ELITEA_PROJECT_ID, UI ref $FACTORY_TARGET_UI_REF)"
+fi
+# Loop prompts may name the target with {{TARGET_ENV}}, {{TARGET_URL}},
+# {{TARGET_APP_URL}}, {{TARGET_UI_REF}}, {{TARGET_BUG_ENV}} — filled in here,
+# so a prompt never hardcodes an env. A loop without TARGET_ENV leaves them as is.
+loop_prompt() {
+  local t; t="$(cat "$FACTORY/loops/$LOOP.md")"
+  if [ -n "${FACTORY_TARGET_ENV:-}" ]; then
+    t="${t//\{\{TARGET_ENV\}\}/$FACTORY_TARGET_ENV}"
+    t="${t//\{\{TARGET_URL\}\}/$FACTORY_TARGET_URL}"
+    t="${t//\{\{TARGET_APP_URL\}\}/$FACTORY_TARGET_APP_URL}"
+    t="${t//\{\{TARGET_UI_REF\}\}/$FACTORY_TARGET_UI_REF}"
+    t="${t//\{\{TARGET_BUG_ENV\}\}/$FACTORY_TARGET_BUG_ENV}"
+  fi
+  printf '%s' "$t"
+}
 # WORKDIR is MANDATORY: the harness carries no .claude/.agents of its own —
 # skills, agents, rules, hooks and the .agents/* doctrine all live in the work
 # repo — so a session started from here would run with no tooling at all.
 [ -n "${WORKDIR:-}" ] || { echo "[$LOOP] loop sets no WORKDIR — sessions need the work repo's .claude/.agents; set it in $FACTORY/loops/$LOOP.env"; exit 2; }
 cd "$WORKDIR"                                 # where the session runs; writers get their own clone
+# REQUIRES (loop env): paths, relative to WORKDIR, the loop's sessions cannot
+# work without — e.g. an agent a bootstrap step installs. Missing = refuse to
+# start: a loop dispatching into a broken workspace burns MAX_ATTEMPTS
+# sessions per card and then escalates every card in its queue.
+for r in ${REQUIRES:-}; do
+  [ -e "$r" ] || { echo "[$LOOP] FATAL: $WORKDIR/$r is missing (REQUIRES in loops/$LOOP.env) — workspace not bootstrapped; refusing to dispatch" >&2; exit 2; }
+done
 
 STATE="$FACTORY/state"; mkdir -p "$STATE"
+# board.json caches ONE board's ids. The factory's own board keeps the legacy
+# name (setup.sh writes it); a loop on a foreign board gets its own file, or
+# its refresh would hand the default loops another board's ids for their parks.
+if [ "$PROJECT_OWNER/$PROJECT_NUMBER" = "$HOME_BOARD" ]; then
+  BOARD_JSON="$STATE/board.json"
+else
+  BOARD_JSON="$STATE/board-$PROJECT_OWNER-$PROJECT_NUMBER.json"
+fi
+# Claims are per ISSUE NUMBER — numbers repeat across repos (elitea_issues#2405
+# vs elitea-testing-public#2405), so a foreign repo's claims get a repo prefix.
+# The home repo keeps the legacy name: claims in flight survive an upgrade.
+if [ "$TRACKING_REPO" = "$HOME_REPO" ]; then CLAIM_PREFIX="claim-"
+else CLAIM_PREFIX="claim-$(printf '%s' "$TRACKING_REPO" | tr '/' '_')-"; fi
 # Sessions run in WORKDIR, whose own factory/ is a stateless mirror — tell them
 # where the factory that launched them (and its state/board.json) really lives.
 export FACTORY_DIR="$FACTORY"
@@ -82,16 +135,16 @@ echo $$ > "$STATE/loop-$LOOP.pid"
 # POLL (loop env, e.g. "30s", "5m", "1h"): with it set, an empty queue means
 # sleep and check again — the loop keeps watching. Without it, an empty queue
 # ends the run. The wait is plain bash sleep: zero tokens.
-poll_secs() {
-  case "${POLL:-}" in
+dur_secs() { # "30s" | "5m" | "1h" | "42" → seconds; "" → ""
+  case "${1:-}" in
     "")     echo "" ;;
-    *h)     echo $(( ${POLL%h} * 3600 )) ;;
-    *m)     echo $(( ${POLL%m} * 60 )) ;;
-    *s)     echo "${POLL%s}" ;;
-    *)      echo "$POLL" ;;
+    *h)     echo $(( ${1%h} * 3600 )) ;;
+    *m)     echo $(( ${1%m} * 60 )) ;;
+    *s)     echo "${1%s}" ;;
+    *)      echo "$1" ;;
   esac
 }
-POLL_SECS="$(poll_secs)"
+POLL_SECS="$(dur_secs "${POLL:-}")"
 
 # One conversation per issue PER AGENT, forever. The id is DERIVED — never
 # stored anywhere: the same issue always maps to the same conversation for
@@ -164,7 +217,12 @@ board_read_failed() {
 # org or a user; the first kind that answers is cached in state/ (this runs
 # in a command substitution, so a shell variable would not survive the call).
 board_query() { # <status> → raw JSON on stdout, non-zero when the read failed
-  local kind out q="status:\"$1\" $QUERY" known
+  # ONLY_ISSUE adds the number as free text (the filter matches issue numbers):
+  # the read returns only the first 50 cards, so a pinned card deep in a long
+  # column would otherwise never be seen. next_card still filters exactly.
+  # MILESTONE (loop env): only issues in that milestone (by title). The issue
+  # itself is re-checked before dispatch (has_queue_label), as for labels.
+  local kind out q="status:\"$1\" $QUERY${MILESTONE:+ milestone:\"$MILESTONE\"}${ONLY_ISSUE:+ $ONLY_ISSUE}" known
   known=$(cat "$STATE/owner-kind" 2>/dev/null || true)
   for kind in ${known:-organization user}; do
     if out=$(gh api graphql -F o="$PROJECT_OWNER" -F p="$PROJECT_NUMBER" -F q="$q" \
@@ -252,16 +310,31 @@ $n"
   fi
   nums="$ready$active"
   nums="$(echo "$nums" | grep -v '^$' || true)"
+  # ONLY_ISSUE (shell env, pilots/debugging): work just this card, and only
+  # while it is genuinely in the queue — the queue rules still decide.
+  if [ -n "${ONLY_ISSUE:-}" ]; then nums="$(echo "$nums" | grep -x "$ONLY_ISSUE" || true)"; fi
   [ -n "$nums" ] || return 0
   for n in $nums; do
     skip_escalated "$n" && continue
-    has_conversation "$n" && ! is_child "$n" && { echo "$n"; return 0; }
+    in_retry_wait "$n" && continue
+    has_conversation "$n" && ! is_child "$n" && confirm_queued "$n" && { echo "$n"; return 0; }
   done
   for n in $nums; do
     skip_escalated "$n" && continue
-    is_child "$n" || { echo "$n"; return 0; }
+    in_retry_wait "$n" && continue
+    is_child "$n" || { confirm_queued "$n" && { echo "$n"; return 0; }; }
   done
   return 0
+}
+
+# With QUEUE_LABEL, the board search only nominates: dispatch only when the
+# issue itself still carries the label (a card finished seconds ago can still
+# be in the search index). Without QUEUE_LABEL the search result stands.
+confirm_queued() {
+  label_queued || return 0
+  local rc=0
+  has_queue_label "$1" || rc=$?
+  [ "$rc" = 0 ]
 }
 
 # One issue's card on THIS board: "<item id>\t<status>" (empty = no card),
@@ -293,8 +366,8 @@ status_of() {
 # through — the caller must not clear attempts on a card that is still in
 # the queue (that is how a stuck card got a fresh 3 sessions per restart).
 park_card() {
-  local b="$STATE/board.json" row item err="$STATE/board-error-$LOOP.txt"
-  [ -f "$b" ] || { echo "[$LOOP] park: no state/board.json — card stays where it is (run setup.sh)" >&2; return 1; }
+  local b="$BOARD_JSON" row item err="$STATE/board-error-$LOOP.txt"
+  [ -f "$b" ] || { echo "[$LOOP] park: no state/$(basename "$b") — card stays where it is (run setup.sh)" >&2; return 1; }
   row=$(item_of "$1") || { board_read_failed "park #$1"; return 1; }
   item=$(printf '%s\n' "$row" | cut -f1)
   [ -n "$item" ] || { echo "[$LOOP] park: #$1 has no card on board $PROJECT_NUMBER — nothing to park" >&2; return 1; }
@@ -309,7 +382,36 @@ park_card() {
 # Attempts are at the cap: park the card. On success the counter resets (a
 # dragged-back card gets fresh attempts); on failure it stays at the cap so no
 # further session burns on the card — the park is retried next pass instead.
+#
+# ESCALATE_LABEL (loop env): park by LABEL instead of a card move — for a loop
+# whose board it must never write (the product board: cards are moved by
+# humans only). Labelling must take the card out of the queue: either the
+# label is in the loop's QUERY negation (retry = remove it), or — with
+# QUEUE_LABEL — the queue label is removed in the same write (retry = add the
+# queue label again).
+park_label() {
+  local err="$STATE/board-error-$LOOP.txt" rm=()
+  [ -n "${QUEUE_LABEL:-}" ] && rm=(--remove-label "$QUEUE_LABEL")
+  gh issue edit "$1" -R "$TRACKING_REPO" --add-label "$ESCALATE_LABEL" ${rm[@]+"${rm[@]}"} >/dev/null 2>"$err" \
+    || { echo "[$LOOP] park: label write failed: $(head -1 "$err" 2>/dev/null | cut -c1-160) — card stays where it is" >&2; return 1; }
+}
 escalate() {
+  if [ -n "${ESCALATE_LABEL:-}" ]; then
+    local retry_how="remove the label to retry"
+    [ -n "${QUEUE_LABEL:-}" ] && retry_how="add \`$QUEUE_LABEL\` again to retry"
+    [ -n "${QUEUE_EXCLUDE_PREFIX:-}" ] && retry_how="remove \`$ESCALATE_LABEL\` to retry"
+    if park_label "$1"; then
+      gh issue comment "$1" -R "$TRACKING_REPO" \
+        -b "🚫 **Factory** ($AGENT): $MAX_ATTEMPTS sessions ended without a published result (interrupted: crash, restart, network or model-gateway error). Labelled \`$ESCALATE_LABEL\` — a human should look, then $retry_how." \
+        >/dev/null 2>&1 || echo "[$LOOP] #$1: escalation comment failed — card is labelled anyway" >&2
+      clear_attempts "$1"; clear_claim "$1"; mark_escalated "$1"
+      echo "[$LOOP] #$1 → escalated (labelled $ESCALATE_LABEL)."
+    else
+      mark_escalated "$1"
+      echo "[$LOOP] #$1 → label park FAILED: attempts stay at the cap; retried after ${ESCALATE_GRACE:-900}s (no session will run on it)." >&2
+    fi
+    return 0
+  fi
   if park_card "$1"; then
     gh issue comment "$1" -R "$TRACKING_REPO" \
       -b "🚫 **Factory** ($AGENT): $MAX_ATTEMPTS sessions without the card leaving this loop's queue. Parked as \`$STATUS_BLOCKED\` — a human should look, then drag back to \`$STATUS_READY\` to retry." \
@@ -324,7 +426,76 @@ escalate() {
 
 attempts()      { cat "$STATE/attempt-$LOOP-$1" 2>/dev/null || echo 0; }
 note_attempt()  { echo $(( $(attempts "$1") + 1 )) > "$STATE/attempt-$LOOP-$1"; }
-clear_attempts(){ rm -f "$STATE/attempt-$LOOP-$1"; }
+clear_attempts(){ rm -f "$STATE/attempt-$LOOP-$1" "$STATE/retry-after-$LOOP-$1"; }
+
+# RETRY_DELAY (loop env, e.g. "15m"): after a session that did not take the
+# card out of the queue, wait this long before the next attempt on it. Without
+# it a card whose sessions die instantly (gateway 403, crash) is re-dispatched
+# back-to-back until MAX_ATTEMPTS. Other cards keep flowing meanwhile.
+RETRY_DELAY_SECS="$(dur_secs "${RETRY_DELAY:-}")"
+set_retry_wait()  { [ -z "$RETRY_DELAY_SECS" ] || echo $(( $(date +%s) + RETRY_DELAY_SECS )) > "$STATE/retry-after-$LOOP-$1"; }
+in_retry_wait()   { [ "$(cat "$STATE/retry-after-$LOOP-$1" 2>/dev/null || echo 0)" -gt "$(date +%s)" ]; }
+
+# Label-decided queue — membership is read from the issue itself (strongly
+# consistent) instead of the board search, which can lag a label change by
+# minutes and would otherwise re-dispatch a card that was just finished. Two
+# modes (loop env), the search only nominates candidates in both:
+#   QUEUE_LABEL="x"            queued while the issue CARRIES label x
+#                              (a request label, consumed on finish)
+#   (both modes also honour MILESTONE: the issue must be in that milestone)
+#   QUEUE_EXCLUDE_PREFIX="p:"  queued while the issue carries NO label starting
+#                              with p:, except QUEUE_MARKER_LABELS (space-
+#                              separated markers that never dequeue: verify's
+#                              ai-verify:by-loop). Any other p: label — a
+#                              verdict, a stop, an opt-out — takes it out.
+# → 0 open + queued, 1 not (closed or dequeued), 2 unreadable.
+label_queued() { [ -n "${QUEUE_LABEL:-}${QUEUE_EXCLUDE_PREFIX:-}" ]; }
+has_queue_label() {
+  local l lbl ms
+  # line 1: milestone title ("" = none) — may contain spaces, so it gets its
+  # own line; line 2: state + labels
+  l=$(gh issue view "$1" -R "$TRACKING_REPO" --json state,labels,milestone \
+        -q '(.milestone.title // "") + "\n" + .state + " " + ([.labels[].name] | join(" "))' 2>"$STATE/board-error-$LOOP.txt") || return 2
+  ms="${l%%$'\n'*}"; l="${l#*$'\n'}"
+  case "$l" in OPEN\ *) ;; *) return 1 ;; esac
+  # MILESTONE (loop env): an issue moved out of the milestone leaves the queue
+  [ -z "${MILESTONE:-}" ] || [ "$ms" = "$MILESTONE" ] || return 1
+  if [ -n "${QUEUE_LABEL:-}" ]; then
+    case " ${l#* } " in *" $QUEUE_LABEL "*) return 0 ;; esac
+    return 1
+  fi
+  for lbl in ${l#* }; do
+    case "$lbl" in
+      "$QUEUE_EXCLUDE_PREFIX"*)
+        case " ${QUEUE_MARKER_LABELS:-} " in *" $lbl "*) ;; *) return 1 ;; esac ;;
+    esac
+  done
+  return 0
+}
+
+# A fresh conversation id (FRESH_CONVERSATIONS and cardless ticks). uuidgen is
+# not in every image (Debian slim ships it only with uuid-runtime).
+new_uuid() {
+  if command -v uuidgen >/dev/null 2>&1; then uuidgen | tr '[:upper:]' '[:lower:]'
+  elif [ -r /proc/sys/kernel/random/uuid ]; then cat /proc/sys/kernel/random/uuid
+  else python3 -c 'import uuid; print(uuid.uuid4())'; fi
+}
+
+# ARTIFACT_RUNS_DIR (loop env, relative to WORKDIR) + ARTIFACT_ISSUE_PREFIX:
+# per-issue run folders a loop's agent leaves behind (verify:
+# .ai-verify/runs/EL-<n>). Removed once the card left the queue (the agent has
+# published — evidence and report live on the tracker); folders of unfinished
+# runs are kept for debugging and pruned after ARTIFACT_KEEP_DAYS (default 7).
+cleanup_artifacts() { # <issue> <verdict>
+  local root="${ARTIFACT_RUNS_DIR:-}"
+  [ -n "$root" ] && [ -d "$root" ] || return 0
+  case "$root" in /*|*..*) echo "[$LOOP] artifacts: refusing unsafe ARTIFACT_RUNS_DIR=$root" >&2; return 0 ;; esac
+  if [ "$2" = left-queue ] && [ -d "$root/${ARTIFACT_ISSUE_PREFIX:-}$1" ]; then
+    rm -rf -- "$root/${ARTIFACT_ISSUE_PREFIX:-}$1" && echo "[$LOOP] #$1: run artifacts removed ($root/${ARTIFACT_ISSUE_PREFIX:-}$1)."
+  fi
+  find "$root" -mindepth 1 -maxdepth 1 -type d -mtime +"${ARTIFACT_KEEP_DAYS:-7}" -exec rm -rf -- {} + 2>/dev/null || true
+  return 0
+}
 
 # Who CURRENTLY works an issue: the loop that last dispatched a session on it.
 # A transcript only proves who EVER worked a card (several loops legitimately
@@ -335,9 +506,9 @@ clear_attempts(){ rm -f "$STATE/attempt-$LOOP-$1"; }
 # existing claim always means "mid-flight for that loop". Only the
 # STATUS_ACTIVE read consults it; trigger columns never need one. Per-issue,
 # unlike the per-loop attempt files.
-claim_of()    { cat "$STATE/claim-$1" 2>/dev/null || true; }
-write_claim() { echo "$LOOP" > "$STATE/claim-$1"; }
-clear_claim() { rm -f "$STATE/claim-$1"; }
+claim_of()    { cat "$STATE/$CLAIM_PREFIX$1" 2>/dev/null || true; }
+write_claim() { echo "$LOOP" > "$STATE/$CLAIM_PREFIX$1"; }
+clear_claim() { rm -f "$STATE/$CLAIM_PREFIX$1"; }
 
 # ---- exclusive gate ---------------------------------------------------------
 # Every loop marks itself busy while a session runs. A loop with EXCLUSIVE=1
@@ -494,9 +665,9 @@ run_session() { # extra claude args…
 # whatever the mission files lands on the board like anything else.
 if [ -n "${CARDLESS:-}" ]; then
   while :; do
-    sid="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+    sid="$(new_uuid)"
     echo "── [$LOOP/$AGENT] cardless tick — conversation $sid ──"
-    prompt="$(cat "$FACTORY/loops/$LOOP.md")
+    prompt="$(loop_prompt)
 
 Run your mission once, report what you did in your final message, then end
 your turn."
@@ -516,7 +687,8 @@ fi
 # after someone adds or renames a column (the cache was two months stale
 # before this existed). Read failure keeps whatever copy is there.
 refresh_board_ids() {
-  local b="$STATE/board.json" fields pid
+  local b="$BOARD_JSON" fields pid
+  [ -z "${ESCALATE_LABEL:-}" ] || return 0     # parks by label: never writes the board
   if [ -f "$b" ] && [ -z "$(find "$b" -mtime +1 2>/dev/null)" ]; then return 0; fi
   fields=$(gh project field-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json 2>/dev/null) \
     && pid=$(gh project view "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json -q .id 2>/dev/null) \
@@ -525,12 +697,32 @@ refresh_board_ids() {
          '{project_id: $pid, status_field_id: $f.id, options: ($f.options | map({(.name): .id}) | add)}' \
          > "$b.tmp" \
     && mv -f "$b.tmp" "$b" \
-    && echo "[$LOOP] board ids refreshed (state/board.json)" \
+    && echo "[$LOOP] board ids refreshed (state/$(basename "$b"))" \
     || { rm -f "$b.tmp"; echo "[$LOOP] board ids: refresh failed — $( [ -f "$b" ] && echo "keeping the cached copy" || echo "no cache; run setup.sh")" >&2; }
 }
 refresh_board_ids
 
+# MAX_SESSIONS_PER_DAY (loop env): a spend cap — card sessions (first runs and
+# retries alike) dispatched per UTC day. At the cap the loop idles on its POLL
+# cadence until the date rolls over; cards simply wait in the queue. For a
+# loop facing a long backlog (verify: 100+ cards on first start). Empty = no cap.
+sessions_today() { cat "$STATE/sessions-$LOOP-$(date -u +%F)" 2>/dev/null || echo 0; }
+note_session() {
+  local f="$STATE/sessions-$LOOP-$(date -u +%F)"
+  echo $(( $(sessions_today) + 1 )) > "$f"
+  find "$STATE" -name "sessions-$LOOP-*" ! -name "$(basename "$f")" -delete 2>/dev/null || true
+}
+
 while :; do
+  if [ -n "${MAX_SESSIONS_PER_DAY:-}" ] && [ "$(sessions_today)" -ge "$MAX_SESSIONS_PER_DAY" ]; then
+    if [ -n "$POLL_SECS" ] && [ -z "$ONCE" ]; then
+      echo "[$LOOP] daily cap reached ($MAX_SESSIONS_PER_DAY sessions, UTC $(date -u +%F)) — next check in $POLL."
+      sleep "$POLL_SECS"
+      continue
+    fi
+    echo "[$LOOP] daily cap reached ($MAX_SESSIONS_PER_DAY sessions today). Stopping."
+    exit 0
+  fi
   issue="$(next_card)"
   if [ -z "$issue" ]; then
     if [ -n "$POLL_SECS" ] && [ -z "$ONCE" ]; then
@@ -550,13 +742,24 @@ while :; do
     [ -n "$ONCE" ] && exit 0
     continue
   fi
-  sid="$(sid_for "$issue")"
-  echo "── [$LOOP/$AGENT] #$issue (attempt $((n + 1)) of $MAX_ATTEMPTS) — conversation $sid ──"
+  # FRESH_CONVERSATIONS=1 (loop env): every session starts a NEW conversation
+  # instead of resuming the issue's derived one. For loops whose every run is
+  # self-contained (verify: "verify from scratch", the previous report is on
+  # the issue anyway): a resumed conversation only grows the cost of each run,
+  # and one request the model gateway rejects poisons it for good — every
+  # later resume resends the same history and dies the same way (#7491).
+  if [ -n "${FRESH_CONVERSATIONS:-}" ]; then
+    sid="$(new_uuid)"
+    echo "── [$LOOP/$AGENT] #$issue (attempt $((n + 1)) of $MAX_ATTEMPTS) — fresh conversation $sid ──"
+  else
+    sid="$(sid_for "$issue")"
+    echo "── [$LOOP/$AGENT] #$issue (attempt $((n + 1)) of $MAX_ATTEMPTS) — conversation $sid ──"
+  fi
 
   # Dispatch = this loop's prompt (who you are, unattended deltas, mission,
   # what Done means — subagents never see it; their context comes from their
   # own agent defs and hooks, same as interactive mode) + the task.
-  prompt="$(cat "$FACTORY/loops/$LOOP.md")
+  prompt="$(loop_prompt)
 
 Work issue #$issue in $TRACKING_REPO.
 
@@ -576,7 +779,7 @@ from memory without reading the latest comments is a protocol violation."
   # instead of costing one comment (live finding, 2026-09-15). A failed post
   # is retried by the self-healing check on the next claim anyway.
   comments=$(gh issue view "$issue" -R "$TRACKING_REPO" --json comments -q '.comments[].body' 2>/dev/null || true)
-  if ! printf '%s' "$comments" | grep -qF "$sid"; then
+  if [ "${INTRO_COMMENT:-1}" != "0" ] && ! printf '%s' "$comments" | grep -qF "$sid"; then
     gh issue comment "$issue" -R "$TRACKING_REPO" \
       -b "🔧 **Factory** ($AGENT) works this card. Conversation \`$sid\` — to take over: stop the loop, then \`claude --resume $sid\`. One conversation per issue — for history read this thread, to steer comment on it." \
       >/dev/null 2>"$STATE/board-error-$LOOP.txt" \
@@ -590,11 +793,23 @@ from memory without reading the latest comments is a protocol violation."
   # STATUS_ACTIVE column.
   write_claim "$issue"
 
+  # LOOP_MARKER_LABEL (loop env): stamp every issue this loop dispatches —
+  # whatever the outcome — so "what did the loop touch" is one label search.
+  # Must be listed in QUEUE_MARKER_LABELS (or not match the queue rule) so it
+  # never dequeues. Idempotent; a failed write costs the marker, not the run.
+  if [ -n "${LOOP_MARKER_LABEL:-}" ]; then
+    gh issue edit "$issue" -R "$TRACKING_REPO" --add-label "$LOOP_MARKER_LABEL" >/dev/null 2>"$STATE/board-error-$LOOP.txt" \
+      || echo "[$LOOP] #$issue: marker label $LOOP_MARKER_LABEL not set — $(head -1 "$STATE/board-error-$LOOP.txt" 2>/dev/null | cut -c1-160) — continuing" >&2
+  fi
+
   wait_gate
 
   run_started=$(date -u +%Y-%m-%dT%H:%M:%SZ); ledger_before=$(ledger_count "$sid")
   # Resume-first: the transcript on disk is the only truth about whether this
   # conversation exists. Not found → start it fresh under the same derived id.
+  if [ -n "${FRESH_CONVERSATIONS:-}" ]; then
+    run_session --session-id "$sid"
+  else
   run_session --resume "$sid"
   if grep -q "No conversation found" "$STATE/last-$LOOP.log"; then
     # Directory-scoped store (verified): if this conversation exists under a
@@ -611,8 +826,10 @@ from memory without reading the latest comments is a protocol violation."
     fi
     run_session --session-id "$sid"
   fi
+  fi
 
   release_gate
+  note_session
   run_ended=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
   # Outcome — read from the board, never from the transcript. SUCCESS means
@@ -623,8 +840,28 @@ from memory without reading the latest comments is a protocol violation."
   rm -f "$STATE/read-failed-$LOOP"
   st="$(status_of "$issue")"
   in_queue=0
-  { cards_in "$STATUS_READY"; [ -n "${STATUS_ACTIVE:-}" ] && cards_in "$STATUS_ACTIVE"; } \
-    | grep -qx "$issue" && in_queue=1
+  if label_queued; then
+    # Label-decided queue: read the issue itself (consistent), not the search.
+    qrc=0; has_queue_label "$issue" || qrc=$?
+    case "$qrc" in
+      0) in_queue=1 ;;
+      1) in_queue=0 ;;
+      *) : > "$STATE/read-failed-$LOOP" ;;   # unreadable → deferred below
+    esac
+  else
+    # Collect first, then test. The old one-liner
+    #   { cards_in READY; [ -n "$STATUS_ACTIVE" ] && cards_in ACTIVE; } | grep -qx N
+    # was ALWAYS false under pipefail when STATUS_ACTIVE is empty (the `[ ]`
+    # makes the group exit 1): every verdict-only loop read every failed
+    # session as "left the queue" — attempts cleared, no escalation, instant
+    # re-dispatch until the daily cap (#7491, 2026-11-23).
+    queued="$(cards_in "$STATUS_READY")"
+    if [ -n "${STATUS_ACTIVE:-}" ] && [ "$STATUS_ACTIVE" != "$STATUS_READY" ]; then
+      queued="$queued
+$(cards_in "$STATUS_ACTIVE")"
+    fi
+    grep -qx "$issue" <<<"$queued" && in_queue=1
+  fi
   if [ "$st" = "unknown" ] || [ -f "$STATE/read-failed-$LOOP" ]; then
     # Board unreadable right now: neither success nor failure — deferring the
     # outcome must not clear attempts (false success) or burn one (false
@@ -649,9 +886,14 @@ from memory without reading the latest comments is a protocol violation."
       escalate "$issue"
     else
       verdict=retry
-      echo "[$LOOP] #$issue still in this loop's queue (status: $st); will retry."
+      set_retry_wait "$issue"
+      # Name the failure when the session log shows one — an interrupted
+      # session (gateway/API error, crash) is otherwise indistinguishable here.
+      api_err=$(grep -m1 -oE 'API Error: [0-9]{3}[^"]{0,60}|Failed to authenticate[^"]{0,40}' "$STATE/last-$LOOP.log" 2>/dev/null || true)
+      echo "[$LOOP] #$issue still in this loop's queue (status: $st)${api_err:+ — session ended with: $api_err}; will retry${RETRY_DELAY_SECS:+ after $RETRY_DELAY}${FRESH_CONVERSATIONS:+ in a fresh conversation}."
     fi
   fi
+  cleanup_artifacts "$issue" "$verdict" || true
   post_tokenomics "$issue" "$sid" "$((n + 1))" "$st" "$verdict" || true
   append_spent "$issue" "$sid" || true
   refresh_reports "$sid" || true
