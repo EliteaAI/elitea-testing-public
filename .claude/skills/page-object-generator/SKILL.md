@@ -25,9 +25,9 @@ Generate or refactor Page Object Model code by exploring pages with Playwright M
 
 **Target:** $ARGUMENTS
 
-**Explored environment: the DEV env as deployed** (`https://dev.elitea.ai`,
-`APP_PREFIX=/app`). Refresh the storage state before the first browser call —
-`cd automation && ../.venv/bin/python scripts/dev_storage_state.py`. Whatever the
+**Explored environment: the target env as deployed** (`.agents/testing.md` § Target env —
+`$FACTORY_TARGET_APP_URL`, DEV or STAGE2, `APP_PREFIX=/app`). Refresh the storage state
+before the first browser call — `cd automation && ../.venv/bin/python scripts/storage_state.py`. Whatever the
 DOM serves there is the ground truth for every locator this skill emits; there is
 no other environment to consult and no frontend change to wait for.
 

@@ -69,8 +69,14 @@ Deltas:
    card into several commits or several sessions. `automation/factory` is FROZEN —
    never branch from, PR into, or sync it. **You land the batch yourself — a direct
    push to `main`, no PR, no human merge** — and only after rule 7's review + gate
-   hold; never `--force`, never a rebase. The pipeline targets DEV as deployed
-   (`https://dev.elitea.ai`).
+   hold; never `--force`, never a rebase. The pipeline targets **{{TARGET_ENV}}** as deployed
+   (`{{TARGET_APP_URL}}`) — the factory's target env (`TARGET_ENV` in
+   `factory/loops/tal.env`). Your session env already points there
+   (`ELITEA_URL`, `ELITEA_PROJECT_ID`, `ELITEA_API_TOKEN`, …, exported by the
+   loop; `FACTORY_TARGET_ENV` / `FACTORY_TARGET_APP_URL` name it) and
+   `../EliteaUI` is checked out at `{{TARGET_UI_REF}}`, the ref that env ships.
+   Never retarget a run at another env, never edit `automation/.env.test`; app
+   bugs you file carry `bug-env:{{TARGET_BUG_ENV}}`.
    Every dispatch prompt carries the target + locator-policy line verbatim
    (§ Orchestrator slot — the dispatch prompt is the gate).
 4. **Run your pipeline by dispatch, as always**: analyst (qa-engineer) writes
@@ -122,7 +128,7 @@ Deltas:
    (they land in `Todo`) — never start them.
    **`Ready` requires ALL of** (`.agents/workflow.md` + `.agents/testing.md`):
    test green · reviewer APPROVED (fresh session) · your own 3× gate (§ Merge
-   gate — three SEPARATE invocations, against DEV, of the batch's specs on the
+   gate — three SEPARATE invocations, against {{TARGET_ENV}}, of the batch's specs on the
    trunk as it will land) · **the whole card landed as ONE squash commit on
    `main`, pushed by you** — the gated `tests/batch-<slug>` trunk, every case in
    it (subject `test: batch <slug> — <N> cases (<IDs>)`, body one line per case,

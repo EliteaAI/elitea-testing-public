@@ -135,7 +135,7 @@ automation/pages/base_page.py
 | **Selector Stale** | Element not found, timeout | UI changed, selector outdated | Check page object in `automation/pages/` |
 | **Timing** | Intermittent, passes on retry | Missing wait, race condition | See `.claude/rules/ui-tests.md` → Wait Patterns |
 | **Auth** | 401, redirect to login | Keycloak token expired | Check `automation/.env.test` credentials |
-| **Service Down** | Connection refused, 503 | Backend service not responding | `curl https://stage.elitea.ai/health` |
+| **Service Down** | Connection refused, 503 | Backend service not responding | `curl "$ELITEA_URL/health"` |
 | **Test Data** | 404, empty results | Data deleted or not created | Check fixture cleanup in `conftest.py` |
 | **Actual Bug** | Wrong value, unexpected behavior | Application code defect | Flag as production bug |
 | **Config** | Wrong URL, wrong project ID | .env.test misconfigured | Verify `automation/.env.test` |
@@ -166,8 +166,8 @@ Skill(skill="test-quality-checker", args="automation/tests/ui/chat/test_chat_int
 # Verify Keycloak credentials
 grep -E "TEST_USERNAME|TEST_PASSWORD" automation/.env.test
 
-# Check if stage.elitea.ai is accessible
-curl -s https://stage.elitea.ai/health
+# Check if the target env ($ELITEA_URL) is accessible
+curl -s "$ELITEA_URL/health"
 ```
 
 **For Test Data Issues:**
@@ -308,10 +308,10 @@ ls -lt automation/screenshots/*ERROR*.png | head -10
 ### Service Health
 ```bash
 # Elitea stage environment
-curl -s https://stage.elitea.ai/health
+curl -s "$ELITEA_URL/health"
 
 # Check API endpoints
-curl -s https://stage.elitea.ai/api/health
+curl -s "$ELITEA_URL/api/health"
 ```
 
 ### Configuration
@@ -423,7 +423,7 @@ Grep(pattern="send.*button", path="investigation_page.md", output_mode="content"
 ```markdown
 ## Test Failure: test_send_text_message
 
-**Environment**: stage.elitea.ai
+**Environment**: <target env — dev.elitea.ai | stage2.elitea.ai>
 **Category**: Timing / Selector / Test Quality / etc.
 **Severity**: Critical / High / Medium / Low
 
