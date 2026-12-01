@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "552c69f4-8e60-464e-aded-80b314c511f1",
+  "intent": "automation",
+  "batch": "adjust-3368-elitea-builder",
+  "cases": [
+    "ELITEA-3368"
+  ],
+  "declaredAt": "2026-12-01T15:35:19.972Z",
+  "updatedAt": "2026-12-01T15:42:56.999Z",
+  "outcomes": {
+    "ELITEA-3368": {
+      "outcome": "automated",
+      "at": "2026-12-01T15:42:45.971Z"
+    }
+  },
+  "closedAt": "2026-12-01T15:42:56.999Z"
+}
