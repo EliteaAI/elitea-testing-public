@@ -1,6 +1,6 @@
 """UI Test for ELITEA-3366 — Skill creation from chat with complete information.
 
-With the Skills Builder module enabled, a fully-specified chat message makes the
+With the Elitea Builder module enabled, a fully-specified chat message makes the
 AI create a Skill without clarifying questions, a Skill chip renders in the
 response, clicking it opens the Skill editor Canvas with accurate fields, and the
 Skill is NOT auto-added as a chat participant.
@@ -38,7 +38,9 @@ pytestmark = [
 AI_RESPONSE_TIMEOUT = 90_000
 UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
-TOOL_CALL_TEXT = "Elitea Skills: post_elitea_core_skills"
+# Elitea Builder (EL-7383) replaced the single Skills tool with find -> propose -> apply.
+TOOL_CALL_TEXT = "Elitea Builder: post_elitea_core_builder_apply"
+CLARIFY_TOOL_TEXT = "ask_user"
 
 
 def _slugify(display_name: str) -> str:
@@ -46,7 +48,7 @@ def _slugify(display_name: str) -> str:
 
 
 @allure.epic("Chat")
-@allure.feature("Skills Builder")
+@allure.feature("Elitea Builder")
 class TestSkillCreationFromChat:
     """ELITEA-3366 — skill creation from chat, chip opens Canvas."""
 
@@ -61,7 +63,10 @@ class TestSkillCreationFromChat:
     def test_skill_created_from_chat_chip_opens_canvas(self, page, conversation_api, skill_api):
         chat = ChatPage(page)
         token = uuid.uuid4().hex[:8]
-        display_name = f"Daily Standup Summarizer {token}"
+        # Elitea Builder (EL-7383) asks a clarifying question when given a display name with
+        # spaces/capitals (skill names must be lowercase-hyphenated), so the message supplies a
+        # valid skill name — keeps the "complete information, no question" precondition true.
+        display_name = f"daily-standup-summarizer-{token}"
         slug = _slugify(display_name)
         message = (
             f"Create a skill called '{display_name}' that summarizes daily standup notes "
@@ -71,25 +76,28 @@ class TestSkillCreationFromChat:
         conv_id = None
 
         try:
-            with allure.step("Precondition — new conversation, enable Skills Builder module"):
+            with allure.step("Precondition — new conversation, enable Elitea Builder module"):
                 chat.navigate_to_chat()
                 chat.dismiss_platform_banner_dialog()
                 chat.click_create_conversation(timeout=NAVIGATION_TIMEOUT)
                 chat.dismiss_platform_banner_dialog()
                 conv_id = chat.get_current_conversation_id()
                 chat.open_internal_tools_menu()
-                chat.ensure_module_toggle_checked("skill_builder", timeout=UI_ELEMENT_TIMEOUT)
-                assert chat.is_module_toggle_checked("skill_builder"), "Skills Builder toggle should be on"
+                chat.ensure_module_toggle_checked("elitea_builder", timeout=UI_ELEMENT_TIMEOUT)
+                assert chat.is_module_toggle_checked("elitea_builder"), "Elitea Builder toggle should be on"
                 chat.close_modules_panel(timeout=UI_ELEMENT_TIMEOUT)
 
-            with allure.step("Step 1 — Send the fully-specified message; AI invokes the Skills tool, no question"):
+            with allure.step("Step 1 — Send the fully-specified message; Elitea Builder applies it, no question"):
                 initial_count = chat.get_message_count()
                 chat.send_message(message, use_enter=True)
                 chat.wait_for_ai_response(initial_count=initial_count, timeout=AI_RESPONSE_TIMEOUT)
                 chat.wait_for_message_content_stable(timeout=AI_RESPONSE_TIMEOUT)
                 evidence = chat.get_tool_chip_and_message_text()
                 assert TOOL_CALL_TEXT in evidence, (
-                    f"Expected the Skills tool call '{TOOL_CALL_TEXT}' in the response, got: {evidence[:500]!r}"
+                    f"Expected the Elitea Builder tool call '{TOOL_CALL_TEXT}' in the response, got: {evidence[:500]!r}"
+                )
+                assert CLARIFY_TOOL_TEXT not in evidence, (
+                    f"Information was complete — no clarifying question expected, got: {evidence[:500]!r}"
                 )
                 if conv_id is None:
                     conv_id = chat.get_current_conversation_id()

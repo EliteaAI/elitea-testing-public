@@ -229,7 +229,7 @@ class ChatPage(BasePage):
     )
 
     create_conversation_button = LocatorDescriptor(
-        testid="sidebar-create-button",
+        testid="sidebar-new-chat-button",
         description=(
             "+Chat / +Conversation button in the top sidebar nav. Disabled while "
             "a new blank conversation is open and unsent; re-enables immediately "
@@ -3166,13 +3166,13 @@ class ChatPage(BasePage):
         The button label varies by current route (e.g. "Chat" on /chat, "Create"
         on settings pages) so text-based locators are unreliable.
 
-        LOCATOR: [data-testid="sidebar-create-button"]
+        LOCATOR: [data-testid="sidebar-new-chat-button"]
 
         Args:
             timeout: Maximum wait time in milliseconds.
         """
         logger.info("Clicking +Conversation button")
-        btn = self.page.get_by_test_id("sidebar-create-button").first
+        btn = self.page.get_by_test_id("sidebar-new-chat-button").first
         btn.wait_for(state="visible", timeout=timeout)
         btn.click(force=True)
         # Wait for the "Creating conversation..." state to finish
@@ -3194,13 +3194,13 @@ class ChatPage(BasePage):
 
         Uses data-testid attribute locator for stability across label changes.
 
-        LOCATOR: [data-testid="sidebar-create-button"]
+        LOCATOR: [data-testid="sidebar-new-chat-button"]
 
         Args:
             timeout: Maximum wait time in milliseconds.
         """
         logger.info("Clicking +Conversation button")
-        btn = self.page.get_by_test_id("sidebar-create-button").first
+        btn = self.page.get_by_test_id("sidebar-new-chat-button").first
         btn.wait_for(state="visible", timeout=timeout)
         btn.click(force=True)
         self.page.wait_for_timeout(1000)

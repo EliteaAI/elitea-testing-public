@@ -1,0 +1,226 @@
+{
+ "v": 1,
+ "batch": "adjust-3366-elitea-builder",
+ "generatedAt": "2026-12-01T15:24:52.594Z",
+ "sources": {
+  "window": {
+   "start": "2026-11-30T15:04:47.827Z",
+   "end": "2026-12-02T15:24:50.610Z",
+   "source": "scopes"
+  },
+  "sessions": 1,
+  "sessionIds": [
+   "claude:08852a80-8f3c-4dab-a3be-ecd0319957e2"
+  ],
+  "hosts": [
+   "claude"
+  ],
+  "users": [
+   "automation-factory"
+  ],
+  "costSources": [
+   "ccusage-metered"
+  ],
+  "models": [
+   "1_eu.anthropic.claude-sonnet-5-5"
+  ]
+ },
+ "totals": {
+  "costUsd": 1.78,
+  "tokens": 5543054,
+  "tokensSplit": {
+   "input": 22302,
+   "output": 20457,
+   "cacheRead": 5108931,
+   "cacheWrite": 391364
+  },
+  "tokensByModel": {
+   "1_eu.anthropic.claude-sonnet-5-5": {
+    "input": 22302,
+    "output": 20457,
+    "cacheRead": 5108931,
+    "cacheWrite": 391364
+   }
+  },
+  "activeMin": 21,
+  "dispatches": 1,
+  "sessions": 1,
+  "turns": 38,
+  "toolCalls": 45,
+  "toolErrors": 2,
+  "skills": [
+   "adjust-automated-test"
+  ]
+ },
+ "byRole": {
+  "qa-engineer": {
+   "costUsd": 0.4,
+   "tokens": 477062,
+   "tok": {
+    "input": 10779,
+    "output": 3513,
+    "cacheRead": 338539,
+    "cacheWrite": 124231
+   },
+   "activeMin": 1,
+   "dispatches": 1,
+   "toolCalls": 4,
+   "toolErrors": 0
+  },
+  "test-automation-lead": {
+   "costUsd": 1.38,
+   "tokens": 5065992,
+   "tok": {
+    "input": 11523,
+    "output": 16944,
+    "cacheRead": 4770392,
+    "cacheWrite": 267133
+   },
+   "activeMin": 20,
+   "dispatches": 0,
+   "toolCalls": 41,
+   "toolErrors": 2
+  }
+ },
+ "overhead": {
+  "note": "batch-level work (lead thread, triage, gate, report) — shown once, never smeared into per-case rows",
+  "costUsd": 1.38,
+  "sharePct": 77,
+  "lead": {
+   "costUsd": 1.38,
+   "tokens": 5065992,
+   "tok": {
+    "input": 11523,
+    "output": 16944,
+    "cacheRead": 4770392,
+    "cacheWrite": 267133
+   },
+   "activeMin": 20,
+   "dispatches": 0,
+   "toolCalls": 41,
+   "toolErrors": 2
+  },
+  "stages": {
+   "costUsd": null,
+   "tokens": 0,
+   "tok": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "activeMin": 0,
+   "dispatches": 0,
+   "toolCalls": 0,
+   "toolErrors": 0
+  },
+  "byStage": {}
+ },
+ "outcomes": {
+  "automated": 1
+ },
+ "delivered": 1,
+ "gate": {
+  "env": "STAGE2",
+  "runs": 3,
+  "green": 3,
+  "verdict": "green"
+ },
+ "records": {
+  "note": "script-authored gate verdicts (gate-runs.jsonl) + declared session outcomes (work-scope) vs the receipt — drift means report.json needs a write-back, records never overwrite it",
+  "gateRuns": {
+   "count": 3,
+   "latest": {
+    "at": null,
+    "consecutiveGreen": 0
+   }
+  },
+  "declaredOutcomes": {
+   "ELITEA-3366": "automated"
+  },
+  "gateDrift": {
+   "receipt": "green",
+   "at": null
+  }
+ },
+ "cases": [
+  {
+   "id": "ELITEA-3366",
+   "outcome": "automated",
+   "findings": 0,
+   "direct": {
+    "costUsd": 0.4,
+    "tokens": 477062,
+    "tok": {
+     "input": 10779,
+     "output": 3513,
+     "cacheRead": 338539,
+     "cacheWrite": 124231
+    },
+    "activeMin": 1,
+    "dispatches": 1,
+    "fixRounds": 0,
+    "toolCalls": 4,
+    "toolErrors": 0
+   },
+   "loaded": {
+    "costUsd": 1.78,
+    "tokens": 5543054,
+    "activeMin": 21
+   }
+  }
+ ],
+ "stats": {
+  "note": "direct = per-case measured values only; loaded = direct + even overhead share (allocation, not measurement)",
+  "directCostUsd": {
+   "avg": 0.4,
+   "median": 0.4,
+   "min": 0.4,
+   "max": 0.4,
+   "n": 1
+  },
+  "directTokens": {
+   "avg": 477062,
+   "median": 477062,
+   "min": 477062,
+   "max": 477062,
+   "n": 1
+  },
+  "directActiveMin": {
+   "avg": 1,
+   "median": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "loadedCostUsd": {
+   "avg": 1.78,
+   "median": 1.78,
+   "min": 1.78,
+   "max": 1.78,
+   "n": 1
+  },
+  "loadedActiveMin": {
+   "avg": 21,
+   "median": 21,
+   "min": 21,
+   "max": 21,
+   "n": 1
+  }
+ },
+ "averages": {
+  "totalPerDelivered": {
+   "costUsd": 1.78,
+   "note": "whole batch incl. overhead ÷ delivered (delivered/defect-found; legacy automated/merged-sanctioned-red)"
+  },
+  "directPerCase": {
+   "costUsd": 0.4,
+   "note": "avg direct spend of an attributed case — excludes batch overhead"
+  }
+ },
+ "coverage": {
+  "casesAttributed": 1,
+  "casesUnattributed": [],
+  "note": "unattributed = no dispatch label named this id in any matched session (interrupted capture, or work not yet swept)"
+ }
+}
