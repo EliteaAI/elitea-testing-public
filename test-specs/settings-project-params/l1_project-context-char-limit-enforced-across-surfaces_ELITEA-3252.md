@@ -539,3 +539,7 @@ None.
   `.agents/role-overrides.md` "screenshot evidence attaches" rule does not
   apply here (that rule governs issue/comment bodies). They remain on disk
   under `test-results/screenshots/` for the implementer's reference only.
+
+## Adjustment — 2026-12-01 (#3081, EliteaAI/elitea_issues#7383 "Elitea Builder") — ELITEA-3254 row
+
+**Triage class: A (flow drift).** Verified on STAGE2. Module toggle `modules-toggle-project_context_builder` → `modules-toggle-elitea_builder` (testid ✓); chip evidence `Elitea Project Context: put_project_context` → `Elitea Builder: post_elitea_core_builder_apply`. Same assertions kept (chip, API content in (0, 2500], Settings saved view, no console errors). **Expected-result changes: none.**
