@@ -51,7 +51,7 @@ jobs:
       parallel_jobs: ${{ inputs.parallel_jobs || '9' }}
       markers: ${{ inputs.markers || 'not new and not blocked and not flaky' }}
       ref: ${{ inputs.ref || 'main' }}
-      publish_to_tms: ${{ inputs.publish_to_tms }}
+      publish_to_tms: ${{ inputs.publish_to_tms || false }}
       tms_report_suffix: ${{ inputs.tms_report_suffix || '' }}
       update_correlation: false
       # All users (1-9, ADMIN and User B) use password TEMPLATE + "0"
