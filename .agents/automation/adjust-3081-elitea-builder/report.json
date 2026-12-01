@@ -1,0 +1,1 @@
+{"slug":"adjust-3081-elitea-builder","card":3081,"cases":[{"id":"ELITEA-3254","outcome":"automated","class":"A","spec":"tests.ui.settings.test_project_context_ai_generation_char_limit.TestProjectContextAIGenerationCharLimit.test_chat_project_context_builder_under_limit","review":"APPROVED"}],"gate":{"verdict":"green","runs":3,"env":"STAGE2"}}
