@@ -1,8 +1,10 @@
 name: UI Tests STAGE2
-run-name: UI Tests STAGE2 [${{ inputs.ref || 'main' }}] [${{ inputs.custom_suites || inputs.suite || 'all' }}]
+run-name: UI Tests STAGE2 [${{ inputs.ref || 'aqa/release/2.0.9' }}] [${{ inputs.custom_suites || inputs.suite || 'all' }}]
 
 on:
   schedule:
+    # Scheduled runs get no inputs - the fallbacks in jobs.test.with (ref, parallel_jobs, ...)
+    # must stay in sync with the workflow_dispatch defaults below.
     - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
@@ -19,14 +21,14 @@ on:
         description: 'Number of parallel runners (1-9)'
         type: choice
         options: ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-        default: '9'
+        default: '3'
       markers:
         description: 'Pytest markers (default: stable tests only - excludes new/blocked/flaky)'
         default: 'not new and not blocked and not flaky'
       ref:
         description: 'Git branch/tag/SHA'
         type: string
-        default: 'main'
+        default: 'aqa/release/2.0.9'
       publish_to_tms:
         description: 'Publish results to OneTest TMS'
         type: boolean
@@ -48,9 +50,9 @@ jobs:
       environment: stage2
       suite: ${{ inputs.suite || 'all' }}
       custom_suites: ${{ inputs.custom_suites || '' }}
-      parallel_jobs: ${{ inputs.parallel_jobs || '9' }}
+      parallel_jobs: ${{ inputs.parallel_jobs || '3' }}
       markers: ${{ inputs.markers || 'not new and not blocked and not flaky' }}
-      ref: ${{ inputs.ref || 'main' }}
+      ref: ${{ inputs.ref || 'aqa/release/2.0.9' }}
       publish_to_tms: ${{ inputs.publish_to_tms || false }}
       tms_report_suffix: ${{ inputs.tms_report_suffix || '' }}
       update_correlation: false
