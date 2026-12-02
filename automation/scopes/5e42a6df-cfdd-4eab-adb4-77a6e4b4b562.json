@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "session": "5e42a6df-cfdd-4eab-adb4-77a6e4b4b562",
+  "intent": "automation",
+  "batch": "retire-3315-3316",
+  "cases": [
+    "ELITEA-3315",
+    "ELITEA-3316"
+  ],
+  "declaredAt": "2026-12-02T16:49:38.524Z",
+  "updatedAt": "2026-12-02T16:49:38.634Z",
+  "outcomes": {
+    "ELITEA-3315": {
+      "outcome": "retired",
+      "at": "2026-12-02T16:49:38.571Z"
+    },
+    "ELITEA-3316": {
+      "outcome": "retired",
+      "at": "2026-12-02T16:49:38.571Z"
+    }
+  },
+  "closedAt": "2026-12-02T16:49:38.634Z"
+}
