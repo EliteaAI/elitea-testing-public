@@ -107,20 +107,6 @@ class ProjectContextPage(BasePage):
         "'Edit with AI' is a separate button with a different accessible "
         "name). No data-testid on DEV as of 2026-10-17.",
     )
-    saved_content_text = LocatorDescriptor(
-        xpath='//button[normalize-space(.)="Edit"]/ancestor::main//p/parent::div',
-        suggested_testid="project-context-saved-content-text",
-        description="Saved-view read-only content container. Multi-paragraph "
-        "content renders as multiple sibling <p> tags (confirmed live with "
-        "2 paragraphs), so this targets their shared parent <div> rather than "
-        "a bare '//p' (which strict-mode-violates on >1 paragraph) — "
-        "non-positional: no numeric predicate, just a relative ancestor/"
-        "parent axis search, confirmed live unique (exactly one such parent "
-        "under the <main> reached via the saved-view's own 'Edit' button "
-        "text match). Rungs 1-4 don't apply: no data-testid on DEV as of "
-        "2026-10-17, and label/css have no stable handle for arbitrary "
-        "AI-generated prose.",
-    )
 
     # ------------------------------------------------------------------
     # ELITEA-3252/3255 — Activation description (NEW field, required for Save)
@@ -252,15 +238,6 @@ class ProjectContextPage(BasePage):
             pass
         self.edit_button.wait_for(state="visible", timeout=timeout)
         logger.info("Project Context page loaded (saved/read-only state)")
-
-    def is_saved_view_showing(self) -> bool:
-        """Return True if the read-only saved view (content exists, not
-        currently editing) is the state currently rendered."""
-        return self.edit_button.count() > 0
-
-    def get_saved_content_text(self) -> str:
-        """Return the saved-view's read-only content text."""
-        return self.saved_content_text.text_content() or ""
 
     def click_edit(self) -> None:
         """Click the saved-view 'Edit' button and wait for the CodeMirror

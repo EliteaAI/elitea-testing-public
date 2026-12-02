@@ -269,16 +269,9 @@ class ChatPage(BasePage):
         testid="project-selector-trigger-combobox",
         description=(
             "Sidebar project selector combobox trigger. Click opens the "
-            "project dropdown; options resolve via the dynamic "
-            "SELECT_OPTION template (same shared SingleSelectMenuItem family "
-            "as AgentDetailPage.FORK_PROJECT_OPTION)."
+            "project dropdown."
         ),
     )
-
-    # Project-selector dropdown options — same shared select-option-{value}
-    # family (SingleSelectMenuItem.jsx) as AgentDetailPage.FORK_PROJECT_OPTION
-    # — reuse the pattern, don't invent a new one.
-    SELECT_OPTION = '[data-testid="select-option-{}"]'
 
     # ------------------------------------------------------------------
     # Model selector
@@ -1697,30 +1690,6 @@ class ChatPage(BasePage):
                 _time.sleep(0.2)
             logger.info("Chat page loaded after spinner wait")
         
-    @action("Switch project")
-    def switch_project(self, project_id: str, timeout: int = 10000):
-        """Switch the active project via the sidebar project selector.
-
-        Opens the ``project_selector_trigger`` combobox and clicks the
-        option matching *project_id*, resolved via the dynamic
-        ``SELECT_OPTION`` template — the same shared SingleSelectMenuItem
-        pattern already precedented in ``agent_detail_page.py``'s
-        ``select_fork_target_project()`` / ``FORK_PROJECT_OPTION`` (different
-        UI surface, same underlying DOM component).
-
-        Args:
-            project_id: Numeric id of the target project (string or
-                int-like).
-            timeout: Maximum wait time in milliseconds.
-        """
-        logger.info("Switching active project to id=%s", project_id)
-        self.project_selector_trigger.click()
-        option = self.page.locator(self.SELECT_OPTION.format(project_id))
-        option.wait_for(state="visible", timeout=timeout)
-        option.click()
-        self.wait_for_network(timeout=timeout)
-        logger.info("Switched to project id=%s", project_id)
-
     def get_selected_project_text(self) -> str:
         """Return the visible text of the sidebar project selector trigger.
 
