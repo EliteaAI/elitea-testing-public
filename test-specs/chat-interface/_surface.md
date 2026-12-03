@@ -1661,3 +1661,12 @@ on DEV.** Three load-bearing findings this pass:
 - Drop onto `chat-input` with dispatched dragenter/dragover/drop + DataTransfer creates `chat-attachment-chip-{i}` exactly like the picker.
 - After send: URL -> `/chat/{id}?name=...`, user `chat-message-item` carries text + filenames, `chat-artifact-file-card` per file, "Naming" row appears briefly (<8s poll caught it) then title (truncated-ish first message).
 - Sidebar project switch: `project-selector-trigger` -> `select-option-{id}`; NPS survey dialog may appear at end of session (ignore).
+
+## Open existing conversation from a folder (ELITEA-2098, STAGE2 release/2.0.9)
+- `chat-conversation-item-{id}` DOES carry `data-active="true|false"` and `data-pinned` on release/2.0.9 (`ConversationItem.jsx:370`) - supersedes the older "no data-active" note.
+- Folder row `chat-folder-item-{id}` `data-expanded`; after a reload the folder containing the ACTIVE conversation renders already expanded. Click on `chat-folder-icon` toggles.
+- Seeding: move a conversation into a folder with `PUT /elitea_core/conversation/prompt_lib/{pid}/{cid}` `{"folder_id": fid}` (200). `PUT /social/move_to_folder/prompt_lib/{pid}` returned 500 on STAGE2. Create-conversation API ignores `folder_id`.
+- URL after clicking a folder conversation can stay `/app/chat` for a moment before becoming `/chat/{id}?name=...` - prefer `data-active` + message text.
+- Participants: Private project renders no `chat-participants-badge-users`; Team project (STAGE2 48) does. Expanded view has `chat-users-access-card/-label/-summary/-share`.
+- `platform-banner-top` intercepts clicks on `chat-participants-panel-toggle-button` until `platform-banner-close` is clicked.
+- Delete: `DELETE /elitea_core/conversation/prompt_lib/{pid}/{id}` and `/elitea_core/folder/prompt_lib/{pid}/{fid}` -> 204.

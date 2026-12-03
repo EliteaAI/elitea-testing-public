@@ -6872,6 +6872,75 @@ class ChatPage(BasePage):
             raise RuntimeError(f"API create of folder {name!r} failed: {response.status} {response.text()}")
         return response.json()["id"]
 
+    @action("Move conversation into folder via API")
+    def move_conversation_to_folder_via_api(
+        self, conversation_id: str | int, folder_id: str | int,
+        project_id: str | int | None = None, timeout: int = 10000,
+    ) -> None:
+        """Move a conversation into a folder via ``PUT /elitea_core/conversation/prompt_lib/{pid}/{id}``.
+
+        The same conversation-edit call the UI's move-to-folder hook issues
+        (``useMoveToFolderConversation.hooks.js``); same auth fallback as
+        ``create_folder_via_api``.
+
+        Raises:
+            RuntimeError: on a non-2xx response.
+        """
+        project = project_id if project_id is not None else settings.elitea_project_id
+        url = (
+            f"{settings.elitea_api_base.rstrip('/')}"
+            f"/elitea_core/conversation/prompt_lib/{project}/{conversation_id}"
+        )
+        headers = {}
+        if not self.page.context.cookies() and settings.elitea_api_token:
+            headers["Authorization"] = f"Bearer {settings.elitea_api_token}"
+        response = self.page.request.put(url, data={"folder_id": int(folder_id)}, headers=headers, timeout=timeout)
+        if not response.ok:
+            raise RuntimeError(
+                f"API move of conversation {conversation_id} to folder {folder_id} failed: "
+                f"{response.status} {response.text()}"
+            )
+
+    @action("Delete conversation via API")
+    def delete_conversation_via_api(
+        self, conversation_id: str | int, project_id: str | int | None = None, timeout: int = 10000,
+    ) -> None:
+        """Delete a conversation in *project_id* (default: private project) via the REST API.
+
+        Raises:
+            RuntimeError: on a non-2xx response.
+        """
+        project = project_id if project_id is not None else settings.elitea_project_id
+        url = (
+            f"{settings.elitea_api_base.rstrip('/')}"
+            f"/elitea_core/conversation/prompt_lib/{project}/{conversation_id}"
+        )
+        headers = {}
+        if not self.page.context.cookies() and settings.elitea_api_token:
+            headers["Authorization"] = f"Bearer {settings.elitea_api_token}"
+        response = self.page.request.delete(url, headers=headers, timeout=timeout)
+        if not response.ok:
+            raise RuntimeError(
+                f"API delete of conversation {conversation_id} failed: {response.status} {response.text()}"
+            )
+
+    @action("Click conversation inside folder")
+    def click_folder_conversation(self, folder_id: str | int, conversation_id: str | int, timeout: int = 10000):
+        """Click a conversation row scoped inside *folder_id*'s accordion row."""
+        row = self.get_folder_conversation_items(folder_id, conversation_id)
+        row.wait_for(state="visible", timeout=timeout)
+        row.click()
+
+    users_access_label = LocatorDescriptor(
+        testid="chat-users-access-label",
+        description="'Users' heading of the USERS section in the expanded PARTICIPANTS panel.",
+    )
+
+    users_access_card = LocatorDescriptor(
+        testid="chat-users-access-card",
+        description="USERS section card in the expanded PARTICIPANTS panel (Team project conversations).",
+    )
+
     @action("Open folder dot-menu")
     def open_folder_menu(self, folder_id: str | int, timeout: int = 5000):
         """Hover the folder icon and open the folder's scoped 3-dot menu."""
