@@ -1207,6 +1207,42 @@ class ChatPage(BasePage):
     )
 
     # ------------------------------------------------------------------
+    # Inline conversation-rename editor (ELITEA-2099)
+    # ------------------------------------------------------------------
+    # While editing, ConversationItem.jsx swaps the row for an editor — it is
+    # NOT inside the chat-conversation-item-{id} container. No testids exist
+    # on the target env for any of the three controls (the folder editor has
+    # chat-folder-name-*, the conversation one does not).
+    conversation_name_input = LocatorDescriptor(
+        css='input[type="text"][autocomplete="off"]',
+        suggested_testid="chat-conversation-name-input",
+        description=(
+            "Inline conversation-name text input shown while renaming "
+            "(Input.StyledInputEnhancer in ConversationItem.jsx). Unique on /chat "
+            "while editing: the composer is not a type=text input."
+        ),
+    )
+
+    conversation_name_confirm_button = LocatorDescriptor(
+        css='div:has(> svg[viewBox="0 0 14 10"])',
+        suggested_testid="chat-conversation-name-confirm-button",
+        description=(
+            "Check (save) icon wrapper Box onClick={onSave}; icon-only, no "
+            "aria-label/role/testid, so the check svg's viewBox identifies it."
+        ),
+    )
+
+    CONVERSATION_NAME_CANCEL_BUTTON = ScopedLocator(
+        xpath="following-sibling::div",
+        suggested_testid="chat-conversation-name-cancel-button",
+        description=(
+            "X (cancel) icon wrapper: the only div sibling following the check "
+            "wrapper (resolve within conversation_name_confirm_button). xpath "
+            "because rungs 1-4 fail: icon-only, no attributes of any kind."
+        ),
+    )
+
+    # ------------------------------------------------------------------
     # "Move to" submenu (ELITEA-2135/ELITEA-2137) + pin state (ELITEA-2149)
     # ------------------------------------------------------------------
     # Testids added this pass, commit cf348d32 on EliteaUI's
@@ -3922,6 +3958,22 @@ class ChatPage(BasePage):
             "() => { window.__exportObserver && window.__exportObserver.disconnect(); return window.__exportProgress; }"
         )
         return {"download": download, "progress_seen": info["seen"], "modal_text": info["text"]}
+
+    @action("Rename conversation via inline editor (check icon)")
+    def rename_conversation_via_checkmark(self, new_name: str, timeout: int = 5000):
+        """Type *new_name* into the already-open inline rename editor and click the check icon.
+
+        Assumes the menu's Rename item was clicked (editor open). Waits for the
+        editor to close after the save click.
+        """
+        logger.info("Saving inline conversation rename: %r", new_name)
+        self.conversation_name_input.fill(new_name)
+        self.conversation_name_confirm_button.click()
+        self.conversation_name_input.wait_for(state="hidden", timeout=timeout)
+
+    def get_conversation_name_cancel_button(self):
+        """Return the X (cancel) icon Locator of the open inline rename editor."""
+        return self.CONVERSATION_NAME_CANCEL_BUTTON.within(self.conversation_name_confirm_button)
 
     @action("Click conversation context-menu item")
     def click_conversation_menu_item(self, item_key: str, timeout: int = 5000):
