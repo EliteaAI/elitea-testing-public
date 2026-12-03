@@ -1716,3 +1716,9 @@ on DEV.** Three load-bearing findings this pass:
 - API seeding is enough: `POST /elitea_core/folder/prompt_lib/{pid}` + `POST .../conversations/prompt_lib/{pid}` + `PUT .../conversation/prompt_lib/{pid}/{id}` `{folder_id}`; folder renders auto-expanded after reload when it holds the active conversation.
 - In-folder conversation menu = same 7 items as top-level; delete uses `chat-conversation-menu-delete-menuitem` -> `delete-confirm-*`. Deleting the active conversation auto-navigates to a remaining one (extra `DELETE select_conversation` call); last one -> `/app/chat`.
 - Emptied folder stays, `data-expanded="true"`, shows `chat-folder-empty-state` "No chats added"; no numeric count in the folder header.
+
+## Folder rename — STAGE2 re-verification (ELITEA-2131, 2026-12-03, release/2.0.9)
+- `chat-folder-name-{input,confirm-button,cancel-button}` and `data-disabled` on confirm all present on STAGE2. Unchanged name => `data-disabled="true"`, click is a no-op (no write requests), cancel closes the editor.
+- **Folder dot-menu items carry NO testid on STAGE2** (New chat / Rename / Pin on top / Delete all `data-testid=None`) — `ChatPage.FOLDER_MENU_RENAME_ITEM` is dead; use role=menuitem name "Rename" with a `suggested_testid`.
+- Folder created via `create_folder_via_api` shows at `chat-folder-item-{id}`; the 2458 spec's test file is no longer on main.
+- Playwright MCP chrome binary is missing on this host; use a scripted Python Playwright probe (`PYTHONPATH=. ../.venv/bin/python`) with `.playwright-mcp/target-storage-state.json`.
