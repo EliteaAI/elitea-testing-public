@@ -1983,6 +1983,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_delete_last_conversation_empty_state.TestDeleteLastConversationEmptyState.test_delete_last_conversation_shows_empty_state",
+      "markers": [
+        "chat",
+        "p2",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2117"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2117_chat-deletion-of-the-last-remaining-conversation-in-a-project.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_image_creation.TestImageCreation.test_create_image[detailed_description]",
       "markers": [
         "chat",
