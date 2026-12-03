@@ -1,0 +1,75 @@
+{
+  "batch": "chat-2115",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2115",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      40.8,
+      41.07,
+      41.98
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2115",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "The case says the modal title is 'Delete conversation?', but the live title is 'Delete confirmation'. The spec asserts the modal message, which names the conversation, and does not assert the stale title. This drift is already tracked as #695.",
+          "ref": "#695"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case's 'updated count' (Step 6) has no numeric count in the folder row. The spec asserts the remaining item count and the 'No chats added' empty state instead."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on `git diff origin/main...tests/2115-delete-conversation-inside-folder -- automation/pages` returned 0 hits. The unit adds no page-object changes. In the spec, the only raw `.locator(` calls take the UPPER_CASE data-testid constants `chat.FOLDER_EMPTY_STATE` and `chat.TOAST_ALERT_SEVERITY` (one-hop verified as `[data-testid=...]` strings). That is compliant, though the rev… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_delete_conversation_inside_folder.py"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff is faithful for steps 1-6. Step 1: count 2 and both items visible. Step 2: delete menuitem visible. Step 3: dialog visible and message names the conversation. Step 4: dialog hidden, item count 0 in folder, DELETE URL asserted, toast contains the name. Step 5: folder visible, count 1, and visible again after reload. Step 6a: 1 item left, conv2 visible, no empty stat… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case-text drift is handled correctly. The modal title is 'Delete confirmation' vs the case's 'Delete conversation?' (tracked as #695), so the test asserts the message instead of the stale title. 'Updated count' is asserted as the remaining item count and the empty state, because the folder UI has no numeric count."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the AFS Axis-2 claims 'no console errors' and 'still expanded' after delete. The test asserts neither (only no error toast at the end, and a `data-expanded` check just before 6a). This is optional hardening, not blocking.",
+          "ref": "test-specs/chat-interface/l2_delete-conversation-inside-folder_ELITEA-2115.md"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the Step 5 header says 'expanded' but only visibility is asserted after the reload. Step 6a re-expands the folder if needed, so this is harmless.",
+          "ref": "automation/tests/ui/chat/test_delete_conversation_inside_folder.py"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_delete-conversation-inside-folder_ELITEA-2115.md",
+      "branch": "tests/2115-delete-conversation-inside-folder",
+      "pr": 3152,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          40.8,
+          41.07,
+          41.98
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

@@ -1711,3 +1711,8 @@ on DEV.** Three load-bearing findings this pass:
 - Precondition "exactly one conversation" needs API purge of the private project's conversations in setup.
 
 **Added during ELITEA-2117 implementation:** `ChatPage.NEW_CONVERSATION_GREETING_LOGO` (css `img` within `new_conversation_greeting`, hint `chat-new-conversation-logo-image`) and `CONVERSATION_GROUP_HEADER_PREFIX`. Setup purges all private-project conversations via API (list pages by 10 — loop until empty); test is destructive, run serially. Green on STAGE2 first run (~26s).
+
+## Delete a conversation inside a folder (ELITEA-2115, STAGE2 2026-12-03)
+- API seeding is enough: `POST /elitea_core/folder/prompt_lib/{pid}` + `POST .../conversations/prompt_lib/{pid}` + `PUT .../conversation/prompt_lib/{pid}/{id}` `{folder_id}`; folder renders auto-expanded after reload when it holds the active conversation.
+- In-folder conversation menu = same 7 items as top-level; delete uses `chat-conversation-menu-delete-menuitem` -> `delete-confirm-*`. Deleting the active conversation auto-navigates to a remaining one (extra `DELETE select_conversation` call); last one -> `/app/chat`.
+- Emptied folder stays, `data-expanded="true"`, shows `chat-folder-empty-state` "No chats added"; no numeric count in the folder header.
