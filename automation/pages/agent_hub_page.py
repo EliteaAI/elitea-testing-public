@@ -207,6 +207,11 @@ class AgentHubPage(BasePage):
     LIKED_LIKE_BUTTON_PREFIX = '[data-testid^="catalog-agent-like-button-"][data-liked="true"]'
 
     # --- Agent preview modal (AgentModal.jsx) ---
+    agents_mode_discover = LocatorDescriptor(
+        testid="agents-mode-discover",
+        description="'Discover' mode toggle on /agents (Catalog card grid at /agents/discover). ELITEA-2092",
+    )
+
     modal_agent_name = LocatorDescriptor(
         testid="catalog-agent-modal-agent-name",
         description="Agent name heading inside the preview modal.",
