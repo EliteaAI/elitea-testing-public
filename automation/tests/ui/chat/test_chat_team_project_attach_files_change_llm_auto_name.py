@@ -13,10 +13,9 @@ import re
 
 import allure
 import pytest
-from playwright.sync_api import expect
-
 from config import settings
 from pages.chat_page import ChatPage
+from playwright.sync_api import expect
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +32,9 @@ class TestTeamProjectAttachFilesChangeLlm:
     """ELITEA-2091 — attach via picker and drop, switch LLM, send, conversation auto-named."""
 
     @pytest.mark.tms("ELITEA-2091")
-    @allure.title("Team project: new chat with picker + dropped attachments and a non-default LLM is sent and auto-named")
+    @allure.title(
+        "Team project: new chat with picker + dropped attachments and a non-default LLM is sent and auto-named"
+    )
     @allure.severity(allure.severity_level.NORMAL)
     @allure.issue(
         "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/"
@@ -61,9 +62,12 @@ class TestTeamProjectAttachFilesChangeLlm:
                 chat.click_new_chat()
                 expect(chat.new_conversation_greeting).to_be_visible(timeout=UI_TIMEOUT)
                 expect(chat.message_input).to_be_visible(timeout=UI_TIMEOUT)
-                assert page.url.rstrip("/").endswith("/chat"), f"Blank chat URL expected, got {page.url}"
+                expect(page).to_have_url(re.compile(r"/chat/?(\?.*)?$"), timeout=UI_TIMEOUT)
 
-            with allure.step("Step 2 — Click + : dropdown lists Attach Files, Modules, Agents, Pipelines, Toolkits, MCPs, Invite Users"):
+            with allure.step(
+                "Step 2 — Click + : dropdown lists Attach Files, Modules, Agents, Pipelines, Toolkits, MCPs, "
+                "Invite Users"
+            ):
                 chat.plus_menu_button.click()
                 for item in (
                     chat.attach_files_button, chat.internal_tools_menuitem, chat.agents_menuitem,
@@ -82,7 +86,9 @@ class TestTeamProjectAttachFilesChangeLlm:
                 chat.wait_for_attachment_chip_count(2, timeout=UI_TIMEOUT)
                 assert chat.get_visible_attachment_names() == all_names[:2]
 
-            with allure.step("Step 5 — Drag and drop a further file onto the composer: it renders like the picked ones"):
+            with allure.step(
+                "Step 5 — Drag and drop a further file onto the composer: it renders like the picked ones"
+            ):
                 chat.drop_files_on_composer([(dropped_name, "dropped content")])
                 chat.wait_for_attachment_chip_count(3, timeout=UI_TIMEOUT)
                 assert chat.get_visible_attachment_names() == all_names
