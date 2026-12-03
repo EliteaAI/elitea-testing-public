@@ -1,0 +1,91 @@
+{
+  "batch": "chat-2095",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2095",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      46.4,
+      46.4,
+      45.5
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2095",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text drift: Context Budget is now a composer ring that opens a popover, not an always-visible panel. PARTICIPANTS is collapsed by default and shows a USERS card 'Only You' instead of an avatar. Both are recorded in the AFS."
+        },
+        {
+          "kind": "note",
+          "note": "Stale shared page-object code: ChatPage.context_budget_panel and the legacy fallback= lambdas for get_context_budget_* are still present. The new spec bypasses them, but they are debt."
+        },
+        {
+          "kind": "note",
+          "note": "Seeding must go through the UI (new chat, then send). API-create followed by a first UI send hits defect #691.",
+          "ref": "#691"
+        },
+        {
+          "kind": "note",
+          "note": "The working tree has uncommitted changes I did not make: .agents/automation/chat-2092/cost.json, the lead's daily log, and untracked automation/.agents/. I left them alone."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff holds. Every one of the 8 case steps has a real assertion at its own step in the spec (not only an end-state check). Step 2 checks aria-expanded and that both seeded conversations sit in the Today group. Step 3 checks the URL, 4 message rows, the prompts' order, and that the other conversation's prompt is absent. Step 4 checks scrollHeight > clientHeight and a real… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_open_existing_conversation_today_section.py"
+        },
+        {
+          "kind": "clarification",
+          "note": "The two drifts from the case text (the Context Budget is a ring that opens a popover, and PARTICIPANTS shows an 'Only You' card instead of an avatar) are declared in the AFS and the spec docstring. This is the sanctioned clarification path, not reverse-masking, and the spec asserts the live contract."
+        },
+        {
+          "kind": "note",
+          "note": "Masking hunt is clean. There are no skips, no test.fail and no weakened asserts. Cleanup runs in `finally` and only logs a warning on failure, which is acceptable for cleanup. The conversations are seeded through the UI, which avoids the #691 defect. The coverage map has no covered-by rows, and no spec elsewhere covers this case."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical ladder grep over `git diff origin/main...HEAD -- automation/pages automation/tests` for `get_by_*|query_selector|page.locator|.locator(|.nth(|locator=|fallback=`: 0 hits (no matches). New declarations: `context_budget_ring` and `context_budget_popover` use testid=. `CONVERSATION_GROUP_TOGGLE` is a ScopedLocator with css `[role=\"button\"][aria-expanded]`, `suggested_testid=chat-conversati… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/chat_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: `@pytest.mark.tms(\"ELITEA-2095\")` plus `@allure.issue` pointing at `chat/ELITEA-2095_open-existing-conversation-from-today-section.md`. That file exists in the sibling TMS clone and its name carries the id. The implementer's `tms_backwrite.py check` paste is their evidence, not mine."
+        },
+        {
+          "kind": "note",
+          "note": "Step 1 only asserts the project selector text is non-empty. It does not check that it names the Team project. The AFS asked only for 'contains team project name', and `switch_project` plus the Team-only USERS card in step 8 make a wrong project unlikely. Optional tightening, not blocking.",
+          "ref": "automation/tests/ui/chat/test_open_existing_conversation_today_section.py"
+        },
+        {
+          "kind": "note",
+          "note": "Static review only. I did not run the spec, so the 3x gate has to confirm the Messages >= 4 counter on a fresh seed. The AFS flags that as unconfirmed. I did not verify that `.within()` accepts a Locator scope, but I assume it does because the repo's other group helpers already use that pattern."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_open-existing-conversation-today-section_ELITEA-2095.md",
+      "branch": "tests/ELITEA-2095-open-conversation-today",
+      "pr": 3147,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          46.4,
+          46.4,
+          45.5
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

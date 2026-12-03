@@ -6993,6 +6993,31 @@ class ChatPage(BasePage):
         description="USERS section card in the expanded PARTICIPANTS panel (Team project conversations).",
     )
 
+    # Context Budget ring + popover (ELITEA-2095): the always-visible panel was replaced by a composer ring
+    # that opens a "Context management" popover holding the Messages/Summaries counters.
+    context_budget_ring = LocatorDescriptor(
+        testid="context-budget-ring",
+        description="Context Budget ring button in the composer bottom-right (aria-label 'Context N% used').",
+    )
+
+    context_budget_popover = LocatorDescriptor(
+        testid="context-budget-popover",
+        description="'Context management' popover opened by the Context Budget ring (tokens, Messages, Summaries).",
+    )
+
+    CONVERSATION_GROUP_TOGGLE = ScopedLocator(
+        css='[role="button"][aria-expanded]',
+        suggested_testid="chat-conversation-group-toggle-button",
+        description=(
+            "Expand/collapse header button of a date group, resolved within the group's "
+            "chat-conversation-group-header-{group} container; state is aria-expanded."
+        ),
+    )
+
+    def get_conversation_group_toggle(self, group: str = "today"):
+        """Return the aria-expanded header button of date-group *group* (scoped to its container)."""
+        return self.CONVERSATION_GROUP_TOGGLE.within(self.get_conversation_group_header(group))
+
     @action("Open folder dot-menu")
     def open_folder_menu(self, folder_id: str | int, timeout: int = 5000):
         """Hover the folder icon and open the folder's scoped 3-dot menu."""
