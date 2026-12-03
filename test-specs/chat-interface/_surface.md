@@ -1689,3 +1689,11 @@ on DEV.** Three load-bearing findings this pass:
 - `context-budget-panel` is ABSENT from the chat DOM on STAGE2. Context budget = `context-budget-ring` (`role=button`, aria-label "Context N% used", `aria-expanded`, `aria-haspopup=dialog`); click opens popover (`context-budget-popover`, `-title`, `-edit-button`, `context-window-mode-*`, `context-budget-tokens` "5 447 of 269 280 tokens", `-percentage`, `-messages-count`, `-summaries-count`, `-chat-input-tokens`, `-chat-output-tokens`, `-chat-cost`). Messages counter (12) != visible `chat-message-item` count (10).
 - Participants panel is collapsed by default; toggle `chat-participants-panel-toggle-button` `data-expanded`. Expanded USERS section = `chat-users-access-card/-label/-summary/-share`, text "Only You"; `chat-participants-users-avatar` count 0. Collapsed badge `chat-participants-badge-users` visible in Team project.
 - Scroll container `chat-messages-scroll-container` (DIV, aria-label "scrollable content"). MCP chrome missing on host: use python-playwright probes with `.playwright-mcp/target-storage-state.json`.
+
+## Delete-confirmation modal UI (ELITEA-2116, STAGE2 release/2.0.9, 2026-12-03)
+
+- Testids all present: `delete-confirm-dialog|title|message|cancel-button|button`. Title "Delete confirmation"; body "Are you sure to delete the {name} chat? It can't be restored." (long names truncated with "...").
+- Dialog root `role=presentation`, no aria-labelledby (#694). Backdrop `.MuiBackdrop-root` full-viewport rgba(0,0,0,0.5).
+- Cancel = `MuiButton-eliteaSecondary` (bg rgba(255,255,255,.1)), Delete = `MuiButton-eliteaAlarm` (bg rgb(215,22,22)); Cancel x < Delete x.
+- Escape and `mouse.click(5,5)` on backdrop both close the dialog, no DELETE, item stays.
+- Playwright MCP chrome missing on host: use scripted python-playwright with `.playwright-mcp/target-storage-state.json`.
