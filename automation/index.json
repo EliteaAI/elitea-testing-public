@@ -1953,6 +1953,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_delete_confirmation_modal_ui.TestDeleteConfirmationModalUI.test_delete_confirmation_modal_ui_and_dismissal",
+      "markers": [
+        "chat",
+        "p3",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2116"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2116_chat-delete-confirmation-modal-ui-validation.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_image_creation.TestImageCreation.test_create_image[detailed_description]",
       "markers": [
         "chat",
