@@ -7476,7 +7476,11 @@ class ChatPage(BasePage):
     )
 
     # role=option rows of the open model listbox; the current one carries aria-selected="true".
-    MODEL_SELECTOR_OPTION_PREFIX = '[data-testid^="model-selector-option-"][aria-selected]'
+    model_selector_options = LocatorDescriptor(
+        role="option",
+        suggested_testid="model-selector-option",
+        description="Option rows of the open model listbox (testids are model-specific, so rung 2).",
+    )
     MODEL_SELECTOR_OPTION = '[data-testid="{}"]'
 
     @action("Drop files onto the composer")
@@ -7504,11 +7508,16 @@ class ChatPage(BasePage):
     def open_model_selector_listbox(self, timeout: int = 10000):
         """Open the model listbox and wait for its options to render."""
         self.model_selector.first.click()
-        self.page.locator(self.MODEL_SELECTOR_OPTION_PREFIX).first.wait_for(state="visible", timeout=timeout)
+        self.model_selector_options.first.wait_for(state="visible", timeout=timeout)
+
+    @action("Wait for the model listbox to close")
+    def wait_for_model_listbox_closed(self, timeout: int = 10000):
+        """Wait until no model option is visible."""
+        self.model_selector_options.first.wait_for(state="hidden", timeout=timeout)
 
     def get_model_option_states(self) -> list[tuple[str, str, bool]]:
         """Return ``(testid, display name, selected)`` for every option of the OPEN model listbox."""
-        options = self.page.locator(self.MODEL_SELECTOR_OPTION_PREFIX)
+        options = self.model_selector_options
         return [
             (
                 options.nth(i).get_attribute("data-testid") or "",

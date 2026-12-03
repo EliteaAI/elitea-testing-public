@@ -104,16 +104,16 @@ class TestTeamProjectAttachFilesChangeLlm:
                 assert states[target_testid] is True
                 assert sum(states.values()) == 1, f"Only the chosen option may be selected: {states}"
                 page.keyboard.press("Escape")
-                chat.page.locator(chat.MODEL_SELECTOR_OPTION_PREFIX).first.wait_for(state="hidden", timeout=UI_TIMEOUT)
+                chat.wait_for_model_listbox_closed(timeout=UI_TIMEOUT)
 
             with allure.step("Step 8 — Type the first message in the input"):
                 chat.message_input.fill(MESSAGE)
                 expect(chat.message_input).to_have_value(MESSAGE)
 
             with allure.step("Step 9 — Click Send: message and all files appear in the thread, AI answers"):
-                count_before = chat.get_message_count()
-                chat.send_button.click(force=True)
-                chat.messages_container.first.wait_for(state="visible", timeout=UI_TIMEOUT)
+                expect(chat.send_button).to_be_enabled(timeout=UI_TIMEOUT)
+                chat.send_button.click()
+                expect(chat.messages_container).to_have_count(2, timeout=UI_TIMEOUT)
                 user_msg = chat.messages_container.first
                 expect(user_msg).to_contain_text(MESSAGE, timeout=UI_TIMEOUT)
                 expect(chat.chat_artifact_file_card).to_have_count(len(all_names), timeout=UI_TIMEOUT)
@@ -123,7 +123,7 @@ class TestTeamProjectAttachFilesChangeLlm:
                 conv_id = chat.get_current_conversation_id()
                 # The agent may end its turn on an ask_user card, so wait for the AI message to start
                 # and carry the chosen model's name instead of a "fully complete" body.
-                ai_message = chat.messages_container.nth(count_before + 1)
+                ai_message = chat.messages_container.last
                 expect(ai_message).to_contain_text(target_name, timeout=AI_TIMEOUT)
                 assert chat.get_selected_model_name() == target_name
 
