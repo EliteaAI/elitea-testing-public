@@ -7460,3 +7460,72 @@ class ChatPage(BasePage):
             self.sidebar_toggle.wait_for(state="visible", timeout=timeout)
             self.sidebar_toggle.click()
         rows.first.wait_for(state="visible", timeout=timeout)
+
+    # ------------------------------------------------------------------
+    # Attach (picker + drop) and model switch with attachments (ELITEA-2091)
+    # ------------------------------------------------------------------
+
+    composer_drop_zone = LocatorDescriptor(
+        testid="chat-input",
+        description="Composer container (NewChatInput) — the drop target for dragged-in files.",
+    )
+
+    chat_artifact_file_card = LocatorDescriptor(
+        testid="chat-artifact-file-card",
+        description="File card rendered inside a sent user message for each attached file.",
+    )
+
+    # role=option rows of the open model listbox; the current one carries aria-selected="true".
+    MODEL_SELECTOR_OPTION_PREFIX = '[data-testid^="model-selector-option-"][aria-selected]'
+    MODEL_SELECTOR_OPTION = '[data-testid="{}"]'
+
+    @action("Drop files onto the composer")
+    def drop_files_on_composer(self, files: list[tuple[str, str]], timeout: int = 10000):
+        """Dispatch dragenter/dragover/drop on the composer with a DataTransfer holding *files*.
+
+        Args:
+            files: ``(file_name, text_content)`` pairs built in-page as ``File`` objects.
+        """
+        self.composer_drop_zone.wait_for(state="visible", timeout=timeout)
+        self.composer_drop_zone.evaluate(
+            """(el, files) => {
+                const dt = new DataTransfer();
+                for (const [name, content] of files) {
+                    dt.items.add(new File([content], name, {type: 'text/plain'}));
+                }
+                for (const type of ['dragenter', 'dragover', 'drop']) {
+                    el.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: dt}));
+                }
+            }""",
+            files,
+        )
+
+    @action("Open the model selector")
+    def open_model_selector_listbox(self, timeout: int = 10000):
+        """Open the model listbox and wait for its options to render."""
+        self.model_selector.first.click()
+        self.page.locator(self.MODEL_SELECTOR_OPTION_PREFIX).first.wait_for(state="visible", timeout=timeout)
+
+    def get_model_option_states(self) -> list[tuple[str, str, bool]]:
+        """Return ``(testid, display name, selected)`` for every option of the OPEN model listbox."""
+        options = self.page.locator(self.MODEL_SELECTOR_OPTION_PREFIX)
+        return [
+            (
+                options.nth(i).get_attribute("data-testid") or "",
+                (options.nth(i).inner_text() or "").strip().splitlines()[0].strip(),
+                options.nth(i).get_attribute("aria-selected") == "true",
+            )
+            for i in range(options.count())
+        ]
+
+    @action("Select a model option by testid")
+    def click_model_option(self, option_testid: str, timeout: int = 10000):
+        """Click the option with *option_testid* in the open listbox and wait for the listbox to close."""
+        option = self.page.locator(self.MODEL_SELECTOR_OPTION.format(option_testid))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
+        option.wait_for(state="hidden", timeout=timeout)
+
+    def get_selected_model_name(self) -> str:
+        """Display name in the closed selector (``model-selector-name``)."""
+        return (self.model_selector_name.first.text_content() or "").strip()
