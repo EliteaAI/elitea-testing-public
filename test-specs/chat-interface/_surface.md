@@ -1676,3 +1676,9 @@ on DEV.** Three load-bearing findings this pass:
 - Menu item is labelled **Rename** (testid `chat-conversation-menu-rename-menuitem`); case text says "Edit".
 - Clicking it swaps the row (`chat-conversation-item-{id}`) for an editor: `input[type="text"][autocomplete="off"]` (no testid), check wrapper `div:has(> svg[viewBox="0 0 14 10"])` (no testid/aria), X = its next sibling div. Editor is NOT inside the row testid. Check/Enter -> `PUT /api/v2/elitea_core/conversation/prompt_lib/{pid}/{id}` 200; X reverts. Name persists across navigation + API.
 - A clean STAGE2 Private project has zero conversations: seed via `ConversationAPI.create_conversation`.
+
+## New chat in Private project: +Chat toggle + default LLM + auto-name (ELITEA-2090, STAGE2, 2026-12-03)
+
+- Private project = id 100 on STAGE2 (selector text "P\nProject:\nPrivate"). `sidebar-new-chat-button` is enabled on `/chat` with an open conversation, **disabled** on a blank greeting chat, re-enabled within ~0.5s of Send (not gated on generation/naming). Old lextend AFS for 2090 retired (its target spec was deleted from main).
+- Default model on blank chat (`model-selector-name`) = "GPT-6-Luna" on STAGE2 (env/config-specific); unchanged after send. Naming = truncation ("Generate test cases for login"); "Naming" text seen via 100ms body poll.
+- Send creates POST conversations 201 -> select_conversation 200 -> PUT conversation 200 x2; URL `/chat/{id}?name=...`. No console errors.
