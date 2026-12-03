@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "session": "a57db746-cdae-48bb-a6ee-f1a1d5588416",
+  "intent": "automation",
+  "batch": "chat-2097",
+  "cases": [
+    "ELITEA-2097"
+  ],
+  "declaredAt": "2026-12-03T21:30:24.388Z",
+  "updatedAt": "2026-12-03T21:40:49.066Z",
+  "outcomes": {
+    "ELITEA-2097": {
+      "outcome": "blocked",
+      "at": "2026-12-03T21:40:49.066Z"
+    }
+  }
+}
