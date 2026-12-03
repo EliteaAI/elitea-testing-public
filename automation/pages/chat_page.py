@@ -1427,6 +1427,16 @@ class ChatPage(BasePage):
         description="Delete (confirm) button inside the delete-confirmation modal.",
     )
 
+    DELETE_CONFIRM_BACKDROP = ScopedLocator(
+        css=".MuiBackdrop-root",
+        suggested_testid="delete-confirm-backdrop",
+        description=(
+            "Dimming backdrop of the delete-confirmation modal (ELITEA-2116); resolve via "
+            ".within(delete_confirm_dialog). css= is MUI's public MuiBackdrop-root class (not a "
+            "generated css-* one); no testid is served on the target env."
+        ),
+    )
+
     # ------------------------------------------------------------------
     # Chat folders — creation via CHATS header icon (ELITEA-2132)
     # ------------------------------------------------------------------
