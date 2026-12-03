@@ -1983,6 +1983,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_delete_conversation_inside_folder.TestDeleteConversationInsideFolder.test_delete_conversation_inside_folder",
+      "markers": [
+        "chat",
+        "p2",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2115"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2115_chat-conversation-deletion-conversation-inside-a-folder.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_delete_last_conversation_empty_state.TestDeleteLastConversationEmptyState.test_delete_last_conversation_shows_empty_state",
       "markers": [
         "chat",
