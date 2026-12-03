@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "31877ea2-83e7-4968-a610-1081917fffbf",
+  "intent": "automation",
+  "batch": "chat-2098",
+  "cases": [
+    "ELITEA-2098"
+  ],
+  "declaredAt": "2026-12-03T18:55:48.134Z",
+  "updatedAt": "2026-12-03T19:38:58.673Z",
+  "outcomes": {
+    "ELITEA-2098": {
+      "outcome": "automated",
+      "at": "2026-12-03T19:38:58.623Z"
+    }
+  },
+  "closedAt": "2026-12-03T19:38:58.673Z"
+}
