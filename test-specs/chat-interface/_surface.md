@@ -1722,3 +1722,8 @@ on DEV.** Three load-bearing findings this pass:
 - **Folder dot-menu items carry NO testid on STAGE2** (New chat / Rename / Pin on top / Delete all `data-testid=None`) — `ChatPage.FOLDER_MENU_RENAME_ITEM` is dead; use role=menuitem name "Rename" with a `suggested_testid`.
 - Folder created via `create_folder_via_api` shows at `chat-folder-item-{id}`; the 2458 spec's test file is no longer on main.
 - Playwright MCP chrome binary is missing on this host; use a scripted Python Playwright probe (`PYTHONPATH=. ../.venv/bin/python`) with `.playwright-mcp/target-storage-state.json`.
+
+
+## Folder create-then-cancel (ELITEA-2120, STAGE2 2026-12-03)
+- Create flow: `chat-create-folder-button` -> `chat-folder-name-input` prefilled "New folder", focused. Typing a valid name leaves `chat-folder-name-confirm-button[data-disabled="false"]`. Clicking `chat-folder-name-cancel-button` closes the editor immediately, no folder POST/PUT/DELETE fires, no list change, no console errors.
+- Playwright MCP chrome binary still missing; scripted python-playwright probe with `.playwright-mcp/target-storage-state.json` works. Fresh STAGE2 account had an empty folder list.
