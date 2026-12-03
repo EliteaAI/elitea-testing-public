@@ -32,7 +32,7 @@ class TestOpenExistingConversationTodaySection:
     """ELITEA-2095 — open a conversation from the Today group: history, scroll, input, model, budget, participants."""
 
     @pytest.mark.tms("ELITEA-2095")
-    @allure.title("Conversation opened from Today shows history, scroll, active input, model, Context Budget, participant")
+    @allure.title("Today conversation opens with history, scroll, active input, model, Context Budget, participant")
     @allure.severity(allure.severity_level.NORMAL)
     @allure.issue(
         "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/"
