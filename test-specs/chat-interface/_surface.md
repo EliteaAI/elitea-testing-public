@@ -1654,3 +1654,10 @@ on DEV.** Three load-bearing findings this pass:
 - Waiting dot: `chat-list-item-unread-badge[data-reason=waiting]` in the row (aria-label "Waiting for your answer"); replaces the running spinner when the run pauses on `ask_user` (~10-15 s with the fixture).
 - Card (`ClarifyingQuestionControl`) has no testids: match question/option text exactly; action button reads "Skip" until an option is picked, then "Continue". Pill "Agent paused — waiting for your input" shows above the composer.
 - `ask_user` for an agent comes from `meta.internal_tools: ["ask_user"]` on the version (fixture `ask_user_agent`).
+
+## New chat in Team project: attach + model change + auto-name (ELITEA-2091, STAGE2 2026-12-03)
+- Model selector on release/2.0.9: `model-selector-button` opens a listbox of `model-selector-option-{model-id}` (role=option, `aria-selected`; every option has an svg so "checkmark" = aria-selected). Existing `ChatPage.select_model()` (role=menuitem text) is stale for this UI.
+- Plus menu label instance shows only "Attach Files" - the "N left" counter lives solely in the hidden toolbar instance's tooltip (`chat-attach-button-tooltip`).
+- Drop onto `chat-input` with dispatched dragenter/dragover/drop + DataTransfer creates `chat-attachment-chip-{i}` exactly like the picker.
+- After send: URL -> `/chat/{id}?name=...`, user `chat-message-item` carries text + filenames, `chat-artifact-file-card` per file, "Naming" row appears briefly (<8s poll caught it) then title (truncated-ish first message).
+- Sidebar project switch: `project-selector-trigger` -> `select-option-{id}`; NPS survey dialog may appear at end of session (ignore).
