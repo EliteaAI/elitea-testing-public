@@ -1697,3 +1697,9 @@ on DEV.** Three load-bearing findings this pass:
 - Cancel = `MuiButton-eliteaSecondary` (bg rgba(255,255,255,.1)), Delete = `MuiButton-eliteaAlarm` (bg rgb(215,22,22)); Cancel x < Delete x.
 - Escape and `mouse.click(5,5)` on backdrop both close the dialog, no DELETE, item stays.
 - Playwright MCP chrome missing on host: use scripted python-playwright with `.playwright-mcp/target-storage-state.json`.
+
+## Catalog modal starter-click -> new chat (ELITEA-2093, 2026-12-03, STAGE2)
+- Clicking a `catalog-agent-modal-starter-item` closes the modal, lands on blank `/app/chat`, fills `chat-message-input` with the starter text, shows agent chip (`chat-switch-participant-button` + `chat-version-selector-trigger`, text "V1.2" upper-case) and `chat-conversation-starter-tile` tiles (== modal starter count). No auto-send. Send -> `/chat/{id}?name=New+Chat`, "Naming" in body text at first poll, row retitled by AI shortly.
+- Case agent "Assistant for ELITEA Documentation"/"Tell me about Elitea" absent on STAGE2; starter-bearing agents there: Code Review Assistant (2), Business Analyst (4), API Testing Buddy (4). Resolve at run time.
+- `catalog-search-input` testid sits on the input element itself (`[data-testid=...] input` finds nothing).
+- Chat textarea: a second hidden textarea (value "x") exists; use `chat-message-input`. Private project id on STAGE2 = 100.
