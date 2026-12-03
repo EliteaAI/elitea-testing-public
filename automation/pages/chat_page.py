@@ -1532,6 +1532,8 @@ class ChatPage(BasePage):
     # the header (icon/name/expand-arrow/dot-menu) AND the body (empty
     # state / conversation list) as descendants.
     FOLDER_ITEM = '[data-testid="chat-folder-item-{}"]'
+    # All folder rows (prefix match on the id-scoped testid) — for list snapshots (ELITEA-2120).
+    FOLDER_ITEMS = '[data-testid^="chat-folder-item-"]'
 
     # Scoped sub-selectors — non-unique across simultaneously-rendered
     # folders, ALWAYS resolved via .locator() on a FOLDER_ITEM-scoped
@@ -6733,6 +6735,10 @@ class ChatPage(BasePage):
                 response, or read back from the DOM).
         """
         return self.page.locator(self.FOLDER_ITEM.format(folder_id))
+
+    def get_folder_items(self):
+        """Return the Locator matching every folder row in the sidebar (for count / text snapshots)."""
+        return self.page.locator(self.FOLDER_ITEMS)
 
     def is_folder_expanded(self, folder_id: str | int) -> bool:
         """Return True if *folder_id*'s row carries ``data-expanded="true"``."""
