@@ -1670,3 +1670,9 @@ on DEV.** Three load-bearing findings this pass:
 - Participants: Private project renders no `chat-participants-badge-users`; Team project (STAGE2 48) does. Expanded view has `chat-users-access-card/-label/-summary/-share`.
 - `platform-banner-top` intercepts clicks on `chat-participants-panel-toggle-button` until `platform-banner-close` is clicked.
 - Delete: `DELETE /elitea_core/conversation/prompt_lib/{pid}/{id}` and `/elitea_core/folder/prompt_lib/{pid}/{fid}` -> 204.
+
+## Conversation inline rename editor (ELITEA-2099, STAGE2 release/2.0.9, 2026-12-03)
+
+- Menu item is labelled **Rename** (testid `chat-conversation-menu-rename-menuitem`); case text says "Edit".
+- Clicking it swaps the row (`chat-conversation-item-{id}`) for an editor: `input[type="text"][autocomplete="off"]` (no testid), check wrapper `div:has(> svg[viewBox="0 0 14 10"])` (no testid/aria), X = its next sibling div. Editor is NOT inside the row testid. Check/Enter -> `PUT /api/v2/elitea_core/conversation/prompt_lib/{pid}/{id}` 200; X reverts. Name persists across navigation + API.
+- A clean STAGE2 Private project has zero conversations: seed via `ConversationAPI.create_conversation`.
