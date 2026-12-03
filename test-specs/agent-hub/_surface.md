@@ -403,3 +403,10 @@ covering the whole family should re-check whether ELITEA-2350/2351 belong in
 one parameterized family AFS (project name as the only variable) rather than
 two near-identical specs — this dispatch analysed ELITEA-2350 alone, not as
 a cluster, so no family-AFS merge was performed here.
+
+## STAGE2 Catalog -> Start Chat (no-starters agent), ELITEA-2092, 2026-12-03
+- Reach Catalog: `sidebar-explore` -> `sidebar-explore-agents` lands `/agents/all` (project list, NO catalog cards); click `agents-mode-discover` -> `/agents/discover`, 24 `catalog-agent-card-*`. Direct `AgentHubPage.navigate()` (`/elitea-catalog`) also works.
+- STAGE2 no-starters agents: "Prompt creator engineer", "Agent For Vahe", "test", "PSY". "Business Analyst" has 4 starters (v1.0).
+- After Start Chat: chip = `chat-switch-participant-button` (name) + `chat-version-selector-trigger` (`v3`) + `chat-participant-settings-button`; no x button seen.
+- In a conversation the sidebar may be collapsed: click `sidebar-toggle` before reading `chat-conversation-item-{id}`; auto-name ("HI Chat") appears in <0.5s, URL gains `?name=HI+Chat`.
+- Playwright MCP Chrome binary missing on this host; scripted `sync_playwright` with the cached Chromium works with the storage state.

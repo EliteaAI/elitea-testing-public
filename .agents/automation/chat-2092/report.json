@@ -1,0 +1,84 @@
+{
+  "batch": "chat-2092",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2092",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      25.7,
+      24.6,
+      24.9
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2092",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text drifts from the live product: 'Start conversation' is 'Start Chat' (#1042), the starters copy differs, there is no 'Catalog' sidebar label, the agent chip has no 'x', and 'Business Analyst' has 4 starters. The spec asserts the live contract (details in the AFS Clarifications C1-C6)."
+        },
+        {
+          "kind": "question",
+          "note": "The case expects an 'x' on the agent chip in the input bar, but none is rendered. Is that an intentional UI change or a defect? The spec asserts name and version only."
+        },
+        {
+          "kind": "note",
+          "note": "The Playwright MCP Chrome binary is missing on this host. The analysis used scripted Playwright with the installed Chromium."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical ladder grep over the diff of automation/pages and automation/tests, pattern (get_by_role|get_by_label|get_by_text|query_selector|page.locator|.locator(|.nth(|locator=|fallback=): 0 hits. The only new declaration is agents_mode_discover, a testid-rung LocatorDescriptor. The spec uses only existing page-object fields.",
+          "ref": "automation/pages/agent_hub_page.py:210"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is correct. The @pytest.mark.tms(\"ELITEA-2092\") marker and the @allure.issue link are both present. The linked file ELITEA-2092_create-new-conversation-via-agent-hub-start-conversation-no-conversation-starters.md exists in the sibling TMS clone under chat/. I did not run tms_backwrite.py check, because this review is static.",
+          "ref": "automation/tests/ui/agent_hub/test_agent_hub_start_chat_no_starters_agent_reply_autoname.py:42"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation of case, AFS and diff is complete: all 7 case steps have a real assertion at the step. Step 3 checks the no-starters text and zero starter items. Step 4 checks modal count 0, the /chat URL and the greeting. Step 5 checks the agent name in the participant chip and a v<N> version. Step 6 checks the AI message is non-empty and contains the agent name. Step 7 checks the conversation row … [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "Three declared case-text drifts are handled correctly as clarifications. 'Start conversation' is 'Start Chat' (#1042). The starters copy differs. 'Business Analyst' has starters on the target env, so the agent is resolved at run time. The 'x' button in the agent chip and the transient 'Naming…' placeholder are not asserted. Both gaps are declared in the spec docstring and the AFS (C4, C5), so they… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "test-specs/agent-hub/l3_agent-hub-start-chat-no-starters-agent-preloaded-reply-autoname_ELITEA-2092.md"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: candidate resolution uses hub.get_agent_card(candidate), which filters by substring. The candidate 'test' could therefore match a different card, for example 'Test X'. The modal-name equality assertion would then fail loudly rather than mask anything, and the preferred candidate 'Prompt creator engineer' is tried first, so the risk is low.",
+          "ref": "automation/tests/ui/agent_hub/test_agent_hub_start_chat_no_starters_agent_reply_autoname.py:63"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: Step 7 checks that the row is visible and that the Today group header is visible, but not that the row sits under that header. Acceptable.",
+          "ref": "automation/tests/ui/agent_hub/test_agent_hub_start_chat_no_starters_agent_reply_autoname.py:104"
+        }
+      ],
+      "afs": "test-specs/agent-hub/l3_agent-hub-start-chat-no-starters-agent-preloaded-reply-autoname_ELITEA-2092.md",
+      "branch": "tests/ELITEA-2092-catalog-start-chat-no-starters",
+      "pr": 3145,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          25.7,
+          24.6,
+          24.9
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
