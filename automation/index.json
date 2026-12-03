@@ -208,6 +208,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.agent_hub.test_agent_hub_modal_starter_click_creates_new_chat.TestAgentHubModalStarterClick.test_catalog_modal_starter_click_prepopulates_chat_reply_autoname",
+      "markers": [
+        "chat",
+        "p2",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2093"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2093_create-new-conversation-via-agent-hub-using-a-conversation-starter.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.agent_hub.test_agent_hub_open_agent_detail_modal.TestAgentHubOpenAgentDetailModal.test_agent_hub_open_agent_detail_modal",
       "markers": [
         "agents",
