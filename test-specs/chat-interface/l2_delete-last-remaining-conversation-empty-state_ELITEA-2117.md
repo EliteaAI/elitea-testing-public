@@ -7,7 +7,7 @@
 - **User set**: `${TEST_USER}`
 - **Analyst**: qa-engineer (agent)
 - **Status**: ready-for-automation
-- **Case file**: `onetest-ai-tm-Elitea/tests/automated-full-regression-ui/chat/ELITEA-2117_*.md` (resolve exact filename with `ls`/glob for the `@allure.issue` link; verify with `scripts/tms_backwrite.py check`)
+- **Case file**: `onetest-ai-tm-Elitea/tests/automated-full-regression-ui/chat/ELITEA-2117_chat-deletion-of-the-last-remaining-conversation-in-a-project.md` (resolve exact filename with `ls`/glob for the `@allure.issue` link; verify with `scripts/tms_backwrite.py check`)
 
 Neighbours read (NOT coverage): ELITEA-2114 AFS (delete w/ sibling -> next conversation auto-selected) and ELITEA-2116 spec `automation/tests/ui/chat/test_delete_confirmation_modal_ui.py` (modal UI + Escape/outside-click dismissal, never confirms the delete). Neither deletes the LAST conversation nor asserts the empty list / welcome state / URL reset / New-chat availability. 2114's spec is not on main. So `ready-for-automation`; reuse 2116's setup/modal-open helpers (`open_conversation_context_menu`, `click_conversation_menu_item("delete")`, `delete_confirm_*` fields).
 
