@@ -1703,3 +1703,9 @@ on DEV.** Three load-bearing findings this pass:
 - Case agent "Assistant for ELITEA Documentation"/"Tell me about Elitea" absent on STAGE2; starter-bearing agents there: Code Review Assistant (2), Business Analyst (4), API Testing Buddy (4). Resolve at run time.
 - `catalog-search-input` testid sits on the input element itself (`[data-testid=...] input` finds nothing).
 - Chat textarea: a second hidden textarea (value "x") exists; use `chat-message-input`. Private project id on STAGE2 = 100.
+
+## Delete last remaining conversation -> empty state (ELITEA-2117, 2026-12-03, STAGE2)
+- After deleting the only conversation: URL resets to `/app/chat`, item + date-group header count 0, `chat-new-conversation-greeting` shown (logo = plain `img` inside it, alt is env brand e.g. "EliteaStage2", no testid), `chat-message-input` enabled, `sidebar-new-chat-button` enabled. A SUCCESS toast "The {name} chat has been successfully deleted." appears (`toast-message`) - assert no error-severity toast, not "no toast".
+- Delete modal on STAGE2: title "Delete confirmation", body "Are you sure to delete the {name} chat? It can't be restored." DELETE conversation + select_conversation both 204.
+- API-created conversations have no messages; opening one gives `data-active="true"` and URL `/app/chat/{id}?name=...`.
+- Precondition "exactly one conversation" needs API purge of the private project's conversations in setup.
