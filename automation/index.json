@@ -2028,6 +2028,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_open_existing_conversation_today_section.TestOpenExistingConversationTodaySection.test_open_existing_conversation_today_section",
+      "markers": [
+        "chat",
+        "p3",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2095"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2095_open-existing-conversation-from-today-section.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_pin_conversation.TestPinConversationViaPinOnTop.test_pin_conversation_via_pin_on_top",
       "markers": [
         "chat",
