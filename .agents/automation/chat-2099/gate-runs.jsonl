@@ -1,0 +1,1 @@
+{"batch":"chat-2099","target":"STAGE2","spec":"automation/tests/ui/chat/test_chat_rename_conversation.py::TestRenameConversationViaMenu::test_rename_conversation_via_menu_edit","runs":3,"verdict":"green","seconds":[49.2,49.6,50.5]}
