@@ -1,0 +1,70 @@
+{
+  "batch": "chat-2117",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2117",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      28.5,
+      24.9,
+      25.5
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2117",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff: all 11 case steps plus the precondition have a real assertion at their own step. Step 5 asserts the dialog is hidden, the item count is 0 and a recorded DELETE request for the conversation id. Step 6 asserts 0 item rows, 0 group headers and API total==0. Steps 7, 8, 10 and 11 are asserted individually. No skips, no weakened asserts, no defect masking. No covered-by… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_delete_last_conversation_empty_state.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep over the pages and tests diff returned 2 hits, both in the spec: line 147 `page.locator(chat.CONVERSATION_GROUP_HEADER_PREFIX)` and line 163 `page.locator(chat.TOAST_ALERT_SEVERITY.format(\"error\"))`. Both pass UPPER_CASE class constants whose definitions are `[data-testid^=...]` or `[data-testid=...]` strings, so they are compliant under rule (a). The only added declaration… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/chat_page.py:5604"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present (@pytest.mark.tms(\"ELITEA-2117\") plus @allure.issue with the correct case filename). `tms_backwrite.py check` printed 'TMS links OK' when I ran it from the shared tree. That is a script run, not a spec execution. The AFS Case file line still says 'resolve exact filename'. The spec link is correct (ELITEA-2117_chat-deletion-of-the-last-remaining-conversation-in-a-project.md exis… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case-text drift is handled as documented clarifications, not asserted as stale text: modal title and body use live wording (#695 already tracks it), 'messages displayed' becomes active state plus URL because an API-created conversation is empty, and 'no toast' becomes no error-severity toast because a success toast is by design. These match the reverse-masking guard."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: Step 9 `expect(error toast).to_have_count(0)` has no timeout, so it passes immediately and cannot catch an error toast that arrives late. Weak but not blocking. Step 1 does not assert the single date-group header the AFS observed. Neither affects the case's expected results.",
+          "ref": "automation/tests/ui/chat/test_delete_last_conversation_empty_state.py:128"
+        },
+        {
+          "kind": "note",
+          "note": "The setup is destructive: it purges every conversation in the private project and does not restore them. This is disclosed in the docstring and AFS. The lead should keep this spec serial and out of xdist runs alongside other chat tests, and should say so in the closure record."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_delete-last-remaining-conversation-empty-state_ELITEA-2117.md",
+      "branch": "tests/2117-delete-last-conversation-empty-state",
+      "pr": 3151,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          28.5,
+          24.9,
+          25.5
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
