@@ -98,7 +98,8 @@ class TestRenameConversationViaMenu:
                 expect(chat.conversation_name_input).to_have_count(0, timeout=UI_ELEMENT_TIMEOUT)
                 expect(chat.get_conversation_item(conv_id)).to_have_text(NEW_NAME, timeout=UI_ELEMENT_TIMEOUT)
 
-            with allure.step("Step 8 — No error console output during the flow"):
+            with allure.step("Step 8 — No error toast and no error console output during the flow"):
+                expect(chat.get_toast_alert("error")).to_have_count(0)
                 assert not console_errors, f"Unexpected console errors: {[m.text for m in console_errors]!r}"
 
             with allure.step("Step 9 — Navigate away and back; the name persists in the UI and the backend"):
