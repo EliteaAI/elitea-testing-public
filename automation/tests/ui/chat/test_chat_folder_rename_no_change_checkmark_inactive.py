@@ -50,7 +50,7 @@ class TestChatFolderRenameNoChangeCheckmarkInactive:
                 chat.dismiss_platform_banner_dialog()
                 expect(chat.get_folder_item(folder_id)).to_be_visible(timeout=UI_TIMEOUT)
 
-            with allure.step("Step 1 — Hover the folder, open its 3-dot menu, click Rename: editor shows the current name"):
+            with allure.step("Step 1 — Open the folder 3-dot menu, click Rename: editor shows the current name"):
                 chat.open_folder_rename_editor(folder_id, timeout=UI_TIMEOUT)
                 expect(chat.folder_name_input).to_have_value(name, timeout=UI_TIMEOUT)
 
@@ -68,7 +68,7 @@ class TestChatFolderRenameNoChangeCheckmarkInactive:
                 expect(chat.folder_name_input).to_have_value(name)
                 expect(chat.folder_name_confirm_button).to_have_attribute("data-disabled", "true")
                 folder_writes = [w for w in writes if "/folder/" in w]
-                assert not folder_writes, f"Unexpected folder write requests after clicking inactive checkmark: {folder_writes}"
+                assert not folder_writes, f"Folder writes after clicking inactive checkmark: {folder_writes}"
 
             with allure.step("Step 5 — Click the X icon: edit mode closes"):
                 chat.folder_name_cancel_button.click()
