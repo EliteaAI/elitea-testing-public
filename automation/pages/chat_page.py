@@ -1551,14 +1551,16 @@ class ChatPage(BasePage):
     # a test actually touches).
     FOLDER_MENU_DELETE_ITEM = '[data-testid="chat-folder-menu-delete-menuitem"]'
 
-    # Folder dot-menu "Rename" item — ADDED ELITEA-2458 (had never carried a
-    # testid, unlike Delete above which was added-then-regressed-then-
-    # re-added — see #1309; Rename's history is clean, first testid ever).
-    # Same DotMenu/BasicMenuItem `key` -> `{key}-menuitem` mechanism as
-    # FOLDER_MENU_DELETE_ITEM and ConversationItem.jsx's own
-    # chat-conversation-menu-rename sibling. Only "rename" was keyed —
-    # Pin remains untouched (this case's test never opens Pin).
-    FOLDER_MENU_RENAME_ITEM = '[data-testid="chat-folder-menu-rename-menuitem"]'
+    # Folder dot-menu "Rename" item. The testid is NOT served on the target env
+    # (FolderItem.jsx menuItems carry no `key`), so it is declared on the ladder
+    # (role+name) with the hint — replaces the dead FOLDER_MENU_RENAME_ITEM
+    # constant (ELITEA-2131).
+    folder_menu_rename_item = LocatorDescriptor(
+        role="menuitem",
+        name="Rename",
+        suggested_testid="chat-folder-menu-rename-menuitem",
+        description="'Rename' item in the open folder dot-menu popper.",
+    )
 
     # ------------------------------------------------------------------
     # Folder dot-menu "New chat" (ELITEA-2757)
@@ -7083,7 +7085,7 @@ class ChatPage(BasePage):
         the row lands inside the body once expanded, see that method's
         docstring), scope the shared, non-unique ``CONVERSATION_MENU_BUTTON``
         testid to ``.first`` within the folder's row, click it — but targets
-        the NEW ``FOLDER_MENU_RENAME_ITEM`` testid instead of Delete.
+        the ``folder_menu_rename_item`` (role+name) handle instead of Delete.
         Unlike ``FOLDER_MENU_DELETE_ITEM`` (currently dead — regressed,
         tracked in #1309, NOT this case's scope), the Rename testid is
         fresh and functional. Waits for ``folder_name_input`` to become
@@ -7102,9 +7104,8 @@ class ChatPage(BasePage):
         menu_button.wait_for(state="visible", timeout=timeout)
         menu_button.click(force=True)
 
-        rename_item = self.page.locator(self.FOLDER_MENU_RENAME_ITEM)
-        rename_item.wait_for(state="visible", timeout=timeout)
-        rename_item.click()
+        self.folder_menu_rename_item.wait_for(state="visible", timeout=timeout)
+        self.folder_menu_rename_item.click()
 
         self.folder_name_input.wait_for(state="visible", timeout=timeout)
         logger.info("Rename editor opened for folder %s", folder_id)
@@ -7463,6 +7464,15 @@ class ChatPage(BasePage):
             "([send, row]) => { document.querySelector(send).click(); document.querySelector(row).click(); }",
             [self.SEND_BUTTON_SELECTOR, self.CONVERSATION_ITEM.format(conversation_id)],
         )
+
+    def start_recording_write_requests(self) -> list[str]:
+        """Record every outgoing PUT/POST/PATCH request as ``"METHOD url"`` from now on; returns the live list."""
+        calls: list[str] = []
+        self.page.on(
+            "request",
+            lambda r: calls.append(f"{r.method} {r.url}") if r.method in ("PUT", "POST", "PATCH") else None,
+        )
+        return calls
 
     def start_recording_delete_requests(self) -> list[str]:
         """Record every outgoing DELETE request URL from now on; returns the live list."""
