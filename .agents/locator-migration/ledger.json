@@ -631,6 +631,18 @@
       "updated": "2026-10-22",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.model_selector_options": {
+      "file": "pages/chat_page.py",
+      "line": 7479,
+      "kind": "role",
+      "selector": "option",
+      "suggested_testid": "model-selector-option",
+      "description": "Option rows of the open model listbox (testids are model-specific, so rung 2).",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.open_dialogs": {
       "file": "pages/chat_page.py",
       "line": 7210,
@@ -1862,23 +1874,23 @@
       "history": []
     }
   },
-  "last_sync": "2026-12-02",
+  "last_sync": "2026-12-03",
   "metric": {
-    "declared_total": 1570,
-    "declared_testid": 1418,
-    "declared_non_testid": 152,
-    "non_testid_with_hint": 131,
+    "declared_total": 1574,
+    "declared_testid": 1421,
+    "declared_non_testid": 153,
+    "non_testid_with_hint": 132,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 37,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 54,
-      "testid": 1418,
+      "role": 55,
+      "testid": 1421,
       "xpath": 38
     },
-    "locator_debt": 0.0968,
+    "locator_debt": 0.0972,
     "unmanaged_handles": 309
   }
 }
