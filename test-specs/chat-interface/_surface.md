@@ -1709,3 +1709,5 @@ on DEV.** Three load-bearing findings this pass:
 - Delete modal on STAGE2: title "Delete confirmation", body "Are you sure to delete the {name} chat? It can't be restored." DELETE conversation + select_conversation both 204.
 - API-created conversations have no messages; opening one gives `data-active="true"` and URL `/app/chat/{id}?name=...`.
 - Precondition "exactly one conversation" needs API purge of the private project's conversations in setup.
+
+**Added during ELITEA-2117 implementation:** `ChatPage.NEW_CONVERSATION_GREETING_LOGO` (css `img` within `new_conversation_greeting`, hint `chat-new-conversation-logo-image`) and `CONVERSATION_GROUP_HEADER_PREFIX`. Setup purges all private-project conversations via API (list pages by 10 — loop until empty); test is destructive, run serially. Green on STAGE2 first run (~26s).

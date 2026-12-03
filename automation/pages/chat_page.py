@@ -5601,6 +5601,19 @@ class ChatPage(BasePage):
         ),
     )
 
+    NEW_CONVERSATION_GREETING_LOGO = ScopedLocator(
+        css="img",
+        suggested_testid="chat-new-conversation-logo-image",
+        description=(
+            "Brand logo inside the blank-conversation greeting (ELITEA-2117); resolve via "
+            ".within(new_conversation_greeting). Only <img> in the greeting; alt text is env-specific, "
+            "no testid is served on the target env."
+        ),
+    )
+
+    # Prefix match for every date-group header (Today / This week / Older) — count assertions only.
+    CONVERSATION_GROUP_HEADER_PREFIX = '[data-testid^="chat-conversation-group-header-"]'
+
     def open_add_teammate_dialog(self, timeout: int = 5000) -> tuple[bool, str]:
         """Open the 'Invite Users' dialog via the plus menu.
 
