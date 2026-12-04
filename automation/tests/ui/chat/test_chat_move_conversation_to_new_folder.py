@@ -96,9 +96,12 @@ class TestChatMoveConversationToNewFolder:
                 assert folder_id is not None, "New folder id was not captured from the create-folder POST"
 
             with allure.step("Step 5 — The conversation is no longer in the Today group"):
-                assert not chat.is_conversation_in_group(conv_id, "today", timeout=3000), (
-                    "Moved conversation is still rendered under the Today group"
-                )
+                # The sidebar refetches after the move; poll until the item leaves the Today group.
+                deadline = time.monotonic() + 15
+                still_in_today = True
+                while still_in_today and time.monotonic() < deadline:
+                    still_in_today = chat.is_conversation_in_group(conv_id, "today", timeout=500)
+                assert not still_in_today, "Moved conversation is still rendered under the Today group"
 
             with allure.step("Step 6 — The new folder holds the conversation"):
                 if not chat.is_folder_expanded(folder_id):
