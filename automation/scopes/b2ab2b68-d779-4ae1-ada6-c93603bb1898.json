@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "b2ab2b68-d779-4ae1-ada6-c93603bb1898",
+  "intent": "automation",
+  "batch": "chat-mention-two-users-3144",
+  "cases": [
+    "ELITEA-2174"
+  ],
+  "declaredAt": "2026-12-04T05:55:28.412Z",
+  "updatedAt": "2026-12-04T07:01:44.151Z",
+  "outcomes": {
+    "ELITEA-2174": {
+      "outcome": "automated",
+      "at": "2026-12-04T07:01:23.934Z"
+    }
+  },
+  "closedAt": "2026-12-04T07:01:44.151Z"
+}
