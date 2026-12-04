@@ -58,7 +58,7 @@ class TestMentionTwoUsersViaDropdown:
                 expect(page).to_have_url(re.compile(r"/chat/?(\?.*)?$"), timeout=UI_TIMEOUT)
                 expect(chat.message_input).to_be_visible(timeout=UI_TIMEOUT)
                 chat.invite_users_via_share_modal([USER_1[0], USER_2[0]])
-                chat.send_message("seed", use_enter=True)
+                chat.send_message("Reply with the single word OK and do not ask any questions.", use_enter=True)
                 expect(chat.messages_container).to_have_count(2, timeout=AI_TIMEOUT)
                 expect(page).to_have_url(re.compile(r"/chat/\d+"), timeout=UI_TIMEOUT)
                 conv_id = chat.get_current_conversation_id()
@@ -71,31 +71,31 @@ class TestMentionTwoUsersViaDropdown:
                 expect(chat.users_mention_user.filter(has_text=USER_2[1])).to_have_count(1)
                 chat.click_users_mention_user(USER_1[0])
                 expect(chat.users_mention_dropdown).to_be_hidden()
-                assert chat.get_composer_text() == f"{mention_1} "
+                expect(chat.message_input).to_have_text(f"{mention_1} ", timeout=UI_TIMEOUT)
 
             with allure.step("Step 2 — Reopen the dropdown and click user_2: @user_2 is appended"):
                 chat.open_users_mention_dropdown()
                 chat.click_users_mention_user(USER_2[0])
-                assert chat.get_composer_text() == f"{mention_1} {mention_2} "
+                expect(chat.message_input).to_have_text(f"{mention_1} {mention_2} ", timeout=UI_TIMEOUT)
 
             with allure.step("Step 3 — Type 'hi' and send: message posted, composer cleared, no LLM response"):
                 chat.message_input.click()
                 chat.message_input.press("End")
                 chat.message_input.press_sequentially("hi", delay=40)
                 full = f"{mention_1} {mention_2} hi"
-                assert chat.get_composer_text() == full
+                expect(chat.message_input).to_have_text(full, timeout=UI_TIMEOUT)
                 chat.message_input.press("Enter")
                 expect(chat.messages_container).to_have_count(3, timeout=UI_TIMEOUT)
                 expect(chat.messages_container.last).to_contain_text(full, timeout=UI_TIMEOUT)
-                assert chat.get_composer_text().strip() == ""
+                expect(chat.message_input).to_have_text("", timeout=UI_TIMEOUT)
                 # No assistant reply: the count must stay at 3 (a reply would add a 4th item).
                 with pytest.raises(AssertionError):
                     expect(chat.messages_container).to_have_count(4, timeout=10_000)
         finally:
             with allure.step("Cleanup — delete the created conversation"):
-                conv_id = conv_id or chat.get_current_conversation_id()
-                if conv_id:
-                    try:
+                try:
+                    conv_id = conv_id or chat.get_current_conversation_id()
+                    if conv_id:
                         conversation_api.delete_conversation(conv_id)
-                    except Exception as exc:
-                        logger.warning("Conversation cleanup failed: %s", exc)
+                except Exception as exc:
+                    logger.warning("Conversation cleanup failed: %s", exc)

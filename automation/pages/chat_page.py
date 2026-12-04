@@ -9,6 +9,7 @@ import logging
 import re
 import time
 from playwright.sync_api import Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from .base_page import BasePage
 from .locator_descriptor import LocatorDescriptor, OptionalLocatorDescriptor, ScopedLocator
 from components.mui import Dialog, Popper
@@ -7872,7 +7873,7 @@ class ChatPage(BasePage):
             try:
                 self.invite_users_menuitem.wait_for(state="visible", timeout=5000)
                 break
-            except Exception:
+            except PlaywrightTimeoutError:
                 if attempt == 2:
                     raise
                 self.page.keyboard.press("Escape")
