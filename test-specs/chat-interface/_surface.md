@@ -1727,3 +1727,6 @@ on DEV.** Three load-bearing findings this pass:
 ## Folder create-then-cancel (ELITEA-2120, STAGE2 2026-12-03)
 - Create flow: `chat-create-folder-button` -> `chat-folder-name-input` prefilled "New folder", focused. Typing a valid name leaves `chat-folder-name-confirm-button[data-disabled="false"]`. Clicking `chat-folder-name-cancel-button` closes the editor immediately, no folder POST/PUT/DELETE fires, no list change, no console errors.
 - Playwright MCP chrome binary still missing; scripted python-playwright probe with `.playwright-mcp/target-storage-state.json` works. Fresh STAGE2 account had an empty folder list.
+
+## Conversation rename — 50-char boundary (ELITEA-2102, STAGE2 release/2.0.9, 2026-12-03)
+- Rename input has NO `maxlength` attr; limit is JS: `value.slice(0, MAX_CONVERSATION_LENGTH)` (=50, `src/common/constants.js`). `fill("A"*50)` keeps 50; typing 55 chars yields 50. Save with 50 -> PUT 200, row shows full 50 chars, no error toast, API name length 50. Reuse ChatPage `conversation_name_input` / `conversation_name_confirm_button` (ELITEA-2099).
