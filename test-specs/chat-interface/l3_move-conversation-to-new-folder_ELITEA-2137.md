@@ -190,3 +190,33 @@ None.
   keep them independent — do NOT share one conversation between the two tests' assertions, since
   ELITEA-2135 leaves it inside `target_folder` and ELITEA-2137 needs a fresh, not-yet-moved
   conversation of its own.
+
+## Re-verification on the target env (STAGE2, 2026-12-04) - SUPERSEDES the local-dev claims above
+
+Body above was written against a local UI. Re-executed live on STAGE2 (`https://stage2.elitea.ai/app`,
+project 100) via a scratch pytest probe driving existing `ChatPage` methods (probe deleted). Where this
+section and the body disagree, this section wins. Status stays `ready-for-automation`.
+
+- **All handles are rung 1 (testid served by STAGE2)**; every one already declared in `ChatPage`:
+  `open_move_to_submenu(conv_id)`, `select_move_to_create_folder()`, `folder_name_input`,
+  `folder_name_confirm_button`, `folder_name_cancel_button`, `toast_message`, `get_folder_item(id)`,
+  `is_folder_expanded`, `expand_folder`, `is_conversation_in_group(id,"today")`,
+  `is_conversation_in_folder(folder_id, conv_id)`, `delete_folder_via_api`, `delete_conversation_via_api`.
+  **No new page-object work expected.**
+- Step 2: `chat-folder-name-input` visible, focused (`document.activeElement` testid = `chat-folder-name-input`),
+  value exactly `New folder`. Step 3: confirm + cancel both visible.
+- Step 4: confirm click -> toast exactly `Chat moved to "New folder" folder successfully` (quotes included).
+  `POST /api/v2/elitea_core/folder/prompt_lib/100` -> 201 (id captured from the response body, e.g. 106;
+  capture via `page.on("response")`/`expect_response`, never hardcode; take the id from the response whose
+  method is POST and url contains `folder/prompt_lib` - ignore socket.io POSTs).
+- Step 5: `is_conversation_in_group(conv_id,"today")` False after the move.
+- Step 6: new folder is ALREADY expanded after the move (`is_folder_expanded` True) - do not blindly click
+  to expand (that would collapse it); guard with `if not is_folder_expanded: expand_folder`, then assert
+  `data-expanded="true"` and `is_conversation_in_folder` True. (Same as ELITEA-2135 on STAGE2.)
+- The submenu opened on first click this run; keep the existing retry helper (`open_move_to_submenu`,
+  #1117 treated as unverified - do not mask, contents still asserted).
+- Cleanup: delete folder by captured id, delete conversation by id, independent try/except. Note the default
+  name `New folder` is not unique - never locate the folder by name, only by captured id.
+- Neighbour spec on trunk/main for reuse: `automation/tests/ui/chat/test_chat_move_conversation_to_existing_folder.py`
+  (setup/cleanup/TMS-marker shape). Not `already-covered`: it covers ELITEA-2135 (existing folder), not the
+  inline create-folder flow, editor icons or default-name toast.

@@ -1,0 +1,73 @@
+{
+  "batch": "chat-move-new-folder-3123",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-move-new-folder-3123",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      32.5,
+      32.2,
+      32.6
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2137",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "ruff is not installed in the repo .venv (../.venv/bin/ruff is missing), so the lint step in the conventions could not run."
+        },
+        {
+          "kind": "note",
+          "note": "Every STAGE2 run logs a 403 when the cleanup fixture tries to delete credential 104. The response says schedule_settings is managed by elitea_core. It is cleanup noise from the shared fixture and does not affect this spec."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff holds for all 7 case steps. Step 1 asserts submenu items visible. Step 2 asserts input visible, focused, value 'New folder'. Step 3 asserts confirm and cancel visible. Step 4 asserts the exact toast text, and the folder id is captured from the POST response. Step 5 is a scoped polling check that the conversation left the Today group. Step 6 guards expand_folder, ass… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_move_conversation_to_new_folder.py"
+        },
+        {
+          "kind": "note",
+          "note": "Ladder grep on the diff of automation/pages and automation/tests. Command: git diff main...tests/ELITEA-2137-move-to-new-folder -- automation/pages | grep -nE '^[+].*(get_by_|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. Result: 0 hits. The pages diff is empty and every handle is a pre-existing ChatPage member. The spec has no raw selectors."
+        },
+        {
+          "kind": "note",
+          "note": "The TMS pair is present: @pytest.mark.tms('ELITEA-2137') plus an @allure.issue link whose file name ELITEA-2137_chat-move-conversation-to-a-new-folder-via-move-to-menu.md exists in the TMS clone. Markers p2, chat, regression, ui are set. All steps are wrapped in allure.step, and cleanup runs in try/finally with independent try/except blocks. The folder is deleted by captured id, never by name. No … [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Minor and non-blocking. The AFS body still describes local-dev exploration (localhost, project 399) and a later 'Re-verification on STAGE2' section supersedes it, which the AFS says explicitly. The Step 5 polling loop uses time.monotonic and a 500ms probe rather than a framework wait. This is acceptable because it is bounded and asserted.",
+          "ref": "test-specs/chat-interface/l3_move-conversation-to-new-folder_ELITEA-2137.md"
+        },
+        {
+          "kind": "note",
+          "note": "I did not run the spec, because the review is static. The gate should confirm the toast text and that the folder is already expanded after the move on the target env. I committed a daily memory log entry on the branch, touching nothing in automation/."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_move-conversation-to-new-folder_ELITEA-2137.md",
+      "branch": "tests/ELITEA-2137-move-to-new-folder",
+      "pr": 3162,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          32.5,
+          32.2,
+          32.6
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
