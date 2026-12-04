@@ -89,6 +89,13 @@ class TestTeamChatShareMultiUsersMentionRemove:
                 expect(chat.users_mention_owner_badge).to_have_text("Owner", timeout=UI_TIMEOUT)
                 expect(chat.users_mention_user).to_have_count(3, timeout=UI_TIMEOUT)
                 expect(chat.users_mention_user.filter(has_text="(You)")).to_have_count(0)
+                # Order: Everyone, then own '(You)'/Owner row, then people (vertical position in the dropdown)
+                y_everyone = chat.users_mention_everyone.bounding_box()["y"]
+                y_me = chat.users_mention_me.bounding_box()["y"]
+                y_people = [chat.users_mention_user.nth(i).bounding_box()["y"] for i in range(3)]
+                assert y_everyone < y_me < min(y_people), (
+                    f"Dropdown order must be Everyone < (You)/Owner < people; got y={y_everyone}, {y_me}, {y_people}"
+                )
                 for _, name in (USER_1, USER_2, USER_3):
                     expect(chat.users_mention_user.filter(has_text=name)).to_have_count(1)
 
