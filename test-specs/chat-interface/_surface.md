@@ -41,6 +41,12 @@ confirmer: ELITEA-3369, 2026-10-17).
 - Modal handles: `share-modal`, `share-tab-team`, `share-search` (clear before re-typing), `share-dropdown-row`, `share-selected-count`, `share-add` (disabled at 0 selected), `share-save`, `share-cancel`, `share-close`, `share-access-row`, `share-remove-row`. Save -> toast "Access updated", card "N users". Cancel or x with pending adds -> role=dialog "unsaved changes" with Cancel/Leave buttons (no testids). Reopened modal lists only the owner (1 row) despite 3 users on card.
 - Sidebar: `chat-conversation-item-{id}` has child `conversation-multi-user-icon` for shared chats. Full detail: `l1_team-chat-share-add-users-cancel-close_ELITEA-2167.md`.
 
+## Share Chat multi-select, users dropdown, @mention, remove (ELITEA-2168, STAGE2, 2026-12-04)
+
+- Selecting a row twice in `share-dropdown` toggles it off (`share-selected-count` 4 -> "3 selected"); `share_modal_add_user` adds one user per call, no multi-select helper yet. `share-remove-row` appears on row hover, removal is pending until `share-save` (toast "Access updated"); x then `share-cancel` -> unsaved dialog -> Leave keeps access.
+- Users dropdown (`chat-users-access-collapsed-button`, panel must be COLLAPSED): `chat-users-mention-everyone`, `-me` (own row "(You)" + `-owner`), `-user` rows (hover shows only the "@" `.mention-icon`, no delete), `-share`. Everyone click inserts "@Everyone " (#1119 NOT reproduced on STAGE2). Composer `@` popper `chat-user-mention-list` excludes the owner. Sends to users/@everyone add +1 message, no assistant reply. Old "Add users"/"Remove user?" notes under ELITEA-2168 above are retired.
+- Detail: `l1_team-chat-share-multi-users-mention-remove_ELITEA-2168.md`.
+
 ## Folder expand/collapse + empty state (ELITEA-2148, STAGE2, 2026-12-04)
 
 - Folders with conversations render `data-expanded="true"` already on load; empty folders `"false"`. Toggle via `ChatPage.toggle_folder(id)` (folder icon); a click on the folder row centre can land on a nested conversation and not toggle.
