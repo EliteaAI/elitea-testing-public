@@ -1,3 +1,1 @@
-{"run":1,"result":"pass"}
-{"run":2,"result":"pass"}
-{"run":3,"result":"pass"}
+{"verdict":"green","runs":3,"by":"lead","env":"STAGE2","seconds":[28.9,30.2,28.8],"at":"2026-12-04T13:00:00Z"}
