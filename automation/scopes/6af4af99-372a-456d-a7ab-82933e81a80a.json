@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "session": "6af4af99-372a-456d-a7ab-82933e81a80a",
+  "intent": "automation",
+  "batch": "fix-4863-admin-suite",
+  "cases": [
+    "ELITEA-4863"
+  ],
+  "declaredAt": "2026-12-04T13:39:48.582Z",
+  "updatedAt": "2026-12-04T13:39:48.631Z",
+  "outcomes": {
+    "ELITEA-4863": {
+      "outcome": "automated",
+      "at": "2026-12-04T13:39:48.631Z"
+    }
+  }
+}
