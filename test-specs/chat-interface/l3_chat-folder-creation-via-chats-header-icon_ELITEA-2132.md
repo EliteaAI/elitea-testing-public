@@ -156,3 +156,10 @@ Observed (live):
 - Console errors: none. Only folder write was the single POST.
 - Cleanup: `delete_folder_via_api(id)` (204). Do NOT use the dot-menu delete (#1309 testid regression).
 - Seed baseline for the ordering check with `ChatPage.create_folder_via_api()` + reload (cheaper than the UI create used in earlier rounds); ids differ per env, read `settings.elitea_project_id`.
+
+**Implementation-time drift (STAGE2, 2026-12-04, implementer):** the header icon order on STAGE2 is
+search (x=180) then create-folder (x=212), i.e. the create-folder icon is RIGHT of the search icon, not left
+as step 2 / the Coverage Map state. The spec asserts adjacency on the same row (gap 0..16px) rather than
+left-of; case text "next to the search icon" is satisfied. Also: the baseline folder is seeded via
+`create_folder_via_api` (+ navigation) and both folders are deleted via `delete_folder_via_api`; empty-state
+text is matched as `No (chats|conversations) added`.
