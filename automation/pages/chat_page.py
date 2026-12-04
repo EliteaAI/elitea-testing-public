@@ -1541,6 +1541,9 @@ class ChatPage(BasePage):
     FOLDER_ICON = '[data-testid="chat-folder-icon"]'
     FOLDER_EXPAND_ICON = '[data-testid="chat-folder-expand-icon"]'
     FOLDER_EMPTY_STATE = '[data-testid="chat-folder-empty-state"]'
+    # Pin icon rendered inside a folder row only while the folder is pinned
+    # (FolderAccordion.jsx) — presence == pinned state (ELITEA-2130).
+    FOLDER_PIN_BUTTON = '[data-testid="chat-folder-pin-button"]'
 
     # Folder dot-menu "Delete" item — ADDED this implementation
     # (FolderItem.jsx's menuItems had no `key`, so DotMenu/BasicMenuItem
@@ -6954,6 +6957,31 @@ class ChatPage(BasePage):
         if not response.ok:
             raise RuntimeError(f"API create of folder {name!r} failed: {response.status} {response.text()}")
         return response.json()["id"]
+
+    @action("Pin folder via API")
+    def pin_folder_via_api(
+        self, folder_id: str | int, project_id: str | int | None = None, timeout: int = 10000,
+    ):
+        """Pin a folder via ``PATCH /elitea_core/folder/prompt_lib/{project}/{id}`` ``{"is_pinned": true}``.
+
+        Same call the UI's pin action issues (``folderPinUpdate``); same auth fallback as
+        ``create_folder_via_api``. Reload the page afterwards to see it in the sidebar.
+
+        Raises:
+            RuntimeError: on a non-2xx response or if the response does not report ``is_pinned``.
+        """
+        project = project_id if project_id is not None else settings.elitea_project_id
+        url = f"{settings.elitea_api_base.rstrip('/')}/elitea_core/folder/prompt_lib/{project}/{folder_id}"
+        headers = {}
+        if not self.page.context.cookies() and settings.elitea_api_token:
+            headers["Authorization"] = f"Bearer {settings.elitea_api_token}"
+        response = self.page.request.patch(url, data={"is_pinned": True}, headers=headers, timeout=timeout)
+        if not response.ok:
+            raise RuntimeError(f"API pin of folder {folder_id} failed: {response.status} {response.text()}")
+
+    def get_folder_pin_button(self, folder_id: str | int):
+        """Return the ``FOLDER_PIN_BUTTON`` Locator scoped inside *folder_id*'s row (count 1 == pinned)."""
+        return self.get_folder_item(folder_id).locator(self.FOLDER_PIN_BUTTON)
 
     @action("Move conversation into folder via API")
     def move_conversation_to_folder_via_api(

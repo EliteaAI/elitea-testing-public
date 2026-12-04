@@ -1730,3 +1730,8 @@ on DEV.** Three load-bearing findings this pass:
 
 ## Conversation rename — 50-char boundary (ELITEA-2102, STAGE2 release/2.0.9, 2026-12-03)
 - Rename input has NO `maxlength` attr; limit is JS: `value.slice(0, MAX_CONVERSATION_LENGTH)` (=50, `src/common/constants.js`). `fill("A"*50)` keeps 50; typing 55 chars yields 50. Save with 50 -> PUT 200, row shows full 50 chars, no error toast, API name length 50. Reuse ChatPage `conversation_name_input` / `conversation_name_confirm_button` (ELITEA-2099).
+
+## Pinned folder rename (ELITEA-2130, STAGE2 release/2.0.9, 2026-12-04)
+- Pin a folder deterministically via API: `PATCH {api}/elitea_core/folder/prompt_lib/{project}/{id}` body `{"is_pinned": true}` -> 200 (`meta.is_pinned`). Sidebar needs a reload to reflect it.
+- Pinned folder row (`chat-folder-item-{id}`) contains `[data-testid="chat-folder-pin-button"]` (aria-label "Unpin folder") — the pin icon; absent for unpinned folders (FolderAccordion.jsx:136-147). Row stays `chat-folder-item-{id}`; rename (PUT) keeps same id + pin, survives reload.
+- Folder dot-menu on STAGE2: New chat / Rename / Unpin (or "Pin on top") / Delete; menuitems carry no testid.
