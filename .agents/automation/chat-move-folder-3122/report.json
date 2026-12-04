@@ -1,0 +1,78 @@
+{
+  "batch": "chat-move-folder-3122",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-move-folder-3122",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      34.7,
+      34.5,
+      34.4
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2135",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "Submenu activation is flaky (#1117). The spec works around it by retrying the activation click only, and still asserts the full submenu contents.",
+          "ref": "#1117"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text says 'Edit' but the live menu item is 'Rename'. Case text omits the quote marks around the folder name in the toast. STAGE2 serves Export, and the spec asserts it."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation of case, AFS and diff: all 6 case steps map to a real assertion at that step. Step 1 asserts the six menu keys, including export. Step 2 asserts the create-folder, back-to-list and folder items, and the folder item's text. Step 3 asserts the exact toast text with quotes. Step 4 asserts the conversation is absent from the Today group, scoped to the group header container. Step 5 asser… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_move_conversation_to_existing_folder.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on `git diff tests/batch-chat-move-folder-3122...tests/ELITEA-2135-move-to-existing-folder -- automation/pages automation/tests` (get_by_*, .locator(, .nth(, locator=, fallback= and related patterns) returned 0 hits. The diff adds no page-object changes; every handle (get_move_to_folder_item, select_move_to_folder, click_move_to_and_wait_for_submenu, is_conversation_in_grou… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Masking hunt is clean. There is no skip, xfail or soft-assert. The #1117 retry only repeats the activation click and the submenu contents are still fully asserted. The negative assertion in step 4 is scoped to the Today group header, so it avoids the collapsed-folder-children trap. Cleanup runs in try/finally with independent try/except per resource."
+        },
+        {
+          "kind": "note",
+          "note": "The TMS pair is present: pytest.mark.tms('ELITEA-2135') plus an allure.issue link to the ELITEA-2135_chat-move-conversation-to-existing-folder-via-move-to-menu.md case file. I confirmed that file exists in the TMS clone. Markers are p2, chat, regression and ui. Steps are wrapped in allure.step."
+        },
+        {
+          "kind": "clarification",
+          "note": "Nit: the AFS body is stale beside the superseding STAGE2 section. Test Steps step 1 still says 'exactly 5 items' and the Handles table says 'testid-only / local'. The re-verification section and the corrected Coverage-Map row 2 override this, but a later reader may be confused. Consider tidying it on a later AFS touch.",
+          "ref": "test-specs/chat-interface/l3_move-conversation-to-existing-folder_ELITEA-2135.md"
+        },
+        {
+          "kind": "note",
+          "note": "Case-text drift is recorded as clarification, not defect: Edit is Rename live, hover is click, the toast has quote marks, and the target folder is already expanded after the move. The spec asserts the live contract and conditionally expands the folder. The test's use of the 'today' group relies on the freshly created conversation; this is fine."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_move-conversation-to-existing-folder_ELITEA-2135.md",
+      "branch": "tests/ELITEA-2135-move-to-existing-folder",
+      "pr": 3160,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          34.7,
+          34.5,
+          34.4
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
