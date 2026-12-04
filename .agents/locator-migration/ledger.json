@@ -837,7 +837,7 @@
     },
     "pages/chat_page.py::ChatPage.unsaved_changes_dialog": {
       "file": "pages/chat_page.py",
-      "line": 7946,
+      "line": 7976,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "share-unsaved-dialog",
@@ -849,7 +849,7 @@
     },
     "pages/chat_page.py::ChatPage.unsaved_changes_leave_button": {
       "file": "pages/chat_page.py",
-      "line": 7939,
+      "line": 7969,
       "kind": "role",
       "selector": "button[name='Leave']",
       "suggested_testid": "share-unsaved-leave-button",
