@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "session": "6c40d124-08b0-4277-a440-5d0a8b510693",
+  "intent": "automation",
+  "batch": "chat-pin-order-3134",
+  "cases": [
+    "ELITEA-2159"
+  ],
+  "declaredAt": "2026-12-04T09:28:29.394Z",
+  "updatedAt": "2026-12-04T09:43:19.221Z",
+  "closedAt": "2026-12-04T09:43:19.221Z"
+}
