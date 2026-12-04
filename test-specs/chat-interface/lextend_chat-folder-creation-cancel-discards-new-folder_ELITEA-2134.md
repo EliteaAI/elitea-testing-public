@@ -1,8 +1,8 @@
-# Test Case (traceability): Chat – Folder Creation Cancel Discards New Folder
+# Test Case (extend-existing): Chat – Folder Creation Cancel Discards New Folder
 
 ## Metadata
 - **TMS ID**: ELITEA-2134
-- **Status**: already-covered
+- **Status**: extend-existing
 - **Target env**: STAGE2 (`https://stage2.elitea.ai/app`)
 
 ## Dedup proof
@@ -22,3 +22,6 @@ Only difference: typed data ("Cancelled Folder" vs "Temp Folder") - same actions
 
 ## Recommendation
 Add `@pytest.mark.tms("ELITEA-2134")` + its `@allure.issue` link to the covering test only if the lead wants TMS back-write for this case (per-param pattern would be needed to carry the second name); otherwise close as covered.
+
+## Extension target / implementation note
+Status converted from `already-covered` to `extend-existing` per lead ruling: the covering spec is parametrized (`@pytest.mark.parametrize` over `(case_id, typed_name)`, per-param `pytest.mark.tms`, one `@allure.issue` per case) so ELITEA-2134 runs as `[ELITEA-2134]` with typed name 'Cancelled Folder'. Original ELITEA-2120 body unchanged in behaviour (now `[ELITEA-2120]`). Green on STAGE2 for both params.
