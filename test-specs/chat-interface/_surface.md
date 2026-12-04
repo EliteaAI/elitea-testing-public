@@ -6,6 +6,10 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Pin from inside a folder (ELITEA-2158, STAGE2, 2026-12-04)
+
+- Conversation inside a folder: `chat-conversation-menu-pin-menuitem` is an `LI.Mui-disabled` with `aria-disabled="true"` (no `disabled` attr), pointer-events none, opacity 0.5; force-click is a no-op and the menu stays open. After Move to > Back to the list the same item has no aria-disabled (opacity 1) and "Pin on top" pins it (`data-pinned=true`, `chat-pin-icon`, pinned group, persists on reload, no toast). Move to item stays enabled in-folder. Detail: `l3_chat-pin-conversation-inside-folder-by-moving-out_ELITEA-2158.md`.
+
 ## Pin folder keeps conversations (ELITEA-2154, STAGE2, 2026-12-04)
 
 - Folder with 3 API-seeded conversations stays expanded after "Pin on top"; all 3 `chat-conversation-item-{id}` rows persist (also after reload). Row inner text is empty right after expand: condition-wait before reading names. Detail: `l3_chat-pinned-folder-retains-conversations_ELITEA-2154.md`.
