@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "8db0c5a4-899f-4362-a203-d386b978c2d7",
+  "intent": "automation",
+  "batch": "chat-folder-rename-2121",
+  "cases": [
+    "ELITEA-2121"
+  ],
+  "declaredAt": "2026-12-04T01:49:04.097Z",
+  "updatedAt": "2026-12-04T02:04:02.550Z",
+  "outcomes": {
+    "ELITEA-2121": {
+      "outcome": "automated",
+      "at": "2026-12-04T02:03:52.749Z"
+    }
+  },
+  "closedAt": "2026-12-04T02:04:02.550Z"
+}
