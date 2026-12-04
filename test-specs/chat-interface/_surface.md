@@ -47,6 +47,11 @@ confirmer: ELITEA-3369, 2026-10-17).
 - Users dropdown (`chat-users-access-collapsed-button`, panel must be COLLAPSED): `chat-users-mention-everyone`, `-me` (own row "(You)" + `-owner`), `-user` rows (hover shows only the "@" `.mention-icon`, no delete), `-share`. Everyone click inserts "@Everyone " (#1119 NOT reproduced on STAGE2). Composer `@` popper `chat-user-mention-list` excludes the owner. Sends to users/@everyone add +1 message, no assistant reply. Old "Add users"/"Remove user?" notes under ELITEA-2168 above are retired.
 - Detail: `l1_team-chat-share-multi-users-mention-remove_ELITEA-2168.md`.
 
+## Unsent-chat USERS participants: remove user (ELITEA-2170, STAGE2, 2026-12-04)
+
+- Avatar group / "Remove user?" flow exists ONLY on an UNSENT team chat with invited users (`!isSaved`); after first Send the panel shows `chat-users-access-card` instead (no delete). Expand panel -> hover `chat-participants-users-avatar` with `force=True` ("@" cover overlay intercepts) -> `chat-participants-badge-button` -> `chat-participants-popper` ("USERS | names | All users"). Row `chat-participant-row-user_<id>_` (dynamic) holds `chat-participant-remove-button` (aria-label "Remove user", hover reveals). Dialog: "Remove user? | Are you sure to remove the <name> user from chat? | Cancel | Remove". After Remove popper stays open, avatar count -1.
+- Detail: `l1_team-chat-remove-user-via-users-dropdown-confirm-dialog_ELITEA-2170.md`.
+
 ## Folder expand/collapse + empty state (ELITEA-2148, STAGE2, 2026-12-04)
 
 - Folders with conversations render `data-expanded="true"` already on load; empty folders `"false"`. Toggle via `ChatPage.toggle_folder(id)` (folder icon); a click on the folder row centre can land on a nested conversation and not toggle.
@@ -1866,3 +1871,5 @@ on DEV.** Three load-bearing findings this pass:
 ## Single-user mention via users dropdown (ELITEA-2173, STAGE2, 2026-12-04)
 
 - Persisted chat with 1 invited user: badge `chat-users-access-collapsed-badge` = "2"; dropdown text `2 users | owner (You)/Owner | <name> | Share`. Click `chat-users-mention-user` -> composer plain text `@Hrach Sargsyan ` (no chip element; "highlight" unassertable). Typing "hi" then Enter -> `@Hrach Sargsyan hi`, message count +1, no assistant reply (stable 10s). Reuses ChatPage methods from 2174; no new declarations. Detail: `l2_mention-single-user-via-users-dropdown-click_ELITEA-2173.md`.
+
+**Added during ELITEA-2170 implementation:** on the unsent chat the `chat-participants-badge-button` is NOT nested under `chat-participants-badge-users` (UsersParticipantDropdown.jsx renders it standalone), so `open_participants_popover(section="users")` times out there; use `ChatPage.open_unsent_users_participants_popper()` (force-hover avatar, then page-wide badge button). Row-scoped helpers: `open_remove_user_dialog_by_name`, `hover_remove_user_button`.
