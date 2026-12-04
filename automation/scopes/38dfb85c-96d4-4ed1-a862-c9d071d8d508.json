@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "38dfb85c-96d4-4ed1-a862-c9d071d8d508",
+  "intent": "automation",
+  "batch": "chat-deletion-2114",
+  "cases": [
+    "ELITEA-2114"
+  ],
+  "declaredAt": "2026-12-04T00:48:43.438Z",
+  "updatedAt": "2026-12-04T01:04:48.154Z",
+  "outcomes": {
+    "ELITEA-2114": {
+      "outcome": "automated",
+      "at": "2026-12-04T01:04:37.846Z"
+    }
+  },
+  "closedAt": "2026-12-04T01:04:48.154Z"
+}
