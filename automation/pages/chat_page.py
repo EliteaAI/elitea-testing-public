@@ -8028,3 +8028,76 @@ class ChatPage(BasePage):
     def get_composer_text(self) -> str:
         """Composer is a contenteditable here — read via text_content, not input_value."""
         return self.message_input.text_content() or ""
+
+    # ------------------------------------------------------------------
+    # Share Chat multi-select / remove + users dropdown rows (ELITEA-2168)
+    # ------------------------------------------------------------------
+
+    share_remove_row_button = ScopedLocator(
+        testid="share-remove-row",
+        description="x (remove) button of a Share Chat 'People with access' row; visible after row hover. Resolve via .within(row).",
+    )
+
+    users_mention_everyone = LocatorDescriptor(
+        testid="chat-users-mention-everyone",
+        description="'Everyone' row of the users dropdown.",
+    )
+
+    users_mention_me = LocatorDescriptor(
+        testid="chat-users-mention-me",
+        description="Owner's own '(You)' row of the users dropdown (not a clickable user row).",
+    )
+
+    users_mention_owner_badge = LocatorDescriptor(
+        testid="chat-users-mention-owner",
+        description="'Owner' badge inside the own row of the users dropdown.",
+    )
+
+    users_mention_name = ScopedLocator(
+        testid="chat-users-mention-name",
+        description="Name text of a users-dropdown person row; resolve via .within(row).",
+    )
+
+    users_mention_row_button = ScopedLocator(
+        role="button",
+        suggested_testid="chat-users-mention-row-button",
+        description="Any button inside a users-dropdown person row (must be absent: only the '@' icon shows); resolve via .within(row).",
+    )
+
+    @action("Select several users in the Share Chat search dropdown without clicking Add")
+    def share_modal_select_users(self, users: list[tuple[str, str]], timeout: int = 15000):
+        """For each (query, name): clear search, type query, click the matching row; count grows by one each."""
+        for i, (query, name) in enumerate(users, start=1):
+            self.share_search_input.click()
+            self.share_search_input.press("Control+A")
+            self.share_search_input.press("Backspace")
+            self.share_search_input.press_sequentially(query, delay=40)
+            row = self.share_dropdown_row.filter(has_text=name)
+            row.first.wait_for(state="visible", timeout=timeout)
+            row.first.click()
+            expect(self.share_selected_count).to_have_text(f"{i} selected", timeout=timeout)
+
+    @action("Toggle a selected user off in the Share Chat search dropdown")
+    def share_modal_toggle_user(self, query: str, name: str, timeout: int = 15000):
+        self.share_search_input.click()
+        self.share_search_input.press("Control+A")
+        self.share_search_input.press("Backspace")
+        self.share_search_input.press_sequentially(query, delay=40)
+        row = self.share_dropdown_row.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.click()
+
+    @action("Remove a user row in the Share Chat modal")
+    def share_modal_remove_user(self, name: str, timeout: int = 15000):
+        row = self.share_access_row.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.hover()
+        btn = self.share_remove_row_button.within(row.first)
+        btn.wait_for(state="visible", timeout=timeout)
+        btn.click()
+
+    @action("Send a message with Enter and wait for the composer to clear")
+    def type_and_send_in_composer(self, text: str):
+        """Append *text* at the caret of the contenteditable composer (keeps mention chips) and press Enter."""
+        self.message_input.press_sequentially(text, delay=40)
+        self.message_input.press("Enter")

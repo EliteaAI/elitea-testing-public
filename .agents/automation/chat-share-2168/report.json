@@ -1,0 +1,131 @@
+{
+  "batch": "chat-share-2168",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-share-2168",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      39.4,
+      42,
+      43
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2168",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "The case's 'Test Bot' user does not exist on the target env. The AFS mentions a real participant instead ('@Samvel Simonyan hi'). The case step 8 says 'user_2', but the AFS removes the first remaining person, which is user_1, then cancels and leaves. The case text is loose about which person is meant.",
+          "ref": "ELITEA-2168"
+        },
+        {
+          "kind": "clarification",
+          "note": "The notification badge and notification delivery to other users cannot be asserted with a single account. The AFS records these as a clarification disposition, not a defect.",
+          "ref": "ELITEA-2168"
+        },
+        {
+          "kind": "note",
+          "note": "The AFS says Playwright MCP's Chrome binary was missing on the host during the earlier analysis. It used headless python-playwright through ChatPage instead. This is an environment gotcha for later sessions."
+        },
+        {
+          "kind": "note",
+          "note": "A stale snapshot copy of the case exists at .agents/automation/approved-next50/cases/ELITEA-2168.md on the trunk. The current one is under chat-share-2168/cases/. No action is needed."
+        },
+        {
+          "kind": "note",
+          "note": "AFS Finding on #1119: the Everyone row in the users dropdown inserted '@Everyone' correctly in this run on the target env, so #1119 may be stale there. Not verified on DEV and not mine to close.",
+          "ref": "#1119"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text drift: '@Test Bot' does not exist, so the spec mentions a real participant instead. The case's user_1 and user_2 removal slots are mapped to user_3 and user_1. Mention notification delivery to recipients is not assertable from one session.",
+          "ref": "ELITEA-2168"
+        },
+        {
+          "kind": "note",
+          "note": "ruff is not installed in the sandbox venv, so lint was not run."
+        },
+        {
+          "kind": "defect",
+          "note": "Step 4 order is not asserted, but the AFS says it is. Case step 4 expects the order Everyone, own row (You), then people, with the owner first and an Owner badge. The AFS Coverage Map row 4 says 'testids -everyone, -me, -owner, -user order ... asserted'. The spec only checks that each element is visible, that the count of -user rows is 3, and that no -user row contains '(You)'. A dropdown with Eve… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_team_chat_share_multi_users_mention_remove.py:84-91"
+        },
+        {
+          "kind": "note",
+          "note": "Step 8 AFS Coverage row claims 'dialog text, card 3 users, dropdown'. The spec never reopens the users dropdown to confirm USER_1 is still listed. The card still reads '3 users', which is a reasonable proxy, but the AFS overstates it. Either add the dropdown check or correct the AFS row.",
+          "ref": "test-specs/chat-interface/l1_team-chat-share-multi-users-mention-remove_ELITEA-2168.md (Coverage Map row 8)"
+        },
+        {
+          "kind": "note",
+          "note": "'No LLM response' (steps 5 and 10) is asserted only as an immediate +1 message-count delta. expect(...).to_have_count(seed+1) passes at once, so a reply arriving a second later is not caught at step 5. A late reply would only surface at step 10, which expects seed+2 exactly. This is declared and structural, so I am not blocking. Consider a stronger bounded check, such as generation-indicator absen… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_team_chat_share_multi_users_mention_remove.py:111-113, 156-158"
+        },
+        {
+          "kind": "note",
+          "note": "Step 6 only proves the absence of a button inside the row. It does not positively assert the '@' icon, which has no handle. The AFS declares this. A row with no button passes even if the '@' icon is missing. This is acceptable as declared, but the Coverage Map should say 'delete-absence only'.",
+          "ref": "automation/tests/ui/chat/test_team_chat_share_multi_users_mention_remove.py:121-126"
+        },
+        {
+          "kind": "note",
+          "note": "The four users are hardcoded by display name (Samvel Simonyan, Aliaksandr Valadzko, Hrach Sargsyan, Levon Dadayan) and by search query. The AFS says 'resolve at runtime if env differs', but nothing does. This is green on STAGE2 only. If the factory is switched to DEV and those names are not in the Team project, it fails as environment drift, not a product bug. Consider resolving four non-owner use… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_team_chat_share_multi_users_mention_remove.py:27-30"
+        },
+        {
+          "kind": "note",
+          "note": "Case-text drift is declared in the module docstring and the AFS, and I verified it against the case snapshot. The case's '@Test Bot' is replaced by a real participant. In steps 7 and 8, user_1 and user_2 map to USER_3 and USER_1. Notification badge and delivery are not assertable from a single session. The Everyone highlight is not asserted. These are legitimate reverse-masking clarifications. No … [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Possible stale defect: the AFS flags #1119 (Everyone inserts nothing) as NOT reproduced on STAGE2. The spec asserts the correct behaviour (composer text == '@Everyone'). Lead should verify on DEV before treating #1119 as closable.",
+          "ref": "#1119"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep, full diff, run as: git diff main...tests/ELITEA-2168-share-multi-users-mention-remove -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. Result: 0 hits (no output). Declarations: the six new locators… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Prior blocker resolved. Step 4 now asserts dropdown order by vertical position: y(Everyone) < y((You)/Owner row) < min(y(people)). It also asserts the own row is not a users_mention_user and that three people rows exist. The order check uses bounding_box(), which does not auto-wait, but it comes after visibility and count expects, so it is safe. Reviewing statically, I could not run it to confirm … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_team_chat_share_multi_users_mention_remove.py:93-99"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical ladder grep (locator-ladder pattern over automation/pages and automation/tests), one hit: `chat.users_mention_user.nth(i)` in a range(3) loop. It enumerates every match of a declared locator after asserting count == 3, so it is COMPLIANT under the .nth enumeration exception. The new page-object declarations are class-level. Testid rung: share-remove-row, chat-users-mention-everyone, cha… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Declared drift from the case text, which is acceptable under the reverse-masking guard. 'Test Bot' does not exist, so a real participant is mentioned. The case's user_1/user_2 removal slots use user_3 and user_1. The notification badge and delivery cannot be observed from the owner's single session. 'No LLM response' is asserted as a +1 message delta, which is weak against a late reply, but step 1… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "test-specs/chat-interface/l1_team-chat-share-multi-users-mention-remove_ELITEA-2168.md"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: users_mention_row_button is role=button with no accessible name. It is scoped within the row, so uniqueness is not at issue. Step 6 hovers `.first` person row, which is acceptable because the case says 'a person'.",
+          "ref": "automation/pages/chat_page.py"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l1_team-chat-share-multi-users-mention-remove_ELITEA-2168.md",
+      "branch": "tests/ELITEA-2168-share-multi-users-mention-remove",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          39.4,
+          42,
+          43
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

@@ -859,6 +859,18 @@
       "updated": "2026-12-04",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.users_mention_row_button": {
+      "file": "pages/chat_page.py",
+      "line": 8061,
+      "kind": "role",
+      "selector": "button",
+      "suggested_testid": "chat-users-mention-row-button",
+      "description": "Any button inside a users-dropdown person row (must be absent: only the '@' icon shows); resolve via .within(row).",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.voice_input_button": {
       "file": "pages/chat_page.py",
       "line": 1650,
@@ -2020,21 +2032,21 @@
   },
   "last_sync": "2026-12-04",
   "metric": {
-    "declared_total": 1608,
-    "declared_testid": 1443,
-    "declared_non_testid": 165,
-    "non_testid_with_hint": 144,
+    "declared_total": 1614,
+    "declared_testid": 1448,
+    "declared_non_testid": 166,
+    "non_testid_with_hint": 145,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 42,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 61,
-      "testid": 1443,
+      "role": 62,
+      "testid": 1448,
       "xpath": 39
     },
-    "locator_debt": 0.1026,
+    "locator_debt": 0.1029,
     "unmanaged_handles": 309
   }
 }
