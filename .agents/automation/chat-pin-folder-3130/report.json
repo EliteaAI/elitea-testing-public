@@ -1,0 +1,78 @@
+{
+  "batch": "chat-pin-folder-3130",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-pin-folder-3130",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      37,
+      36.8,
+      36.7
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2152",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "The Pin on top menuitem has no testid on STAGE2. It uses the role+name rung with suggested_testid chat-folder-menu-pin-menuitem."
+        },
+        {
+          "kind": "note",
+          "note": "Case text mentions a 'pinned folders section'. The live UI has no labelled section: pinned folders just render first. The test asserts ordering plus the pin icon instead."
+        },
+        {
+          "kind": "note",
+          "note": "ruff is missing from ../.venv/bin, so the lint step in the conventions can't run in this environment."
+        },
+        {
+          "kind": "note",
+          "note": "Step 3 uses an instant is_visible() and toggles the folder if it is false. If the conversation row is slow to render after the pin, the toggle could collapse a folder that was already expanding. The AFS says expand state is unreliable to read, and folders are collapsed after reload, so this should be stable. The 3x gate will show if it isn't. A condition wait would be stricter, but this is not blo… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_pin_folder_via_pin_on_top.py:80"
+        },
+        {
+          "kind": "note",
+          "note": "Step 4 runs an inline JS querySelectorAll inside page.wait_for_function in the spec. The selector is the page object's FOLDER_ITEMS data-testid constant, passed as an argument, so no locator is built in the spec. The mechanical locator grep has 0 hits. The inline JS is a style nit. A ChatPage helper for folder order would be tidier.",
+          "ref": "automation/tests/ui/chat/test_chat_pin_folder_via_pin_on_top.py:92"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical grep run on the full diff: `git diff main...tests/ELITEA-2152-chat-pin-folder -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'`. Result: 0 hits (grep rc=1). The only new declaration is the class-level LocatorDesc… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation, case to AFS to diff, for ELITEA-2152. Coverage-Map rows 1-4 and the precondition each have a real assertion in the spec, at that step. Precondition: pin_button count 0 before pinning. Step 1: the Pin on top click, then pin_button count 1 and no error toast. Step 2: pin button is visible. Step 3: the conversation row is visible inside the folder. Step 4: the target is above the fille… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case text mentions a pinned folders section. The live UI has no labelled section, so the spec asserts DOM ordering plus the pin icon. The AFS already records this as a clarification. No defect was filed or needed.",
+          "ref": "ELITEA-2152"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-pin-folder-via-pin-on-top_ELITEA-2152.md",
+      "branch": "tests/ELITEA-2152-chat-pin-folder",
+      "pr": 3158,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          37,
+          36.8,
+          36.7
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
