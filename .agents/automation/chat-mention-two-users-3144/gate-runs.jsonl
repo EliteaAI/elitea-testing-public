@@ -1,0 +1,6 @@
+{"run":1,"result":"fail-infra (login page, 3 attempts)"}
+{"run":2,"result":"pass","s":"43.8"}
+{"run":3,"result":"pass","s":"45.0"}
+{"rerun-gate":1,"result":"pass","s":41.1}
+{"rerun-gate":2,"result":"pass","s":40.5}
+{"rerun-gate":3,"result":"pass","s":42.3}
