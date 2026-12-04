@@ -7813,3 +7813,97 @@ class ChatPage(BasePage):
     def get_selected_model_name(self) -> str:
         """Display name in the closed selector (``model-selector-name``)."""
         return (self.model_selector_name.first.text_content() or "").strip()
+
+    # ------------------------------------------------------------------
+    # USERS mention dropdown + Share Chat invite flow (ELITEA-2174)
+    # ------------------------------------------------------------------
+
+    users_access_collapsed_button = LocatorDescriptor(
+        testid="chat-users-access-collapsed-button",
+        description="Users card count button (aria-label 'Users in this chat') that opens the users dropdown.",
+    )
+
+    users_access_collapsed_badge = LocatorDescriptor(
+        testid="chat-users-access-collapsed-badge",
+        description="Badge on the users card: participant count including the owner.",
+    )
+
+    users_mention_dropdown = LocatorDescriptor(
+        testid="chat-users-mention-dropdown",
+        description="USERS mention dropdown (UsersMentionDropdown.jsx).",
+    )
+
+    users_mention_user = LocatorDescriptor(
+        testid="chat-users-mention-user",
+        description="One row per participant in the users dropdown; filter by has_text=<name>.",
+    )
+
+    share_search_input = LocatorDescriptor(
+        testid="share-search",
+        description="Search input of the Share Chat (Invite Users) modal.",
+    )
+
+    share_dropdown_row = LocatorDescriptor(
+        testid="share-dropdown-row",
+        description="Search result row of the Share Chat modal; filter by has_text=<name>.",
+    )
+
+    share_add_button = LocatorDescriptor(
+        testid="share-add",
+        description="'Add' button of the Share Chat modal; commits the selected rows to the access list.",
+    )
+
+    share_selected_count = LocatorDescriptor(
+        testid="share-selected-count",
+        description="'N selected' footer of the Share Chat modal search results.",
+    )
+
+    share_done_button = LocatorDescriptor(
+        testid="share-done",
+        description="'Done' button of the Share Chat modal (disabled until users were added).",
+    )
+
+    @action("Invite users to the open chat via the Share Chat modal")
+    def invite_users_via_share_modal(self, first_names: list[str], timeout: int = 15000):
+        """Plus menu -> Invite Users -> search each first name, select the row, Add; then Done."""
+        # The plus menu can ignore a click that lands while the project switch is still settling: re-open on miss.
+        for attempt in range(3):
+            self.plus_menu_button.click()
+            try:
+                self.invite_users_menuitem.wait_for(state="visible", timeout=5000)
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                self.page.keyboard.press("Escape")
+        self.invite_users_menuitem.click()
+        self.share_search_input.wait_for(state="visible", timeout=timeout)
+        for name in first_names:
+            self.share_search_input.click()
+            self.share_search_input.press_sequentially(name, delay=40)
+            row = self.share_dropdown_row.filter(has_text=name)
+            row.first.wait_for(state="visible", timeout=timeout)
+            row.first.click()
+            self.share_selected_count.wait_for(state="visible", timeout=timeout)
+            self.share_add_button.click()
+            self.share_selected_count.wait_for(state="hidden", timeout=timeout)
+        self.share_done_button.wait_for(state="visible", timeout=timeout)
+        self.share_done_button.click()
+        self.share_done_button.wait_for(state="hidden", timeout=timeout)
+
+    @action("Open the users dropdown")
+    def open_users_mention_dropdown(self, timeout: int = 10000):
+        self.users_access_collapsed_button.wait_for(state="visible", timeout=timeout)
+        self.users_access_collapsed_button.click()
+        self.users_mention_dropdown.wait_for(state="visible", timeout=timeout)
+
+    @action("Click a user row in the users dropdown")
+    def click_users_mention_user(self, name: str, timeout: int = 10000):
+        row = self.users_mention_user.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.click()
+        self.users_mention_dropdown.wait_for(state="hidden", timeout=timeout)
+
+    def get_composer_text(self) -> str:
+        """Composer is a contenteditable here — read via text_content, not input_value."""
+        return self.message_input.text_content() or ""

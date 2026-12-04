@@ -1801,3 +1801,7 @@ on DEV.** Three load-bearing findings this pass:
 - "Invite Users" (plus menu) now opens a **Share Chat** modal (not "Add users"): `share-search` (input), `share-dropdown-row`, `share-selected-count`, `share-add` (required before `share-done` enables), `share-access-row`, `share-done/cancel/close`. Old `ChatPage.add_users_*` handles are stale on STAGE2.
 - NPS widget overlay intercepts `chat-send-button`; send with Enter.
 - Mention-send in an existing chat creates only the user message (no LLM); first message of a brand-new chat still got an LLM reply (see AFS ELITEA-2174 Finding 1).
+
+## Users mention dropdown (ELITEA-2174 implementation, STAGE2, 2026-12-04)
+
+**Resolved/added during ELITEA-2174 implementation:** `chat-users-access-collapsed-badge` only renders once the conversation exists (after first send) - not right after Invite Users. The seed message gets an `ask_user` reply, so wait with `ChatPage.wait_for_generation_complete()` before counting items (count 2 appears before streaming ends). Plus-menu click right after `switch_project` can miss: `invite_users_via_share_modal` re-opens up to 3x. Team-project conversations must be deleted with `ConversationAPI(project_id=team_id)` (the session fixture is pinned to the private project; 404 otherwise).
