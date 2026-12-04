@@ -2182,6 +2182,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_chat_unpin_pinned_folder.TestChatUnpinPinnedFolder.test_unpin_pinned_folder",
+      "markers": [
+        "chat",
+        "p3",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2153"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2153_chat-unpin-a-pinned-folder.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_context_management.TestContextManagementSettings.test_context_budget_reflects_profile_max_tokens[balanced_mode]",
       "markers": [
         "chat",
