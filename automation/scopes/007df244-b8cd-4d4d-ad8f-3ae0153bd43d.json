@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "007df244-b8cd-4d4d-ad8f-3ae0153bd43d",
+  "intent": "automation",
+  "batch": "chat-folder-header-3120",
+  "cases": [
+    "ELITEA-2132"
+  ],
+  "declaredAt": "2026-12-04T03:02:59.071Z",
+  "updatedAt": "2026-12-04T03:17:26.846Z",
+  "outcomes": {
+    "ELITEA-2132": {
+      "outcome": "automated",
+      "at": "2026-12-04T03:17:26.802Z"
+    }
+  },
+  "closedAt": "2026-12-04T03:17:26.846Z"
+}
