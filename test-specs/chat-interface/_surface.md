@@ -1749,3 +1749,9 @@ on DEV.** Three load-bearing findings this pass:
 - Flow confirmed live with existing ChatPage handles only: `chat-create-folder-button` -> `chat-folder-name-input` ("New folder" default) -> `set_folder_name()` -> `chat-folder-name-confirm-button[data-disabled="false"]` -> click -> `POST /api/v2/elitea_core/folder/prompt_lib/{project}` 201 `{name,id,position}` -> editor closes, `chat-folder-item-{id}` (`data-expanded="false"`) shows the name as plain text (no `<input>` inside), persists after reload.
 - No console errors; folder created by UI is deleted via `delete_folder_via_api(id)` (HTTP 204 on STAGE2).
 - Platform banner (`platform-banner-close`) may appear; dismiss before clicking.
+
+## Pin folder via "Pin on top" (ELITEA-2152, STAGE2, 2026-12-04)
+- Folder dot-menu (unpinned): `New chat, Rename, Pin on top, Delete`; pinned: `... Unpin ...`. Menuitems carry no testid (role+name only).
+- Clicking "Pin on top": single `PATCH /elitea_core/folder/prompt_lib/{project}/{id}` -> 200, no toast; folder list re-sorts (pinned first), `chat-folder-pin-button` appears (aria-label "Unpin folder"). Persists after reload.
+- New folders list newest-first; moving to top is only observable with a second folder above the target. Conversations inside stay intact (`get_folder_conversation_items`).
+- `data-expanded` read right after pin returned a non-string in a probe; judge expansion by row visibility.
