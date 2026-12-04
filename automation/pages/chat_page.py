@@ -1577,6 +1577,15 @@ class ChatPage(BasePage):
         description="'Pin on top' item in the open folder dot-menu popper.",
     )
 
+    # Folder dot-menu "Unpin" item (ELITEA-2153). Same menu as "Pin on top"; no testid served,
+    # ladder rung 2 (role+name), unique in the open popper.
+    folder_menu_unpin_item = LocatorDescriptor(
+        role="menuitem",
+        name="Unpin",
+        suggested_testid="chat-folder-menu-unpin-menuitem",
+        description="'Unpin' item in the open folder dot-menu popper.",
+    )
+
     # ------------------------------------------------------------------
     # Folder dot-menu "New chat" (ELITEA-2757)
     # ------------------------------------------------------------------
