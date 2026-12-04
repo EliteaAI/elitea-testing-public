@@ -1954,6 +1954,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_chat_pinned_folder_retains_conversations.TestChatPinnedFolderRetainsConversations.test_pinned_folder_retains_conversations",
+      "markers": [
+        "chat",
+        "p3",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2154"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2154_chat-pinned-folder-retains-all-conversations-after-pinning.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_chat_pinned_order_above_unpinned.TestChatPinnedOrderAboveUnpinned.test_pinned_order_above_unpinned",
       "markers": [
         "chat",
