@@ -1,0 +1,87 @@
+{
+  "batch": "chat-dnd-folder-3126",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-dnd-folder-3126",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      48.98,
+      49.26,
+      48.35
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2142",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case ELITEA-2142 step 6 expects a success toast. The live product shows none for a single-conversation drag-drop. The AFS records this and the spec asserts persistence after reload instead. The step 3 'folder highlighted' expectation has no stable handle and is not asserted.",
+          "ref": "ELITEA-2142"
+        },
+        {
+          "kind": "note",
+          "note": "Lint was not run because ../.venv/bin/ruff does not exist. Run ruff elsewhere, or install it, before the lead gates the batch."
+        },
+        {
+          "kind": "clarification",
+          "note": "The case expects 'Drag started' and 'target folder becomes visually highlighted'. Neither has an assertion at its step. The AFS dispositions both as `clarification`: there is no stable handle, the highlight is an MUI css-* overlay, and the hint `chat-folder-drop-active-overlay` is recorded. The spec docstring declares this gap. I accept it under the ladder policy, which bans positional and generat… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "ELITEA-2142 steps 2-3"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case says a success toast is shown. Live and in source (useDragAndDrop.js handleDragEnd toasts only for more than one dragged item), a single-item drag shows no toast. The AFS and spec treat this as case-text drift and prove success through persistence after reload, so this is not reverse-masking. The lead should decide whether the TMS case text gets a clarification issue, and whether the miss… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "ELITEA-2142 step 6"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation (case, AFS, diff) holds for every case row, and no covered-by or extend dispositions are used. Step 1 is asserted: folder visible, conversation in the Today group, and data-expanded=false. Step 4 is asserted: data-expanded becomes true, and the conversation is not in the Today group, scoped by is_conversation_in_group, which is id-scoped to the date-group header. Step 5 is asserted: … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_drag_drop_conversation_to_folder.py"
+        },
+        {
+          "kind": "note",
+          "note": "Command: `git diff origin/main...tests/ELITEA-2142-drag-drop-conversation-to-folder -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'`. Result: no matches. I read the added lines directly rather than piping the shell grep, a… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "locator mechanical grep"
+        },
+        {
+          "kind": "note",
+          "note": "The spec has @pytest.mark.tms(\"ELITEA-2142\") plus @allure.issue pointing at ELITEA-2142_chat-drag-and-drop-conversation-to-a-folder.md. That file exists in the sibling TMS clone under chat/. `scripts/tms_backwrite.py check` was run (the check is a read-only comparison, not a spec execution) and printed 'TMS links OK' (338 UI tests, 336 with TMS links, 313 linked cases). Every test step is wrapped … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "TMS pair check"
+        },
+        {
+          "kind": "note",
+          "note": "Nit, not blocking: if the drag fails midway (for example a wait_for timeout after mouse.down), the mouse button stays pressed. A try/finally around mouse.up would keep the page state clean for the cleanup steps. The page.evaluate double-rAF wait is an animation-frame sync, not a sleep, so it is acceptable.",
+          "ref": "automation/pages/chat_page.py:7792"
+        },
+        {
+          "kind": "note",
+          "note": "This was a static review, so no execution evidence is claimed. I wrote no memory entry because nothing durable surfaced beyond the AFS's own _surface.md notes.",
+          "ref": "memory"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_drag-drop-conversation-to-folder_ELITEA-2142.md",
+      "branch": "tests/ELITEA-2142-drag-drop-conversation-to-folder",
+      "pr": 3166,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          48.98,
+          49.26,
+          48.35
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
