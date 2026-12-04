@@ -1793,3 +1793,11 @@ on DEV.** Three load-bearing findings this pass:
 - After a move into a folder the target folder is already `data-expanded="true"`; the move-to submenu disables the conversation's current folder (`aria-disabled="true"`) and lists other folders enabled. Toast: `Chat moved to "<name>" folder successfully`.
 - Toast-wait gotcha: `expect(toast_message).to_have_count(0)` right after a click passes before the toast mounts; wait visible, then detach, else the next `toast_message.first` is the previous move's toast.
 - `scripts/storage_state.py` login 500'd once (login_callback) then worked on retry.
+
+## Team chat - Users dropdown mention + Share modal (ELITEA-2174, STAGE2 rel/2.0.9, 2026-12-04)
+
+- Users card: `chat-users-access-collapsed-button` (aria-label "Users in this chat") + `chat-users-access-collapsed-badge` (count incl. owner). Dropdown `chat-users-mention-dropdown` -> `-summary` ("3 users"), `-everyone`, `-me`/`-owner`, `-user` (per participant) > `-name`, `-share`. Click on a user row inserts `@Name ` (trailing space) and closes the dropdown; reopen works. Two clicks append.
+- Typed `@` list testids: `chat-user-mention-list` / `chat-user-mention-item-{id}` (incl. `@everyone`); needs `press_sequentially`, and `@` only opens in a chat with other users.
+- "Invite Users" (plus menu) now opens a **Share Chat** modal (not "Add users"): `share-search` (input), `share-dropdown-row`, `share-selected-count`, `share-add` (required before `share-done` enables), `share-access-row`, `share-done/cancel/close`. Old `ChatPage.add_users_*` handles are stale on STAGE2.
+- NPS widget overlay intercepts `chat-send-button`; send with Enter.
+- Mention-send in an existing chat creates only the user message (no LLM); first message of a brand-new chat still got an LLM reply (see AFS ELITEA-2174 Finding 1).
