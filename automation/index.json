@@ -1833,6 +1833,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_chat_rename_conversation_50_chars.TestRenameConversation50Chars.test_rename_conversation_with_50_characters",
+      "markers": [
+        "chat",
+        "p2",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2102"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2102_chat-conversation-rename-save-with-50-characters-boundary.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_chat_send_button_visibility_toggle.TestChatSendButtonVisibilityToggle.test_send_button_visibility_toggle_and_clear_on_send",
       "markers": [
         "chat",
