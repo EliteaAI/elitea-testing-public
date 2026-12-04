@@ -1,0 +1,75 @@
+{
+  "batch": "chat-folder-header-3120",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-folder-header-3120",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      22.6,
+      22.8,
+      22.5
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2132",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text step 2 says the create-folder icon is left of the search icon. On STAGE2 the search icon is first and the create-folder icon is to its right. The spec asserts adjacency on the same row, and the AFS carries a drift note. Empty-state wording also differs: the case says 'No conversations added' and STAGE2 shows 'No chats added'. The spec matches either wording.",
+          "ref": "ELITEA-2132"
+        },
+        {
+          "kind": "note",
+          "note": "The implementation commit was already on the branch when I was dispatched, so I did not rewrite it. I only verified it, pushed it, and opened the PR."
+        },
+        {
+          "kind": "note",
+          "note": "Static triangulation of case, AFS and spec for ELITEA-2132, steps 1-7, found no gaps. Step 1: the CHATS heading and the baseline folder row are visible. Step 2: both header buttons are visible, adjacent (gap 0-16px) and on the same row. Step 3: the input holds 'New folder', is focused, and sits above the baseline folder row by bounding box. Step 4: the confirm and cancel buttons are visible. Step … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_folder_creation_via_header_icon.py"
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical check (reviewer grep run on the full automation diff). The only hits were 3 lines in the spec: `row.locator(chat.FOLDER_ICON)`, `row.locator(chat.FOLDER_EXPAND_ICON)` and `row.locator(chat.FOLDER_EMPTY_STATE)`. Each is a one-hop compliant use of an UPPER_CASE `[data-testid=...]` class constant, scoped under a declared row. Command: `git diff main...tests/ELITEA-2132-chat-folder-… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is correct: @pytest.mark.tms('ELITEA-2132') and @allure.issue pointing at the case file ELITEA-2132_chat-folder-creation-via-chats-header-icon.md, which exists in the TMS clone. `scripts/tms_backwrite.py check --tms-root ../../onetest-ai-tm-Elitea` run from automation/ against the working tree printed 'TMS links OK'. That is the working tree, not the branch, which I did not check out. All… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "Two places where the live product differs from the case text are handled openly. (1) The empty-state text reads 'No chats added' on STAGE2 versus 'No conversations added' in the case; the spec uses a regex accepting both and says so in a comment. (2) Case text implies the folder icon is left of search, but the live order is search first; the spec asserts adjacency and same row rather than order an… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "ELITEA-2132"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the AFS body still carries pre-cut-over wording. The environment is localhost, it says testids were added by the analyst in EliteaUI, and the Coverage Map says 'No conversations added' is verified exact. The STAGE2 re-verification section at the end supersedes these. It is a doc-hygiene nit and does not block, since the spec itself matches the STAGE2 contract.",
+          "ref": "test-specs/chat-interface/l3_chat-folder-creation-via-chats-header-icon_ELITEA-2132.md"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-folder-creation-via-chats-header-icon_ELITEA-2132.md",
+      "branch": "tests/ELITEA-2132-chat-folder-header-create",
+      "pr": 3159,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          22.6,
+          22.8,
+          22.5
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
