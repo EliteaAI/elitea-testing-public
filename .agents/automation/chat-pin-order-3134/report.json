@@ -1,0 +1,65 @@
+{
+  "batch": "chat-pin-order-3134",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-pin-order-3134",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      43.26,
+      42.44,
+      42.77
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2159",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on the diff (git diff origin/main...branch -- automation/pages automation/tests, with the reviewer ladder pattern) returned 0 hits (no matches). The diff adds no page-object changes and no raw locators, and the spec only uses existing ChatPage methods. I confirmed they exist: open_folder_menu, get_folder_menu_labels, folder_menu_pin_item, get_folder_pin_button, get_pin_icon… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_left_panel_order_after_multiple_pins.py"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff for ELITEA-2159. Steps 1 and 2 are two UI 'Pin on top' actions, one on the folder dot-menu and one on the conversation menu. Each has its own assertion at that step: folder pin button count 1 for the pinned folder and 0 for the plain one, and data-pinned true plus pin icon count 1 for the conversation. Steps 3, 4 and 5 are covered by the Y-order helpers, including … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "test-specs/chat-interface/l3_chat-left-panel-order-after-multiple-pins_ELITEA-2159.md"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is in place. @pytest.mark.tms(\"ELITEA-2159\") and the @allure.issue link are both present. The linked case file exists in the TMS clone: chat/ELITEA-2159_chat-left-panel-order-verified-after-multiple-pin-actions.md. Steps are wrapped in allure.step. I did not run tms_backwrite.py check, since this is a static review."
+        },
+        {
+          "kind": "clarification",
+          "note": "The case text lists 'unpinned conversations by Today/This Week/Older', but only the Today group can be seeded. The AFS records this as a clarification. The live UI also renders one 'Pinned' group header holding pinned folders and then pinned conversations, not separate sections. This is case-text nuance, not a defect. The implementation correctly asserts the live contract."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the first Y snapshot (ys) is taken in Step 3 and reused for Steps 4 and 5 before the reload. This is fine, but if the sidebar re-lays-out between Steps 3 and 5 it could produce a flaky mismatch. Teardown is wrapped in try/except with logging, so cleanup cannot mask the result. No change required."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-left-panel-order-after-multiple-pins_ELITEA-2159.md",
+      "branch": "tests/ELITEA-2159-left-panel-order-multi-pins",
+      "pr": 3173,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          43.26,
+          42.44,
+          42.77
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
