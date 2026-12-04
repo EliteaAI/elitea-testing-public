@@ -1567,6 +1567,15 @@ class ChatPage(BasePage):
         description="'Rename' item in the open folder dot-menu popper.",
     )
 
+    # Folder dot-menu "Pin on top" item (ELITEA-2152). No testid served on the target env
+    # (FolderItem.jsx menuItems carry no `key`) — ladder rung 2 (role+name), unique in the open popper.
+    folder_menu_pin_item = LocatorDescriptor(
+        role="menuitem",
+        name="Pin on top",
+        suggested_testid="chat-folder-menu-pin-menuitem",
+        description="'Pin on top' item in the open folder dot-menu popper.",
+    )
+
     # ------------------------------------------------------------------
     # Folder dot-menu "New chat" (ELITEA-2757)
     # ------------------------------------------------------------------
