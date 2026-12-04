@@ -21,7 +21,7 @@ On a **brand-new, unsent** chat there is NO Users card / Share icon in the PARTI
 2. Open plus menu (`plus-menu-button`): items = attach, internal-tools, agents, pipelines, skills, toolkits, mcps - **no `invite-users-menuitem`** (verified after the conversation exists; on a blank chat it IS present - see Finding 1). Close with Escape.
 3. Expand participants panel (toggle -> `data-expanded="true"`); `chat-users-access-card` text "Only You"; Share button `chat-users-access-share` (aria-label "Share"; visible without hover, hover not required) -> click. `share-modal` opens: title "Share Chat", `share-chat-name` = conversation name, tabs `share-tab-team` (selected) / `share-tab-externally`, text "People with access – 1", one `share-access-row` (owner, badge "Owner"), buttons `share-cancel`, `share-save` (disabled-looking until change), `share-close`.
 4. Click `share-search`, type `sa` (delay 40) -> `share-dropdown` with `share-dropdown-row`s; click row has_text "Samvel" -> `share-selected-count` "1 selected" -> `share-add` -> count text "People with access – 2" and row appears after owner. Clear the field, type `ad`, pick "Aliaksandr" -> Add -> "People with access – 3"; rows: owner, Samvel Simonyan, Aliaksandr Valadzko (each non-owner row has `share-remove-row`; `share-remove-all` "Remove access for all" appears). `share-add` is DISABLED while 0 selected (clicking before selecting times out).
-5. Click `share-save`: toast `toast-alert` text "Access updated" (data-severity success); modal closes (observed `share-modal` count 0 after ~1.5s - NOTE one probe saw it still present at 700ms: wait hidden); card text "3 users"; `chat-users-access-collapsed-badge` "3" (visible when panel collapsed).
+5. Click `share-save`: toast `toast-alert` text "Access updated" (data-severity success); the modal STAYS OPEN after Save (live contract asserted by the spec; nothing pending, so `share-close` closes it with no unsaved-changes dialog); card text "3 users"; `chat-users-access-collapsed-badge` "3" (visible when panel collapsed).
 6. Reopen Share (modal shows "People with access – 1": saved users are NOT listed again in the Team-tab access list on reopen - observed 1 row; see Finding 2). Add a third user (Hrach), "People with access – 4"; click `share-cancel` -> warning dialog role=dialog "Warning / There are unsaved changes. Are you sure you want to leave?" with buttons "Cancel" and "Leave" (no testids) -> click "Leave" -> dialog + modal gone; card still "3 users".
 7. Reopen, add a fourth user (Levon), click `share-close` -> same unsaved-changes dialog -> "Leave" -> modal gone; card still "3 users".
 8. Type `hi all` in `chat-message-input` (press_sequentially) and send (Enter): user message appears, LLM answer arrives: `chat-message-item` count 2 -> 4 (generation completes; no restriction because users are shared).
@@ -51,10 +51,10 @@ Notes: `share-done` only exists on a blank-chat modal (Done); on an existing con
 | 2 plus menu has no Invite Users | absent | step 2 | `invite_users_menuitem` hidden/count 0 | asserted, **only after conversation exists** (clarification: blank chat shows it) |
 | 3 Share icon -> modal, "People with access – 1" | opens on Team | step 3 | modal visible, tab-team selected, text | asserted (precedes with seed send; card/Share absent on blank chat) |
 | 4 add 2 users via 'sa'/'ad' + Add | listed after owner; count 3 | step 4 | access-row count 3, owner first, text "– 3" | asserted |
-| 5 Save | toast "Access updated"; card "3 users" | step 5 | toast text, card text, badge "3" | asserted |
-| 6 add third, Cancel, Leave | closed; not added | step 6 | modal hidden, card "3 users" | asserted (adds the unsaved-changes dialog) |
+| 5 Save | toast "Access updated"; card "3 users" | step 5 | toast text, card text; modal stays open, then x closes it with no warning dialog (badge "3" asserted in step 9) | asserted |
+| 6 add third, Cancel, Leave | closed; not added | step 6 | third user row present pre-Cancel, unsaved-changes dialog, modal hidden, card "3 users" | asserted (adds the unsaved-changes dialog) |
 | 7 add fourth, x, Leave | closed; not added | step 7 | same | asserted |
-| 8 'hi all' send | sent; LLM responds | step 8 | user item text + count 4 | asserted |
+| 8 'hi all' send | sent; LLM responds | step 8 | `messages_container` count 4 + filter has_text "hi all" count 1 (no positional pick), generation complete | asserted |
 | 9 Today + multi-person icon | listed with icon | step 9 | item in Today header w/ icon | asserted |
 ### Axis 2
 - Dialog "unsaved changes" appears on both Cancel and x when changes pending - observed; asserts the Leave path is what discards.
@@ -65,11 +65,11 @@ Notes: `share-done` only exists on a blank-chat modal (Done); on an existing con
 - Clear `share-search` between queries (Ctrl+A, Backspace) before typing the next one.
 - Select rows by `has_text` name; the rows list changes (added users disappear from results).
 - Write page-object methods for share modal (new class-level testid descriptors, rung 1, no hints needed) and for the Leave dialog (rung 2 role+name with `suggested_testid`).
-- Wait for `share-modal` hidden after Save before asserting card text; toast via `toast-alert` filter has_text "Access updated".
+- After Save the modal stays open: assert toast + card text, then click `share-close` and wait for `share-modal` hidden (no warning dialog); toast via `toast-alert` filter has_text "Access updated".
 - NPS widget / platform banner may overlay - send with Enter.
 - Seed message makes the LLM answer; wait with `wait_for_generation_complete` before opening Share.
 
 ## Known Defects / Findings
 - **Finding 1 (clarification, case-text drift):** the case order (Share icon right after "+ Chat", step 2 "no Invite Users") does not match STAGE2: blank chat shows "Invite Users" and has no Users card; both flip once the conversation is persisted. Spec adapted (seed message first). Not a defect filed - lead may want a case-text clarification.
-- **Finding 2 (question, unfiled):** after Save, reopening Share lists only the owner ("People with access – 1") although the card says "3 users" - looks like the Team-tab list does not show saved users. Single-run observation; not filed (case does not assert it). If implementer observes it, do not assert the reopened count.
+- **Finding 2 (not reproduced):** the analyst saw the reopened Team-tab list show only the owner after Save; the implementation run did not reproduce it, and the spec asserts no reopened count. Not a defect.
 - "Admin Bot" user does not exist on STAGE2 - data drift; use any user matching "ad".
