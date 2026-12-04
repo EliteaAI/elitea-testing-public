@@ -6,6 +6,10 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Pin folder keeps conversations (ELITEA-2154, STAGE2, 2026-12-04)
+
+- Folder with 3 API-seeded conversations stays expanded after "Pin on top"; all 3 `chat-conversation-item-{id}` rows persist (also after reload). Row inner text is empty right after expand: condition-wait before reading names. Detail: `l3_chat-pinned-folder-retains-conversations_ELITEA-2154.md`.
+
 ## Multiple pins via UI (ELITEA-2159, STAGE2, 2026-12-04)
 
 - Both pins via UI work: folder dot-menu labels `['New chat','Rename','Pin on top','Delete']` -> `folder_menu_pin_item`; conv `click_conversation_menu_item("pin")`. Y order (1440x900): pinned header 299, pinned folder 335, pinned conv 371, unpinned folder 415, Today header 523, unpinned conv 559; identical after reload. Detail: `l3_chat-left-panel-order-after-multiple-pins_ELITEA-2159.md`.
