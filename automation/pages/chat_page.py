@@ -7789,6 +7789,36 @@ class ChatPage(BasePage):
             files,
         )
 
+    @action("Drag a conversation onto a folder")
+    def drag_conversation_to_folder(self, conversation_id: str | int, folder_id: str | int, timeout: int = 10000):
+        """Drag a sidebar conversation onto a folder with real mouse events (dnd-kit PointerSensor).
+
+        dnd-kit activates a drag only after the pointer moves >= 8px, so the first move steps
+        15px away from the press point before heading to the folder. HTML5 ``drag_to`` /
+        synthetic DragEvents are not what dnd-kit listens to.
+
+        Args:
+            conversation_id: Id of the (unpinned) conversation to drag.
+            folder_id: Id of the target folder.
+        """
+        source = self.get_conversation_item(conversation_id)
+        target = self.get_folder_item(folder_id)
+        source.wait_for(state="visible", timeout=timeout)
+        target.wait_for(state="visible", timeout=timeout)
+        src_box = source.bounding_box()
+        mouse = self.page.mouse
+        sx = src_box["x"] + src_box["width"] / 2
+        sy = src_box["y"] + src_box["height"] / 2
+        mouse.move(sx, sy)
+        mouse.down()
+        mouse.move(sx + 15, sy + 15, steps=5)
+        tgt_box = target.bounding_box()
+        mouse.move(tgt_box["x"] + tgt_box["width"] / 2, tgt_box["y"] + tgt_box["height"] / 2, steps=15)
+        # dnd-kit resolves the droppable on the next animation frame after the last pointer move
+        self.page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        mouse.up()
+        logger.info("Dragged conversation %s onto folder %s", conversation_id, folder_id)
+
     @action("Open the model selector")
     def open_model_selector_listbox(self, timeout: int = 10000):
         """Open the model listbox and wait for its options to render."""
