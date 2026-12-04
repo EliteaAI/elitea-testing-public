@@ -1842,3 +1842,9 @@ on DEV.** Three load-bearing findings this pass:
 ## Unpin a pinned conversation (ELITEA-2150, STAGE2, 2026-12-04)
 
 - Pinned conversation's `chat-conversation-menu-pin-menuitem` text is "Unpin" (same testid toggles with "Pin on top"). Click = one `DELETE /api/v2/social/pin/prompt_lib/{project}/conversation/{id}` 204, no toast. Then `data-pinned="false"`, `chat-pin-icon` count 0, item back in `chat-conversation-group-header-today`, pinned header gone; persists on reload. No API pin helper in ChatPage; seed the pin through the UI menu. Detail: `l3_chat-unpin-pinned-conversation_ELITEA-2150.md`.
+
+## Search clear (X) restores default view (ELITEA-2164, STAGE2, 2026-12-04)
+- While search is open the magnifier `conversation-search-button` stays mounted. Typing `un` filters server-side: matching `chat-conversation-item-{id}` stays, non-matches vanish, and ALL `chat-folder-item-*` rows disappear (2 -> 0 on the test account).
+- Click `conversation-search-clear-button`: `conversation-search-input` and the X are removed from the DOM (count 0); the full list returns (folders back, non-match rows back, "Today" group header text; header has no testid). No console errors. AFS: `l2_chat-search-clear-x-restores-default-view_ELITEA-2164.md`.
+- API seeding via `ConversationAPI(browser_cookies=storage_state cookies)`; raw Bearer POST to `/conversations/prompt_lib/{pid}` returns 404 - use the cookie client.
+
