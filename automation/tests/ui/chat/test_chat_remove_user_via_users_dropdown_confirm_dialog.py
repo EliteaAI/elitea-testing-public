@@ -67,7 +67,7 @@ class TestRemoveUserViaUsersDropdown:
 
         with allure.step("Step 5 — Click Remove: modal closes, user_1 gone from dropdown and PARTICIPANTS"):
             Dialog.click_button(dialog, "Remove")
-            expect(chat.page.locator('[role="dialog"]')).to_have_count(0, timeout=UI_TIMEOUT)
+            Dialog.wait_for_hidden(chat.page, timeout=UI_TIMEOUT)
             chat.page.mouse.move(0, 0)
             expect(chat.participants_popper).not_to_contain_text(USER_1[1], timeout=UI_TIMEOUT)
             expect(chat.participants_popper).to_contain_text(USER_2[1])
