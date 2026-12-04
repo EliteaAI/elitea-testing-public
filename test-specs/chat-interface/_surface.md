@@ -1858,3 +1858,7 @@ on DEV.** Three load-bearing findings this pass:
 - Click `conversation-search-clear-button`: `conversation-search-input` and the X are removed from the DOM (count 0); the full list returns (folders back, non-match rows back, "Today" group header text; header has no testid). No console errors. AFS: `l2_chat-search-clear-x-restores-default-view_ELITEA-2164.md`.
 - API seeding via `ConversationAPI(browser_cookies=storage_state cookies)`; raw Bearer POST to `/conversations/prompt_lib/{pid}` returns 404 - use the cookie client.
 
+
+## Search no-results state (ELITEA-2163, STAGE2, 2026-12-04)
+- Typing a non-matching query (`xyznotexists`) -> `GET .../folder/prompt_lib/{pid}?...&query=...` 200; rows `chat-conversation-item-*` and `chat-folder-item-*` -> 0. Empty state inside `sidebar-chats-list`: span "No chats found" + "Try adjusting your search terms" (no testids; case text says "No conversations found"). Source: `ChatHistory.jsx:618` (release/2.0.9).
+- Quirk: "Still no chats created." (`GroupedConversations.jsx:87`, when total==0) is ALSO visible during a no-match search. Absent in default view when >=1 chat exists. Don't assert on it. No console errors. AFS: `l2_chat-search-no-results-state_ELITEA-2163.md`.

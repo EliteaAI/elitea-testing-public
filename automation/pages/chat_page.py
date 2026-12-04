@@ -254,6 +254,31 @@ class ChatPage(BasePage):
         ),
     )
 
+    # Search no-results empty state (ELITEA-2163). Rendered by ChatHistory.jsx inside the sidebar
+    # chats list when an active search matches nothing.
+    sidebar_chats_list = LocatorDescriptor(
+        testid="sidebar-chats-list",
+        description="Sidebar chats list container; holds the search empty-state texts.",
+    )
+
+    SEARCH_NO_RESULTS_TEXT = ScopedLocator(
+        xpath=".//span[normalize-space()='No chats found']",
+        suggested_testid="chat-search-no-results-text",
+        description=(
+            "Empty-state headline in the sidebar chats list for a non-matching search. Plain <span> "
+            "(non-interactive: no role/label), no testid, no stable css attribute, so rungs 1-4 fail."
+        ),
+    )
+
+    SEARCH_NO_RESULTS_HINT = ScopedLocator(
+        xpath=".//span[normalize-space()='Try adjusting your search terms']",
+        suggested_testid="chat-search-no-results-hint",
+        description=(
+            "Empty-state sub-line under the headline; plain <span>, no testid/role/label/stable css, "
+            "so rungs 1-4 fail."
+        ),
+    )
+
     # ------------------------------------------------------------------
     # Project selector (ELITEA-2095)
     # ------------------------------------------------------------------
