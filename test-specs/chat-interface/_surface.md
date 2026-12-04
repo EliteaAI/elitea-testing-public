@@ -6,6 +6,10 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Pin two folders independently (ELITEA-2161, STAGE2, 2026-12-04)
+
+- Pinning two folders via UI: each gets `chat-folder-pin-button` (total 2), still ONE `chat-conversation-group-header-pinned`. Newest-pinned folder sorts first (DOM + y: header 299, f1 335, f0 443). Folders with children stay `data-expanded=true` after pin, rows intact, order identical after reload. `data-expanded` attr read once gave `[object Object]` - use row visibility. Setup API calls can time out once (10s) - transient. Detail: `l3_chat-multiple-folders-pinned-independently_ELITEA-2161.md`.
+
 ## Pin from inside a folder (ELITEA-2158, STAGE2, 2026-12-04)
 
 - Conversation inside a folder: `chat-conversation-menu-pin-menuitem` is an `LI.Mui-disabled` with `aria-disabled="true"` (no `disabled` attr), pointer-events none, opacity 0.5; force-click is a no-op and the menu stays open. After Move to > Back to the list the same item has no aria-disabled (opacity 1) and "Pin on top" pins it (`data-pinned=true`, `chat-pin-icon`, pinned group, persists on reload, no toast). Move to item stays enabled in-folder. Detail: `l3_chat-pin-conversation-inside-folder-by-moving-out_ELITEA-2158.md`.
