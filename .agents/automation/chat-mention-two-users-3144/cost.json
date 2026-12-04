@@ -1,11 +1,11 @@
 {
  "v": 1,
  "batch": "chat-mention-two-users-3144",
- "generatedAt": "2026-12-04T07:01:26.580Z",
+ "generatedAt": "2026-12-04T07:01:46.366Z",
  "sources": {
   "window": {
    "start": "2026-12-03T05:55:28.412Z",
-   "end": "2026-12-05T07:01:23.978Z",
+   "end": "2026-12-05T07:01:44.151Z",
    "source": "scopes"
   },
   "sessions": 1,
@@ -27,20 +27,20 @@
   ]
  },
  "totals": {
-  "costUsd": 6.75,
-  "tokens": 19427497,
+  "costUsd": 6.83,
+  "tokens": 19878771,
   "tokensSplit": {
-   "input": 65413,
-   "output": 83540,
-   "cacheRead": 17671517,
-   "cacheWrite": 1607027
+   "input": 65450,
+   "output": 84044,
+   "cacheRead": 18119594,
+   "cacheWrite": 1609683
   },
   "tokensByModel": {
    "1_eu.anthropic.claude-sonnet-5-5": {
-    "input": 65413,
-    "output": 83540,
-    "cacheRead": 17671517,
-    "cacheWrite": 1607027
+    "input": 65450,
+    "output": 84044,
+    "cacheRead": 18119594,
+    "cacheWrite": 1609683
    },
    "<synthetic>": {
     "input": 0,
@@ -52,8 +52,8 @@
   "activeMin": 125,
   "dispatches": 7,
   "sessions": 1,
-  "turns": 26,
-  "toolCalls": 142,
+  "turns": 29,
+  "toolCalls": 145,
   "toolErrors": 6,
   "skills": [
    "test-automation-workflow"
@@ -89,36 +89,36 @@
    "toolErrors": 1
   },
   "test-automation-lead": {
-   "costUsd": 2.47,
-   "tokens": 3354886,
+   "costUsd": 2.55,
+   "tokens": 3806160,
    "tok": {
-    "input": 15391,
-    "output": 11922,
-    "cacheRead": 2499018,
-    "cacheWrite": 828555
+    "input": 15428,
+    "output": 12426,
+    "cacheRead": 2947095,
+    "cacheWrite": 831211
    },
    "activeMin": 66,
    "dispatches": 0,
-   "toolCalls": 27,
+   "toolCalls": 30,
    "toolErrors": 3
   }
  },
  "overhead": {
   "note": "batch-level work (lead thread, triage, gate, report) — shown once, never smeared into per-case rows",
-  "costUsd": 2.47,
+  "costUsd": 2.55,
   "sharePct": 37,
   "lead": {
-   "costUsd": 2.47,
-   "tokens": 3354886,
+   "costUsd": 2.55,
+   "tokens": 3806160,
    "tok": {
-    "input": 15391,
-    "output": 11922,
-    "cacheRead": 2499018,
-    "cacheWrite": 828555
+    "input": 15428,
+    "output": 12426,
+    "cacheRead": 2947095,
+    "cacheWrite": 831211
    },
    "activeMin": 66,
    "dispatches": 0,
-   "toolCalls": 27,
+   "toolCalls": 30,
    "toolErrors": 3
   },
   "stages": {
@@ -196,16 +196,13 @@
   "gateRuns": {
    "count": 6,
    "latest": {
+    "verdict": "green",
     "at": null,
     "consecutiveGreen": 0
    }
   },
   "declaredOutcomes": {
    "ELITEA-2174": "automated"
-  },
-  "gateDrift": {
-   "receipt": "green",
-   "at": null
   }
  },
  "cases": [
@@ -229,8 +226,8 @@
     "toolErrors": 3
    },
    "loaded": {
-    "costUsd": 6.75,
-    "tokens": 19427497,
+    "costUsd": 6.83,
+    "tokens": 19878771,
     "activeMin": 125
    }
   }
@@ -259,10 +256,10 @@
    "n": 1
   },
   "loadedCostUsd": {
-   "avg": 6.75,
-   "median": 6.75,
-   "min": 6.75,
-   "max": 6.75,
+   "avg": 6.83,
+   "median": 6.83,
+   "min": 6.83,
+   "max": 6.83,
    "n": 1
   },
   "loadedActiveMin": {
@@ -275,7 +272,7 @@
  },
  "averages": {
   "totalPerDelivered": {
-   "costUsd": 6.75,
+   "costUsd": 6.83,
    "note": "whole batch incl. overhead ÷ delivered (delivered/defect-found; legacy automated/merged-sanctioned-red)"
   },
   "directPerCase": {
