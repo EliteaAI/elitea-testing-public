@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "session": "ab94b5c3-e824-4d6c-aea2-914417924881",
+  "intent": "automation",
+  "batch": "chat-move-back-3124",
+  "cases": [
+    "ELITEA-2139"
+  ],
+  "declaredAt": "2026-12-04T03:59:57.631Z",
+  "updatedAt": "2026-12-04T04:15:08.660Z",
+  "closedAt": "2026-12-04T04:15:08.660Z"
+}
