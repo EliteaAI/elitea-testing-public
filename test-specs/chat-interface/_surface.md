@@ -1743,3 +1743,9 @@ on DEV.** Three load-bearing findings this pass:
 
 ## Folder plain rename (ELITEA-2121, 2026-12-04, STAGE2)
 - Unpinned folder dot-menu labels live: `New chat, Rename, Pin on top, Delete` (pinned: `Unpin`). Existing `open_folder_menu` / `open_folder_rename_editor` / `set_folder_name` / `folder_name_confirm_button` / `folder_name_cancel_button` drive the whole flow with no new locators; rename issues one `PUT .../elitea_core/folder/prompt_lib/{project}/{id}`, no error toast, name persists after reload.
+
+## Folder create with custom name — checkmark saves (ELITEA-2119, STAGE2, 2026-12-04)
+
+- Flow confirmed live with existing ChatPage handles only: `chat-create-folder-button` -> `chat-folder-name-input` ("New folder" default) -> `set_folder_name()` -> `chat-folder-name-confirm-button[data-disabled="false"]` -> click -> `POST /api/v2/elitea_core/folder/prompt_lib/{project}` 201 `{name,id,position}` -> editor closes, `chat-folder-item-{id}` (`data-expanded="false"`) shows the name as plain text (no `<input>` inside), persists after reload.
+- No console errors; folder created by UI is deleted via `delete_folder_via_api(id)` (HTTP 204 on STAGE2).
+- Platform banner (`platform-banner-close`) may appear; dismiss before clicking.
