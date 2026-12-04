@@ -6,6 +6,11 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Folder expand/collapse + empty state (ELITEA-2148, STAGE2, 2026-12-04)
+
+- Folders with conversations render `data-expanded="true"` already on load; empty folders `"false"`. Toggle via `ChatPage.toggle_folder(id)` (folder icon); a click on the folder row centre can land on a nested conversation and not toggle.
+- Collapsed folders keep children mounted (MUI Collapse): conversation item count stays 1, visibility false. Assert not-visible, never count 0. Empty-state `chat-folder-empty-state` is mounted always, visible only when expanded; text on STAGE2 "No chats added" (case says "No conversations added").
+
 ## Move to > Create folder (ELITEA-2137, STAGE2, 2026-12-04)
 
 - `select_move_to_create_folder()` -> inline `chat-folder-name-input` focused, value `New folder`, confirm/cancel visible. Confirm creates folder (POST `folder/prompt_lib/100` -> 201, id in body) AND moves the chat in one action; toast `Chat moved to "New folder" folder successfully`. Target folder is already expanded afterwards - guard before `expand_folder`.
