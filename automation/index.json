@@ -1955,6 +1955,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_chat_search_open_result_modules_panel.TestChatSearchOpenResultModulesPanel.test_search_partial_full_open_result_and_modules_toggles",
+      "markers": [
+        "chat",
+        "p1",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2162"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2162_chat-search-icon-opens-search-input-and-returns-partial-results-then-access-modules.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_chat_send_button_visibility_toggle.TestChatSendButtonVisibilityToggle.test_send_button_visibility_toggle_and_clear_on_send",
       "markers": [
         "chat",
