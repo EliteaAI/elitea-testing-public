@@ -6,6 +6,12 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Share Chat modal on an existing team conversation (ELITEA-2167, STAGE2, 2026-12-04)
+
+- Blank new chat: NO Users card, plus menu HAS `invite-users-menuitem` (opens modal with Cancel/Done). After first send: plus menu lacks Invite Users; expanded panel shows `chat-users-access-card` + `chat-users-access-share` (visible, no hover); modal footer Cancel/Save.
+- Modal handles: `share-modal`, `share-tab-team`, `share-search` (clear before re-typing), `share-dropdown-row`, `share-selected-count`, `share-add` (disabled at 0 selected), `share-save`, `share-cancel`, `share-close`, `share-access-row`, `share-remove-row`. Save -> toast "Access updated", card "N users". Cancel or x with pending adds -> role=dialog "unsaved changes" with Cancel/Leave buttons (no testids). Reopened modal lists only the owner (1 row) despite 3 users on card.
+- Sidebar: `chat-conversation-item-{id}` has child `conversation-multi-user-icon` for shared chats. Full detail: `l1_team-chat-share-add-users-cancel-close_ELITEA-2167.md`.
+
 ## Folder expand/collapse + empty state (ELITEA-2148, STAGE2, 2026-12-04)
 
 - Folders with conversations render `data-expanded="true"` already on load; empty folders `"false"`. Toggle via `ChatPage.toggle_folder(id)` (folder icon); a click on the folder row centre can land on a nested conversation and not toggle.
