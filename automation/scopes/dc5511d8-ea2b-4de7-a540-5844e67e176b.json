@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "dc5511d8-ea2b-4de7-a540-5844e67e176b",
+  "intent": "automation",
+  "batch": "chat-folder-count-empty-3127",
+  "cases": [
+    "ELITEA-2148"
+  ],
+  "declaredAt": "2026-12-04T05:06:09.798Z",
+  "updatedAt": "2026-12-04T05:29:02.667Z",
+  "outcomes": {
+    "ELITEA-2148": {
+      "outcome": "automated",
+      "at": "2026-12-04T05:28:47.718Z"
+    }
+  },
+  "closedAt": "2026-12-04T05:29:02.667Z"
+}
