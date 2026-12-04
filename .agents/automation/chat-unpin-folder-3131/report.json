@@ -1,0 +1,73 @@
+{
+  "batch": "chat-unpin-folder-3131",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-unpin-folder-3131",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      41.2,
+      40.7,
+      40.2
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2153",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "ruff is missing from .venv, so the pre-review lint step could not run; the reviewer should lint statically."
+        },
+        {
+          "kind": "note",
+          "note": "Cases for 'back in the unpinned section' are observable only as DOM order (the folder drops below a newer filler folder), because the sidebar has no separate section element. The spec seeds a filler folder for this reason."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical ladder grep over `git diff main...tests/ELITEA-2153-unpin-pinned-folder -- automation/pages automation/tests` with the reviewer pattern (get_by_*, query_selector, page.locator, .locator(, .nth(, locator=, fallback=) returned 0 hits (exit 1, no matches). The one new declaration, `folder_menu_unpin_item` at chat_page.py:1580-1587, is a class-level LocatorDescriptor on rung 2 (role=menuite… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/chat_page.py:1580"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation of case, AFS and diff: every case step has a Coverage-Map row and a real assertion at that step. Step 1 asserts the pre-state (pin button count 1, target ordered before filler), 'Unpin' is in the menu labels, and after the click the pin button count is 0 and there is no error toast. Step 2 asserts the folder is visible and the pin button count is 0. Step 3 asserts target after filler… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_unpin_pinned_folder.py"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present and consistent. The spec has `@pytest.mark.tms(\"ELITEA-2153\")` plus an `@allure.issue` link whose file name `ELITEA-2153_chat-unpin-a-pinned-folder.md` exists in the sibling TMS clone under `tests/automated-full-regression-ui/chat/`. Every step is wrapped in `allure.step`. There are no skip, xfail or weakened asserts. Teardown in `finally` logs failures and does not mask the te… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case speaks of 'pinned' and 'unpinned' folder sections. The live UI has no labelled sections, so 'moved back to the unpinned section' is asserted as relative DOM order against a newer filler folder. The AFS documents this as a Clarification and the approach is sound. If the account holds other pinned folders, the relative-order assertion still holds because it compares by id."
+        },
+        {
+          "kind": "note",
+          "note": "Not verified: I could not run ruff, because `.venv/bin/ruff` is missing from the shared tree path used. The hardening gate or implementer lint run covers it. The imports and line lengths I read look compliant."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-unpin-pinned-folder_ELITEA-2153.md",
+      "branch": "tests/ELITEA-2153-unpin-pinned-folder",
+      "pr": 3165,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          41.2,
+          40.7,
+          40.2
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
