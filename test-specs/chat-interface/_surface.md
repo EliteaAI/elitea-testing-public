@@ -6,6 +6,11 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Move to > Back to the list (ELITEA-2139, STAGE2, 2026-12-04)
+
+- Submenu item `chat-move-to-back-to-list-menuitem` ("Back to the list"); current folder's item `chat-move-to-folder-{id}-menuitem` has `aria-disabled="true"`. Context menu keys: rename, move-to, playback, export, share, pin, delete.
+- Back-to-list toast text: `Chat moved to ungrouped area successfully`; conversation returns to Today group, folder stays (empty, still `data-expanded="true"`). Wait for prior toast to detach before reading `toast_message.first`.
+
 ## Search + Modules panel (ELITEA-2162, STAGE2, 2026-12-04)
 
 - Search: `conversation-search-button` -> `conversation-search-input` (auto-focused) + `conversation-search-clear-button`; list stays rendered until a query is typed; results are `chat-conversation-item-{id}` (same testid as the plain list); filter is server-side debounced `folder/prompt_lib?...query=`.

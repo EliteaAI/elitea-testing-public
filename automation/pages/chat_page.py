@@ -6810,6 +6810,23 @@ class ChatPage(BasePage):
         except Exception:
             return False
 
+    def is_conversation_removed_from_folder(
+        self, folder_id: str | int, conversation_id: str | int, timeout: int = 5000,
+    ) -> bool:
+        """Return True once *conversation_id* is no longer rendered inside folder *folder_id*.
+
+        Waits for the id-scoped ``CONVERSATION_ITEM`` under ``FOLDER_ITEM`` to detach
+        (ELITEA-2139) — unlike ``is_conversation_in_folder`` this polls for absence, so a
+        not-yet-re-rendered folder right after a move is not read as "gone".
+        """
+        folder_container = self.get_folder_item(folder_id)
+        item = folder_container.locator(self.CONVERSATION_ITEM.format(conversation_id))
+        try:
+            item.first.wait_for(state="detached", timeout=timeout)
+            return True
+        except Exception:
+            return False
+
     def get_folder_empty_state_text(self, folder_id: str | int) -> str:
         """Return the empty-state text scoped inside *folder_id*'s row.
 
