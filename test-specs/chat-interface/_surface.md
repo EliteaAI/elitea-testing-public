@@ -6,6 +6,10 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Pinned-ordering of the sidebar (ELITEA-2151, STAGE2, 2026-12-04)
+
+- Single pinned section: `chat-conversation-group-header-pinned` header, then pinned folders (`chat-folder-item-{id}` with `chat-folder-pin-button`), then pinned conversations (`data-pinned="true"` + `chat-pin-icon`), then unpinned folders, then `chat-conversation-group-header-today` + unpinned convs (`data-pinned="false"`). Order identical after reload. `pin_folder_via_api` + `create_conversation` seeding works; reload needed after API seeding. Detail: `l3_chat-pinned-order-above-unpinned_ELITEA-2151.md`.
+
 ## Drag conversation onto folder (ELITEA-2142, STAGE2, 2026-12-04)
 
 - dnd-kit (`useDragAndDrop.js`): PointerSensor needs >= 8px before drag starts -> use `page.mouse` down / move 15px / move to folder centre (steps) / up. Drag wrapper = parent `div[role=button][aria-roledescription=draggable]` of `chat-conversation-item-{id}`; drop target = `chat-folder-item-{id}` (id `folder-{id}`).
