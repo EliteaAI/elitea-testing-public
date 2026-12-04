@@ -1924,6 +1924,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_chat_multiple_folders_pinned_independently.TestChatMultipleFoldersPinnedIndependently.test_multiple_folders_pinned_independently",
+      "markers": [
+        "chat",
+        "p3",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2161"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2161_chat-multiple-folders-can-be-pinned-independently.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_chat_pin_conversation_after_moving_out_of_folder.TestChatPinConversationAfterMovingOutOfFolder.test_pin_conversation_after_moving_out_of_folder",
       "markers": [
         "chat",
