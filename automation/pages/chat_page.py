@@ -4369,6 +4369,19 @@ class ChatPage(BasePage):
         """
         return self.page.locator(self.MODULES_TOGGLE_SWITCH_PREFIX)
 
+    def get_rendered_module_toggle_keys(self) -> list[str]:
+        """Return the tool keys of every rendered Modules-panel toggle, in DOM order.
+
+        The toggle set differs per env (ELITEA-2162), so callers enumerate it
+        at runtime instead of relying on MODULE_TOGGLE_ORDER. Reads the
+        testid attribute of the already-declared prefix locator.
+        """
+        prefix = "modules-toggle-"
+        ids = self.get_module_toggle_switches().evaluate_all(
+            "els => els.map(e => e.getAttribute('data-testid'))"
+        )
+        return [i[len(prefix):] for i in ids if i and i.startswith(prefix)]
+
     def verify_module_toggle_order(self, timeout: int = 5000):
         """Assert all MODULE_TOGGLE_ORDER switches are visible, each with
         its expected accessible name, in DOM order.

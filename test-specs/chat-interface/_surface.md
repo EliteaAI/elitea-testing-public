@@ -6,6 +6,12 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Search + Modules panel (ELITEA-2162, STAGE2, 2026-12-04)
+
+- Search: `conversation-search-button` -> `conversation-search-input` (auto-focused) + `conversation-search-clear-button`; list stays rendered until a query is typed; results are `chat-conversation-item-{id}` (same testid as the plain list); filter is server-side debounced `folder/prompt_lib?...query=`.
+- Conversation create for tests: POST `/api/v2/elitea_core/conversations/prompt_lib/{project}` `{name}` -> 201 `{id}`.
+- Modules: `plus-menu-button` -> click (not hover) `internal-tools-menuitem` -> `modules-toggle-{key}`. STAGE2 renders 9 keys (`image_generation,data_analysis,elitea_builder,ask_user,planner,pyodide,swarm,lazy_tools_mode,web_search`) which differs from `ChatPage.MODULE_TOGGLE_ORDER` (10 keys, DEV-shaped). Enumerate at runtime; never hardcode count/order. Toast text `Modules configuration updated`; outside click closes panel.
+
 ## Composer send/speaking-mode swap (ELITEA-2466, 2026-10-22)
 
 - `SendButton.jsx`: empty input renders `button[aria-label="enter speaking mode"]` (no testid); non-empty renders `chat-send-button` (absent from DOM when empty). Bottom bar also: `plus-menu-button`, `chat-clear-button`, `model-selector-name`, `model-settings-button`, `button[aria-label="start voice input"]`, `context-budget-ring`.
