@@ -1,0 +1,74 @@
+{
+  "batch": "chat-pinned-order-3129",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-pinned-order-3129",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      56.5,
+      42.5,
+      41.3
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2151",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "`.venv/bin/ruff` is missing, so lint could not be run on the new spec. The locator-inventory scan was also not run, since no page objects changed."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff is clean. Case step 1 (pin via Pin on top) is asserted at Step 1 with data-pinned=true, one pin icon and no error toast. Case steps 2 and 3 are asserted by _assert_four_tier_order. It checks the Y-order chain pinned header, pinned folder, pinned conversation, unpinned folder, Today header, unpinned conversation, and that max pinned Y is below min unpinned Y. Step 3\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_pinned_order_above_unpinned.py"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case's 'by Today/This Week/Older' sub-grouping is only exercised for Today. Backdated conversations cannot be created. The AFS Coverage Map declares this as a clarification, so I do not treat it as a blocker. The TMS case could note the limitation.",
+          "ref": "ELITEA-2151"
+        },
+        {
+          "kind": "note",
+          "note": "No masking found: there are no skip, xfail or weakened asserts. Teardown try/except only logs and sits in finally, so it cannot hide a test failure. The test is fresh, not extend or covered. The neighbours (2149, 2152, 2153) assert only partial orderings, as the AFS says."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep run on the full diff: `git diff main...tests/ELITEA-2151-pinned-order -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'` returned 0 hits. The unit does not touch automation/pages. The helper methods i\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: @pytest.mark.tms('ELITEA-2151') plus @allure.issue. The link's file name ELITEA-2151_chat-pinned-conversation-appears-above-unpinned-folders-and-conversations.md matches the file in the sibling TMS clone (chat/ directory). I did not run tms_backwrite.py check, as the review is static."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the Step 1 error-toast check is an immediate count==0 with no wait, so it is weak. The final re-check after the reload is also immediate. Neither blocks approval.",
+          "ref": "automation/tests/ui/chat/test_chat_pinned_order_above_unpinned.py"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-pinned-order-above-unpinned_ELITEA-2151.md",
+      "branch": "tests/ELITEA-2151-pinned-order",
+      "pr": 3168,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          56.5,
+          42.5,
+          41.3
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
