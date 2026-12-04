@@ -840,8 +840,6 @@ handle ELITEA-2458 added was reused verbatim and all resolved correctly.
   5-avatar-plus-overflow case without reusing the same four names twice.
 
 ## Conversation context menu — "Move to" submenu (ELITEA-2135/2137)
-
-## Conversation context menu — "Move to" submenu (ELITEA-2135/2137)
 - **CONFIRMED DEFECT, filed EliteaAI/elitea-testing-public#1117**: the "Move
   to" menu item's submenu (Create folder / Back to the list / existing
   folders) does NOT open reliably. Hovering it (even real mouse movement +
@@ -885,6 +883,10 @@ handle ELITEA-2458 added was reused verbatim and all resolved correctly.
   point's confirm ALSO moves a conversation in the same action (and DOES
   show a toast) — the two "Create folder" entry points are similar-looking
   but functionally different flows, don't conflate them.
+
+- STAGE2 re-check (2026-12-04, ELITEA-2135): single click opened the submenu first try; hover still does not. After a
+  move-to-existing-folder the target folder is already `data-expanded="true"` — don't click-toggle it blindly. Menu has 7
+  items (Rename, Move to, Playback, Export, Share, Pin on top, Delete). Folder seeding via `ChatPage.create_folder_via_api`.
 
 ## Pin conversation (ELITEA-2149)
 - `chat-conversation-menu-pin-menuitem` (pre-existing, ELITEA-2114) — single

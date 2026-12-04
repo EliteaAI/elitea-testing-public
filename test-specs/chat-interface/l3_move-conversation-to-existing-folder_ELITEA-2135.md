@@ -35,6 +35,47 @@ Private project; live-reconfirmed this pass, unchanged).
 the interaction that opens the "Move to" submenu (shared by both this case and ELITEA-2137), not
 this case's later steps, and does not block completing the case (a documented workaround exists).
 
+## Re-verification on the target env (STAGE2, 2026-12-04) — SUPERSEDES the local-dev claims above
+
+The body above was written against a local UI (`automation/testids`). Re-executed live on
+STAGE2 (`https://stage2.elitea.ai/app`, project 100, via a scratch pytest probe using the existing
+`ChatPage` methods; probe deleted) with the full case flow. Where this section and the body
+disagree, this section wins.
+
+- **All handles are served by STAGE2 (rung 1, testid ✓)**: `chat-conversation-menu-move-to-menuitem`,
+  `chat-move-to-create-folder-menuitem`, `chat-move-to-back-to-list-menuitem`,
+  `chat-move-to-folder-{id}-menuitem`, `toast-message`, `chat-folder-item-{id}`
+  (`data-expanded`), `chat-conversation-item-{id}`. All already declared in `ChatPage`
+  (`move_to_create_folder_menuitem`, `MOVE_TO_FOLDER_ITEM`, `click_move_to_and_wait_for_submenu`,
+  `select_move_to_folder`, `create_folder_via_api`, `delete_folder_via_api`, `is_conversation_in_group`,
+  `is_conversation_in_folder`, `expand_folder`) — **no new page-object work expected**.
+- **Context menu on STAGE2 = 7 items**: Rename, Move to, Playback, Export, Share, Pin on top, Delete.
+  Assert presence of Move to / Pin on top / Delete / Rename / Export / Playback by key
+  (do NOT assert an exact count of 5 as step 1 above says; case's "Edit" = live "Rename"
+  — CLARIFICATION, not defect).
+- **Submenu open**: hover opens nothing (confirmed again, 0 after 1.5s). A single click opened the
+  submenu on the first attempt (0.05s). The retry-click helper stays as defensive handling of the
+  previously-reported flake (#1117 as cited above; not resolvable in this repo's tracker from this
+  session — treat as unverified, do not mask: the retry only repeats the activation click, and
+  all submenu contents are still asserted). Submenu items live: create-folder, back-to-list,
+  `chat-move-to-folder-<id>`.
+- **Toast** exactly `Chat moved to "New folder6" folder successfully` (quotes included) — confirmed.
+- **Step 5**: conversation no longer in the Today group (`is_conversation_in_group(...,"today")` False).
+- **Step 6 correction**: after the move the target folder is **already expanded**
+  (`data-expanded="true"` before any click), so a blind `expand_folder()` click would be a
+  no-op/toggle risk. Implementer: assert `is_conversation_in_folder(fid, cid)` directly; click
+  the folder only if `is_folder_expanded` is False. (Folder row expand click still works: `expand_folder`
+  returned with expanded=True and conversation inside.)
+- Console errors during the whole flow: none.
+- Seeding: folder via `chat.create_folder_via_api("New folder6")` (returns id), conversation via
+  `conversation_api.create_conversation(...)`. Cleanup in `finally`: `conversation_api.delete_conversation`,
+  `chat.delete_folder_via_api`. Use a unique folder name suffix if collisions on shared project are a concern
+  (toast embeds the name; assert with the actual name used).
+- Markers: `@pytest.mark.tms("ELITEA-2135")` + `@allure.issue(...ELITEA-2135 case file blob/main URL...)`, p2.
+- Neighbours checked: no spec on main covers Move to (only `EXPECTED_MENU_ITEM_KEYS` enumeration in
+  `test_conversation_deletion_flow.py`; `test_pin_conversation.py` never opens Move to) -> not already-covered.
+  Sibling ELITEA-2137 (new-folder flow) differs in steps; kept separate.
+
 ## Preconditions
 - User is logged in (`${TEST_USER}` / dev-auth on localhost).
 - At least one folder and one conversation exist — test creates its own of each (see § Test Data);
