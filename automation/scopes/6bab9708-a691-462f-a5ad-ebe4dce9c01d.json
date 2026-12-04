@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "6bab9708-a691-462f-a5ad-ebe4dce9c01d",
+  "intent": "automation",
+  "batch": "chat-folder-cancel-2134",
+  "cases": [
+    "ELITEA-2134"
+  ],
+  "declaredAt": "2026-12-04T01:28:51.714Z",
+  "updatedAt": "2026-12-04T01:46:45.911Z",
+  "outcomes": {
+    "ELITEA-2134": {
+      "outcome": "automated",
+      "at": "2026-12-04T01:46:34.924Z"
+    }
+  },
+  "closedAt": "2026-12-04T01:46:45.911Z"
+}
