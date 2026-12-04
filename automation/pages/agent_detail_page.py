@@ -844,7 +844,13 @@ class AgentDetailPage(AgentFormPage):
         self.toolkit_search_input.wait_for(state="hidden", timeout=timeout)
 
     def tools_row_button_testids_in_x_order(self) -> list[str]:
-        """Testids of the five Tools-row add buttons, left to right by bounding box."""
+        """Testids of the five Tools-row add buttons in visual reading order.
+
+        Sorted by (row, x): row is the box's vertical centre bucketed in 20px
+        bands, so buttons that wrap onto a second line at narrow viewports
+        (e.g. "+ Modules" at 1366px) come after the whole first line. Buttons
+        with no bounding box sort last.
+        """
         buttons = {
             "agent-add-toolkit-button": self.add_toolkit_button,
             "agent-add-mcp-button": self.add_mcp_button,
@@ -855,8 +861,12 @@ class AgentDetailPage(AgentFormPage):
         boxes = []
         for tid, loc in buttons.items():
             box = loc.bounding_box()
-            boxes.append((tid, box["x"] if box else None))
-        return [t for t, x in sorted(boxes, key=lambda b: (b[1] is None, b[1]))]
+            if box:
+                row = round((box["y"] + box["height"] / 2) / 20)
+                boxes.append((tid, (False, row, box["x"])))
+            else:
+                boxes.append((tid, (True, 0, 0)))
+        return [t for t, key in sorted(boxes, key=lambda b: b[1])]
 
     def module_menu_item_keys(self) -> list[str]:
         """Module keys of every row in the open dropdown, in DOM order."""
