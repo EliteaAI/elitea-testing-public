@@ -1,0 +1,3 @@
+{"run":1,"spec":"tests/ui/chat/test_team_chat_share_add_users_cancel_close.py","env":"STAGE2","result":"passed"}
+{"run":2,"spec":"tests/ui/chat/test_team_chat_share_add_users_cancel_close.py","env":"STAGE2","result":"passed"}
+{"run":3,"spec":"tests/ui/chat/test_team_chat_share_add_users_cancel_close.py","env":"STAGE2","result":"passed"}

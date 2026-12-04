@@ -6,6 +6,12 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Share Chat modal on an existing team conversation (ELITEA-2167, STAGE2, 2026-12-04)
+
+- Blank new chat: NO Users card, plus menu HAS `invite-users-menuitem` (opens modal with Cancel/Done). After first send: plus menu lacks Invite Users; expanded panel shows `chat-users-access-card` + `chat-users-access-share` (visible, no hover); modal footer Cancel/Save.
+- Modal handles: `share-modal`, `share-tab-team`, `share-search` (clear before re-typing), `share-dropdown-row`, `share-selected-count`, `share-add` (disabled at 0 selected), `share-save`, `share-cancel`, `share-close`, `share-access-row`, `share-remove-row`. Save -> toast "Access updated", card "N users". Cancel or x with pending adds -> role=dialog "unsaved changes" with Cancel/Leave buttons (no testids). Reopened modal lists only the owner (1 row) despite 3 users on card.
+- Sidebar: `chat-conversation-item-{id}` has child `conversation-multi-user-icon` for shared chats. Full detail: `l1_team-chat-share-add-users-cancel-close_ELITEA-2167.md`.
+
 ## Folder expand/collapse + empty state (ELITEA-2148, STAGE2, 2026-12-04)
 
 - Folders with conversations render `data-expanded="true"` already on load; empty folders `"false"`. Toggle via `ChatPage.toggle_folder(id)` (folder icon); a click on the folder row centre can land on a nested conversation and not toggle.
@@ -1805,3 +1811,5 @@ on DEV.** Three load-bearing findings this pass:
 ## Users mention dropdown (ELITEA-2174 implementation, STAGE2, 2026-12-04)
 
 **Resolved/added during ELITEA-2174 implementation:** `chat-users-access-collapsed-badge` only renders once the conversation exists (after first send) - not right after Invite Users. The seed message gets an `ask_user` reply, so wait with `ChatPage.wait_for_generation_complete()` before counting items (count 2 appears before streaming ends). Plus-menu click right after `switch_project` can miss: `invite_users_via_share_modal` re-opens up to 3x. Team-project conversations must be deleted with `ConversationAPI(project_id=team_id)` (the session fixture is pinned to the private project; 404 otherwise).
+
+**Resolved/added during ELITEA-2167 implementation (STAGE2, 2026-12-04):** (1) Share icon `chat-users-access-share` is width-collapsed at rest and only clickable after hovering the card (summary box intercepts otherwise). (2) After Save the Share modal STAYS open (toast "Access updated", card "3 users"); close with x (no warning). (3) On reopen the access list shows saved users (Finding 2 did not reproduce: "People with access – 4" with 3 saved + 1 new). (4) Sidebar `conversation-multi-user-icon` stays `data-has-icon="false"` in the live session after Save/send; flips to "true" only after a page reload (possible stale-sidebar product issue, unfiled). (5) Badge `chat-users-access-collapsed-badge` renders only with the participants panel collapsed.

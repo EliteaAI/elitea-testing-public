@@ -7892,6 +7892,87 @@ class ChatPage(BasePage):
         self.share_done_button.click()
         self.share_done_button.wait_for(state="hidden", timeout=timeout)
 
+    # ------------------------------------------------------------------
+    # Share Chat modal on an EXISTING team conversation (ELITEA-2167) —
+    # opened from the Users card's Share icon; footer is Cancel + Save.
+    # ------------------------------------------------------------------
+
+    users_access_share_button = LocatorDescriptor(
+        testid="chat-users-access-share",
+        description="Share icon button on the USERS card of the expanded PARTICIPANTS panel (aria-label 'Share').",
+    )
+
+    share_modal = LocatorDescriptor(
+        testid="share-modal",
+        description="'Share Chat' modal container.",
+    )
+
+    share_tab_team = LocatorDescriptor(
+        testid="share-tab-team",
+        description="'Team' tab of the Share Chat modal (aria-selected when active).",
+    )
+
+    share_access_row = LocatorDescriptor(
+        testid="share-access-row",
+        description="One 'People with access' row of the Share Chat modal (owner first); filter by has_text=<name>.",
+    )
+
+    share_save_button = LocatorDescriptor(
+        testid="share-save",
+        description="'Save' button of the Share Chat modal on an existing conversation.",
+    )
+
+    share_cancel_button = LocatorDescriptor(
+        testid="share-cancel",
+        description="'Cancel' button of the Share Chat modal footer.",
+    )
+
+    unsaved_changes_leave_button = LocatorDescriptor(
+        role="button",
+        name="Leave",
+        suggested_testid="share-unsaved-leave-button",
+        description="'Leave' button of the 'There are unsaved changes' warning dialog (one dialog open at a time).",
+    )
+
+    unsaved_changes_dialog = LocatorDescriptor(
+        role="dialog",
+        suggested_testid="share-unsaved-dialog",
+        description="MUI dialogs; filter has_text='unsaved changes' for the warning shown over Share Chat on Cancel / x.",
+    )
+
+    @action("Open the Share Chat modal from the Users card")
+    def open_share_modal_from_users_card(self, timeout: int = 15000):
+        """Expand the PARTICIPANTS panel, click the Users card's Share icon, wait for the modal."""
+        self.expand_participants_panel_via_toggle(timeout=timeout)
+        # Share slot is width-collapsed at rest and expands on card hover / focus-within.
+        self.users_access_card.hover()
+        self.users_access_share_button.wait_for(state="visible", timeout=timeout)
+        self.users_access_share_button.click()
+        self.share_modal.wait_for(state="visible", timeout=timeout)
+
+    @action("Search, select and Add users in the open Share Chat modal")
+    def share_modal_add_user(self, query: str, name: str, timeout: int = 15000):
+        """Clear the search, type *query*, pick the row matching *name*, click Add."""
+        self.share_search_input.click()
+        self.share_search_input.press("Control+A")
+        self.share_search_input.press("Backspace")
+        self.share_search_input.press_sequentially(query, delay=40)
+        row = self.share_dropdown_row.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.click()
+        expect(self.share_selected_count).to_have_text("1 selected", timeout=timeout)
+        self.share_add_button.click()
+        self.share_selected_count.wait_for(state="hidden", timeout=timeout)
+
+    @action("Dismiss the Share Chat modal discarding changes")
+    def share_modal_dismiss_and_leave(self, via, timeout: int = 15000):
+        """Click *via* (cancel / close locator), confirm 'Leave' on the unsaved-changes dialog."""
+        via.click()
+        self.unsaved_changes_leave_button.wait_for(state="visible", timeout=timeout)
+        self.unsaved_changes_leave_button.click()
+        self.unsaved_changes_leave_button.wait_for(state="hidden", timeout=timeout)
+        self.share_modal.wait_for(state="hidden", timeout=timeout)
+
     @action("Open the users dropdown")
     def open_users_mention_dropdown(self, timeout: int = 10000):
         self.users_access_collapsed_button.wait_for(state="visible", timeout=timeout)
