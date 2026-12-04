@@ -7756,6 +7756,33 @@ class ChatPage(BasePage):
         self.new_chat_button.wait_for(state="visible", timeout=timeout)
         self.new_chat_button.click()
 
+    @action("Start a fresh conversation and confirm the empty new-chat state holds")
+    def start_new_chat(self, timeout: int = 10000, attempts: int = 3):
+        """Click New chat and require the empty-conversation state to hold.
+
+        After a project switch the app may restore/auto-open a recent conversation a moment *after*
+        the click, leaving the URL on ``/chat/<id>``. So: let the list load, click, then require URL
+        == ``/chat``, greeting and message input visible; if the URL moved off, click again.
+        """
+        new_chat_url = re.compile(r"/chat/?(\?.*)?$")
+        try:
+            self.wait_for_network(timeout=timeout)
+        except PlaywrightTimeoutError:  # socket.io polling keeps the network busy; the click wait covers it
+            pass
+        last_error = None
+        for _ in range(attempts):
+            self.click_new_chat(timeout=timeout)
+            try:
+                expect(self.new_conversation_greeting).to_be_visible(timeout=timeout)
+                expect(self.page).to_have_url(new_chat_url, timeout=timeout)
+                expect(self.message_input).to_be_visible(timeout=timeout)
+                # a late auto-open lands after the first match: require the state to hold
+                expect(self.page).to_have_url(new_chat_url, timeout=2000)
+                return
+            except AssertionError as exc:
+                last_error = exc
+        raise last_error
+
     @action("Expand the sidebar chat list in-app via the toggle")
     def expand_sidebar_list(self, timeout: int = 10000):
         """Make the conversation rows visible in-app (never goto/reload).

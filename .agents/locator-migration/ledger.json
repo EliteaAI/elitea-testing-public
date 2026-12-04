@@ -777,7 +777,7 @@
     },
     "pages/chat_page.py::ChatPage.model_selector_options": {
       "file": "pages/chat_page.py",
-      "line": 7789,
+      "line": 7816,
       "kind": "role",
       "selector": "option",
       "suggested_testid": "model-selector-option",
@@ -861,7 +861,7 @@
     },
     "pages/chat_page.py::ChatPage.unsaved_changes_dialog": {
       "file": "pages/chat_page.py",
-      "line": 8001,
+      "line": 8028,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "share-unsaved-dialog",
@@ -873,7 +873,7 @@
     },
     "pages/chat_page.py::ChatPage.unsaved_changes_leave_button": {
       "file": "pages/chat_page.py",
-      "line": 7994,
+      "line": 8021,
       "kind": "role",
       "selector": "button[name='Leave']",
       "suggested_testid": "share-unsaved-leave-button",
@@ -885,7 +885,7 @@
     },
     "pages/chat_page.py::ChatPage.users_mention_row_button": {
       "file": "pages/chat_page.py",
-      "line": 8086,
+      "line": 8113,
       "kind": "role",
       "selector": "button",
       "suggested_testid": "chat-users-mention-row-button",

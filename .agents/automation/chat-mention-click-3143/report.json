@@ -1,0 +1,66 @@
+{
+ "batch": "chat-mention-click-3143",
+ "base": "main",
+ "pr_unit": "trunk",
+ "integration_branch": "tests/batch-chat-mention-click-3143",
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "failures": [],
+  "note": "initial gate red 1/3 (new-chat precondition race); stabilized c457881a, re-gate 3/3 green on STAGE2; reviewer APPROVED fix; blast radius 5 switch_project chat specs green"
+ },
+ "cases": [
+  {
+   "id": "ELITEA-2173",
+   "outcome": "automated",
+   "note": "gate red: Run 3 of 3: AssertionError at spec line 57: expect(page).to_have_url(re.compile(r\"/chat/?(\\?.*)?$\"), timeout=15000) failed. Actual URL was https://stage2.elitea.ai/app/chat/1321?name=Review+attached+d",
+   "findings": [
+    {
+     "kind": "clarification",
+     "note": "Case text says 'Whole Team (N)' and 'highlighted' mention. The live product shows an 'N users' card, and the count includes the owner. There is no 'Whole Team' variant on a privately shared chat. The mention is plain composer text, so 'highlighted' is not assertable. Notification delivery to the mentioned user can't be observed from one session. The spec's docstring records this drift.",
+     "ref": "ELITEA-2173"
+    },
+    {
+     "kind": "note",
+     "note": "The venv has no ruff binary at ../.venv/bin/ruff, so the lint step in conventions can't run here."
+    },
+    {
+     "kind": "note",
+     "note": "Triangulation case<->AFS<->diff holds. Case step 1 (dropdown lists people) is asserted by dropdown visible plus exactly one users_mention_user row with the user name. Step 2 is asserted by dropdown hidden plus composer text '@Hrach Sargsyan '. Step 4 is asserted by composer text before send, count 3, last item containing '@Hrach Sargsyan hi', composer cleared, and count staying 3 for 10s. Every as\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+     "ref": "automation/tests/ui/chat/test_chat_mention_single_user_via_dropdown.py"
+    },
+    {
+     "kind": "clarification",
+     "note": "Case step 3 ('mention highlighted') is a declared clarification in the AFS, because the composer holds plain text with no chip element. The spec's Step 3 only re-clicks the composer and re-asserts the text. That is honest, but it is a weak stand-in. Recommend a case-text clarification on the TMS case about 'highlighted' and 'Whole Team (N)'.",
+     "ref": "ELITEA-2173 step 3"
+    },
+    {
+     "kind": "note",
+     "note": "The 'user notified' half of case step 4 cannot be observed from a single session. Both the AFS and the module docstring declare this, so it is not masking. The 'no LLM response' half is covered by the pytest.raises(AssertionError) around expect(count 4, 10s). This is the same idiom as the 2174 sibling on main, and a real 4th item would make the expect pass and the raises fail, so it is sound."
+    },
+    {
+     "kind": "note",
+     "note": "Locator mechanical check: the diff touches no files under automation/pages. The spec has no raw locators and no locator=/fallback= and uses only declared ChatPage fields. The grep over the pages+tests diff would hit only declared-field usage, so there are 0 violations. I did this by reading the full spec, not by running the grep, since the review is static."
+    },
+    {
+     "kind": "note",
+     "note": "TMS pair is present. @pytest.mark.tms('ELITEA-2173') pairs with an @allure.issue URL. The URL file name matches the existing TMS case file ELITEA-2173_chat-team-project-mention-single-user-by-clicking-name-in-participants-dropdown.md, which I checked on disk. The allure.step wrapping is correct (Precondition, Step 1-4, Cleanup). There is no skip or xfail. Cleanup runs in a finally block and is sco\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+    },
+    {
+     "kind": "note",
+     "note": "The user name 'Hrach Sargsyan' is hardcoded as an env-specific test-data dependency. It exists on STAGE2, the same dependency as the 2174 sibling. If the target switches to DEV and the user is missing, the failure would be data drift, not a regression."
+    }
+   ],
+   "afs": "test-specs/chat-interface/l2_mention-single-user-via-users-dropdown-click_ELITEA-2173.md",
+   "branch": "tests/ELITEA-2173-mention-single-user",
+   "pr": 3178
+  }
+ ],
+ "totals": {
+  "blocked": 1
+ },
+ "quality_flags": [],
+ "quota_halted": false,
+ "expected_red": [],
+ "parked": []
+}

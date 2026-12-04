@@ -1862,3 +1862,7 @@ on DEV.** Three load-bearing findings this pass:
 ## Search no-results state (ELITEA-2163, STAGE2, 2026-12-04)
 - Typing a non-matching query (`xyznotexists`) -> `GET .../folder/prompt_lib/{pid}?...&query=...` 200; rows `chat-conversation-item-*` and `chat-folder-item-*` -> 0. Empty state inside `sidebar-chats-list`: span "No chats found" + "Try adjusting your search terms" (no testids; case text says "No conversations found"). Source: `ChatHistory.jsx:618` (release/2.0.9).
 - Quirk: "Still no chats created." (`GroupedConversations.jsx:87`, when total==0) is ALSO visible during a no-match search. Absent in default view when >=1 chat exists. Don't assert on it. No console errors. AFS: `l2_chat-search-no-results-state_ELITEA-2163.md`.
+
+## Single-user mention via users dropdown (ELITEA-2173, STAGE2, 2026-12-04)
+
+- Persisted chat with 1 invited user: badge `chat-users-access-collapsed-badge` = "2"; dropdown text `2 users | owner (You)/Owner | <name> | Share`. Click `chat-users-mention-user` -> composer plain text `@Hrach Sargsyan ` (no chip element; "highlight" unassertable). Typing "hi" then Enter -> `@Hrach Sargsyan hi`, message count +1, no assistant reply (stable 10s). Reuses ChatPage methods from 2174; no new declarations. Detail: `l2_mention-single-user-via-users-dropdown-click_ELITEA-2173.md`.
