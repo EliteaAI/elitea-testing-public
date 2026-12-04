@@ -6844,6 +6844,21 @@ class ChatPage(BasePage):
         item = self.get_folder_item(folder_id)
         return item.locator(self.FOLDER_EMPTY_STATE).text_content() or ""
 
+    def get_folder_empty_state(self, folder_id: str | int):
+        """Return the ``FOLDER_EMPTY_STATE`` locator scoped inside *folder_id*'s row (ELITEA-2148).
+
+        The node is mounted while the folder is collapsed (MUI Collapse), so assert
+        visibility, not count.
+        """
+        return self.get_folder_item(folder_id).locator(self.FOLDER_EMPTY_STATE)
+
+    def get_folder_conversation_item(self, folder_id: str | int, conversation_id: str | int):
+        """Return the id-scoped ``CONVERSATION_ITEM`` locator inside *folder_id*'s row (ELITEA-2148).
+
+        Children stay DOM-mounted while collapsed; assert ``not_to_be_visible``, not count 0.
+        """
+        return self.get_folder_item(folder_id).locator(self.CONVERSATION_ITEM.format(conversation_id))
+
     @action("Delete folder via menu")
     def delete_folder_via_menu(self, folder_id: str | int, timeout: int = 5000):
         """Delete a folder via its scoped 3-dot menu -> Delete -> confirm dialog.
