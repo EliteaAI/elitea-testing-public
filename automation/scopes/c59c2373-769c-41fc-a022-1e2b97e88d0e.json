@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "c59c2373-769c-41fc-a022-1e2b97e88d0e",
+  "intent": "automation",
+  "batch": "chat-dnd-folder-3126",
+  "cases": [
+    "ELITEA-2142"
+  ],
+  "declaredAt": "2026-12-04T08:19:28.669Z",
+  "updatedAt": "2026-12-04T08:35:37.155Z",
+  "outcomes": {
+    "ELITEA-2142": {
+      "outcome": "automated",
+      "at": "2026-12-04T08:35:37.109Z"
+    }
+  },
+  "closedAt": "2026-12-04T08:35:37.155Z"
+}
