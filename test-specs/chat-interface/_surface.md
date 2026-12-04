@@ -1775,3 +1775,11 @@ on DEV.** Three load-bearing findings this pass:
 
 ## Header create-folder re-verified on STAGE2 (ELITEA-2132, 2026-12-04)
 - `chat-create-folder-button` sits right of `conversation-search-button` in the CHATS header. Click -> placeholder editor (input "New folder", focused, no POST); confirm -> single POST 201, folder prepended at index 0, collapsed, `chat-folder-empty-state` reads "No chats added" (case text says "No conversations added"). All testids served on STAGE2; no console errors. AFS: `l3_chat-folder-creation-via-chats-header-icon_ELITEA-2132.md`.
+
+## In-chat "Create Agent" canvas (ELITEA-2166, STAGE2, 2026-12-04)
+
+- `agents-menuitem` opens its submenu on CLICK (hover did not reveal it on STAGE2); submenu holds `agents-submenu`, `agents-search-input`, `agents-create-new-button` (label "Create Agent"). Private project plus menu = 6 menuitems (internal-tools, agents, pipelines, skills, toolkits, mcps), no `invite-users-menuitem`.
+- Canvas: `agent-canvas-title|subtitle|close-button`, `agent-canvas-section-{general,instructions,welcome-message,chat-starters,advanced}`, `agent-name-input`/`agent-description-input` are the `<input>` itself, `agent-instructions-input` is a contenteditable DIV; `agent-save-button`. After Save: title `echo`, subtitle `base`; POST `applications/prompt_lib/100` 201.
+- With canvas open, `chat-switch-participant-button` already reads the agent name; participants popper text `AGENTS / echo / Editing...`. After close: `chat-version-selector-trigger` = `base`.
+- `platform-banner-top` (STAGE2 release banner) intercepts clicks on the canvas Save button; click `platform-banner-close` first.
+- Cleanup: `DELETE /api/v2/elitea_core/application/prompt_lib/{pid}/{id}` and `.../conversation/prompt_lib/{pid}/{id}` both 204. Agent reply to first message arrived in ~1.4s (old #708 not reproduced).

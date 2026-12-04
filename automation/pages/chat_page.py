@@ -3099,14 +3099,22 @@ class ChatPage(BasePage):
         """
         return self.page.locator(self.PLUS_MENU_ITEM_SUFFIX).count()
 
+    def get_open_plus_menu_item_testids(self) -> list[str]:
+        """Return the sorted ``data-testid`` of every top-level plus-menu item
+        currently rendered (ELITEA-2166 — enumerate the set, never hardcode a count)."""
+        ids = self.page.locator(self.PLUS_MENU_ITEM_SUFFIX).evaluate_all(
+            "els => els.map(e => e.getAttribute('data-testid'))"
+        )
+        return sorted(ids)
+
     @action("Open Create New Agent canvas")
     def open_create_new_agent_canvas(self, timeout: int = 10000):
         """Open the in-chat 'Create New Agent' canvas.
 
-        Flow: click plus_menu_button -> HOVER agents_menuitem (reveals the
-        Agents submenu via onMouseEnter, not onClick — same mechanism as
-        ``open_internal_tools_menu()``'s Internal Tools hover) -> click
-        agents_create_new_button.
+        Flow: click plus_menu_button -> CLICK agents_menuitem (the Agents
+        submenu opens on click on STAGE2 — hover did not reveal it, ELITEA-2166
+        re-analysis; same as ``test_new_conversation_add_participants``) ->
+        click agents_create_new_button.
 
         Args:
             timeout: Maximum wait time in milliseconds.
@@ -3115,7 +3123,7 @@ class ChatPage(BasePage):
         self.plus_menu_button.wait_for(state="visible", timeout=timeout)
         self.plus_menu_button.click()
         self.agents_menuitem.wait_for(state="visible", timeout=timeout)
-        self.agents_menuitem.hover()
+        self.agents_menuitem.click()
         self.agents_create_new_button.wait_for(state="visible", timeout=timeout)
         self.agents_create_new_button.click()
         logger.info("Create New Agent canvas opened")
