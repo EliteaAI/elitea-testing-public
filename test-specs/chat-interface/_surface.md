@@ -1788,3 +1788,8 @@ on DEV.** Three load-bearing findings this pass:
 - With canvas open, `chat-switch-participant-button` already reads the agent name; participants popper text `AGENTS / echo / Editing...`. After close: `chat-version-selector-trigger` = `base`.
 - `platform-banner-top` (STAGE2 release banner) intercepts clicks on the canvas Save button; click `platform-banner-close` first.
 - Cleanup: `DELETE /api/v2/elitea_core/application/prompt_lib/{pid}/{id}` and `.../conversation/prompt_lib/{pid}/{id}` both 204. Agent reply to first message arrived in ~1.4s (old #708 not reproduced).
+
+## Move to: folder A -> folder B (ELITEA-2141, STAGE2, 2026-12-04)
+- After a move into a folder the target folder is already `data-expanded="true"`; the move-to submenu disables the conversation's current folder (`aria-disabled="true"`) and lists other folders enabled. Toast: `Chat moved to "<name>" folder successfully`.
+- Toast-wait gotcha: `expect(toast_message).to_have_count(0)` right after a click passes before the toast mounts; wait visible, then detach, else the next `toast_message.first` is the previous move's toast.
+- `scripts/storage_state.py` login 500'd once (login_callback) then worked on retry.
