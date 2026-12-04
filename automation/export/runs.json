@@ -7274,6 +7274,47 @@
       "scenarios_automated": 1,
       "scenarios_executed": 1,
       "notes": "gate green; outcomes: automated 1. Telemetry cohort: reconstructed from .agents/automation/fix-agent-create-button-3167/cost.json (v1); batch slug 'fix-agent-create-button-3167'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
+    },
+    {
+      "work_item_ref": "T-fix-4789-tools-row-order",
+      "work_item_level": "feature",
+      "work_item_brief": "Test-automation batch: 1 TMS case(s) through analyse → implement → review → merge → gate; 1 delivered.",
+      "maturity": "pilot",
+      "sessions": 2,
+      "turns": 27,
+      "subagent_dispatches": 30,
+      "orchestrator_cost_pct": 15.1,
+      "tokens": {
+        "input": 214834,
+        "output": 138637,
+        "cache_read": 24708042,
+        "cache_create": 3090421
+      },
+      "primary_model": "1_eu.anthropic.claude-sonnet-5-5",
+      "models_used": [
+        "1_eu.anthropic.claude-sonnet-5-5",
+        "<synthetic>"
+      ],
+      "tokens_by_model": {
+        "1_eu.anthropic.claude-sonnet-5-5": {
+          "input": 214834,
+          "output": 138637,
+          "cache_read": 24708042,
+          "cache_create": 3090421
+        },
+        "<synthetic>": {
+          "input": 0,
+          "output": 0,
+          "cache_read": 0,
+          "cache_create": 0
+        }
+      },
+      "cost_api_equivalent_usd": 12.06,
+      "cache_read_share_pct": 34.1,
+      "scenarios_authored": 1,
+      "scenarios_automated": 1,
+      "scenarios_executed": 1,
+      "notes": "gate green (3x); outcomes: automated 1. Telemetry cohort: reconstructed from .agents/automation/fix-4789-tools-row-order/cost.json (v1); batch slug 'fix-4789-tools-row-order'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
     }
   ]
 }

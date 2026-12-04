@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "6de4efe6-ee39-4259-a4aa-1982cb10a097",
+  "intent": "automation",
+  "batch": "fix-4789-tools-row-order",
+  "cases": [
+    "ELITEA-4789"
+  ],
+  "declaredAt": "2026-12-04T13:40:25.988Z",
+  "updatedAt": "2026-12-04T13:44:26.257Z",
+  "outcomes": {
+    "ELITEA-4789": {
+      "outcome": "automated",
+      "at": "2026-12-04T13:44:14.446Z"
+    }
+  },
+  "closedAt": "2026-12-04T13:44:26.257Z"
+}
