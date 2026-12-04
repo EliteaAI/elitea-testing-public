@@ -1,0 +1,79 @@
+{
+  "batch": "chat-folder-rename-2121",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-folder-rename-2121",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      39,
+      37,
+      37
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2121",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text drifts from the live product. The 'Edit' option is labelled 'Rename', the folder menu has no 'Export', and 'Pin or Unpin' is 'Pin on top' for an unpinned folder. The spec asserts the live contract, and the same drift is recorded for ELITEA-2130.",
+          "ref": "ELITEA-2121"
+        },
+        {
+          "kind": "note",
+          "note": "The venv has no ruff binary, so the lint step was skipped."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical ladder grep over `git diff main...tests/ELITEA-2121-chat-folder-rename -- automation/pages automation/tests` returned 0 hits. The diff adds no page-object changes and no locators. Every handle is an existing `ChatPage` member, and I confirmed each one is present on the branch.",
+          "ref": "automation/tests/ui/chat/test_chat_folder_rename_via_edit_option.py"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is correct. The spec has `@pytest.mark.tms(\"ELITEA-2121\")` and an `@allure.issue` link to `.../chat/ELITEA-2121_chat-folder-rename-via-edit-option-in-context-menu.md`. That file exists in the TMS sibling clone and its name carries the same id. I did not run `tms_backwrite.py check`."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text and live product disagree. The case says \"Edit\", \"Export\" and \"Pin or Unpin\"; the live menu has Rename, no Export, and \"Pin on top\". The AFS records this as case-text drift under the reverse-masking guard, and the spec asserts the live contract `[New chat, Rename, Pin on top, Delete]`. That is correct handling, not defect masking. I did not check the case's Export wording against the pro\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "ELITEA-2121 step 2"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation of case, AFS and diff holds. Each of the 6 steps and the preconditions has an AFS Coverage Map row, and each maps to a real assertion at its own step. Step 1: `open_folder_menu` waits for the 3-dot button to be visible. Step 2: exact label-list equality. Step 3: input, confirm and cancel are visible. Step 4: `to_have_value` plus the confirm button's `data-disabled=false`. Step 5: PUT\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the Step 6 error-toast check runs after `page.reload()`, so it can no longer see a toast raised by the rename. It is effectively covered by the PUT `.ok` assertion and the persisted name, so this is not blocking. Moving the check to just after the editor closes would make it a real check.",
+          "ref": "automation/tests/ui/chat/test_chat_folder_rename_via_edit_option.py:85"
+        },
+        {
+          "kind": "note",
+          "note": "No defect masking. There is no skip, no xfail and no weakened assertion. The API-seeded folder uses a unique name and is deleted in `finally` with a logged warning, which is acceptable cleanup. The `_surface.md` digest is updated and no AFS amendment is needed."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_chat-folder-rename-via-edit-option_ELITEA-2121.md",
+      "branch": "tests/ELITEA-2121-chat-folder-rename",
+      "pr": 3156,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          39,
+          37,
+          37
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

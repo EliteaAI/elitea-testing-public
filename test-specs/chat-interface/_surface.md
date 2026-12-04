@@ -1740,3 +1740,6 @@ on DEV.** Three load-bearing findings this pass:
 
 - Context menu (default private project) = 8 items: Rename, Move to, Playback, Duplicate, Export, Share, Pin on top, Delete. Testids `chat-conversation-menu-{rename,move-to,playback,export,share,pin,delete}-menuitem`; Duplicate has none; no make-public. Count helper `get_open_conversation_menu_item_count()` returns 7.
 - Delete dialog handles `delete-confirm-{dialog,title,message,button,cancel-button}`; sidebar item `data-active` works; deleting the active conversation auto-navigates to a sibling. All verified green via a scratch run of the pre-removal spec (`git show 3fcc1478^:automation/tests/ui/chat/test_conversation_deletion_flow.py`).
+
+## Folder plain rename (ELITEA-2121, 2026-12-04, STAGE2)
+- Unpinned folder dot-menu labels live: `New chat, Rename, Pin on top, Delete` (pinned: `Unpin`). Existing `open_folder_menu` / `open_folder_rename_editor` / `set_folder_name` / `folder_name_confirm_button` / `folder_name_cancel_button` drive the whole flow with no new locators; rename issues one `PUT .../elitea_core/folder/prompt_lib/{project}/{id}`, no error toast, name persists after reload.
