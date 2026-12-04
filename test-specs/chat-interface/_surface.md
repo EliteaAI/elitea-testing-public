@@ -1755,3 +1755,6 @@ on DEV.** Three load-bearing findings this pass:
 - Clicking "Pin on top": single `PATCH /elitea_core/folder/prompt_lib/{project}/{id}` -> 200, no toast; folder list re-sorts (pinned first), `chat-folder-pin-button` appears (aria-label "Unpin folder"). Persists after reload.
 - New folders list newest-first; moving to top is only observable with a second folder above the target. Conversations inside stay intact (`get_folder_conversation_items`).
 - `data-expanded` read right after pin returned a non-string in a probe; judge expansion by row visibility.
+
+## Header create-folder re-verified on STAGE2 (ELITEA-2132, 2026-12-04)
+- `chat-create-folder-button` sits right of `conversation-search-button` in the CHATS header. Click -> placeholder editor (input "New folder", focused, no POST); confirm -> single POST 201, folder prepended at index 0, collapsed, `chat-folder-empty-state` reads "No chats added" (case text says "No conversations added"). All testids served on STAGE2; no console errors. AFS: `l3_chat-folder-creation-via-chats-header-icon_ELITEA-2132.md`.
