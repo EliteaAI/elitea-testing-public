@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "session": "097e7d84-9cb2-4ea6-ad6b-a40ddf686048",
+  "intent": "automation",
+  "batch": "fix-agent-create-button-3167",
+  "cases": [
+    "ELITEA-1903"
+  ],
+  "declaredAt": "2026-12-04T13:26:03.485Z",
+  "updatedAt": "2026-12-04T13:30:17.299Z",
+  "closedAt": "2026-12-04T13:30:17.299Z"
+}
