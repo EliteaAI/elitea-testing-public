@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "session": "89b50237-b79b-4177-ab76-601304d516a6",
+  "intent": "automation",
+  "batch": "chat-move-new-folder-3123",
+  "cases": [
+    "ELITEA-2137"
+  ],
+  "declaredAt": "2026-12-04T04:25:35.667Z",
+  "updatedAt": "2026-12-04T04:41:51.798Z",
+  "closedAt": "2026-12-04T04:41:51.798Z"
+}
