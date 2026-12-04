@@ -1356,6 +1356,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.chat.test_chat_drag_drop_conversation_to_folder.TestChatDragDropConversationToFolder.test_drag_drop_conversation_to_folder",
+      "markers": [
+        "chat",
+        "p2",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2142"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/chat/ELITEA-2142_chat-drag-and-drop-conversation-to-a-folder.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.chat.test_chat_export_download.TestChatExportDownload.test_export_button_triggers_download",
       "markers": [
         "chat",
