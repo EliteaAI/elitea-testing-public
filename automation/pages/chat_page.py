@@ -6425,6 +6425,45 @@ class ChatPage(BasePage):
 
         return Dialog.wait_for(self.page, timeout=timeout)
 
+    @action("Open USERS participants dropdown of an unsent chat via avatar hover")
+    def open_unsent_users_participants_popper(self, timeout: int = 10000):
+        """Hover the USERS avatar group of an UNSENT team chat and open its dropdown (ELITEA-2170).
+
+        The badge trigger is hidden until the users section is hovered, and an "@" cover
+        overlay intercepts a normal hover, hence ``force=True``. Call after
+        :meth:`expand_participants_panel_via_toggle`. Returns the popper Locator.
+        """
+        self.participants_users_avatar.first.wait_for(state="visible", timeout=timeout)
+        self.participants_users_avatar.first.hover(force=True)
+        # UsersParticipantDropdown.jsx renders this button outside any badge wrapper (unsent chat).
+        badge_button = self.page.locator(self.PARTICIPANTS_BADGE_BUTTON)
+        badge_button.first.wait_for(state="visible", timeout=timeout)
+        badge_button.first.click()
+        self.participants_popper.wait_for(state="visible", timeout=timeout)
+        return self.participants_popper
+
+    @action("Open Remove-user dialog for a USERS dropdown row by name")
+    def open_remove_user_dialog_by_name(self, name: str, timeout: int = 10000):
+        """Hover the popper row containing *name*, click its trash icon, return the dialog (ELITEA-2170).
+
+        Row id is dynamic (``chat-participant-row-user_<id>_``) so it is resolved by prefix +
+        visible name; the remove button is always scoped inside that row. Does not confirm.
+        """
+        row = self.participants_popper.locator(self.PARTICIPANT_ROW_PREFIX).filter(has_text=name)
+        row.first.hover(timeout=timeout, force=True)
+        remove_btn = row.first.locator(self.PARTICIPANT_REMOVE_BUTTON)
+        remove_btn.wait_for(state="visible", timeout=timeout)
+        remove_btn.click(force=True)
+        return Dialog.wait_for(self.page, timeout=timeout)
+
+    def hover_remove_user_button(self, name: str, timeout: int = 10000):
+        """Hover the popper row for *name* and return its remove (trash) button Locator (ELITEA-2170)."""
+        row = self.participants_popper.locator(self.PARTICIPANT_ROW_PREFIX).filter(has_text=name)
+        row.first.hover(timeout=timeout, force=True)
+        btn = row.first.locator(self.PARTICIPANT_REMOVE_BUTTON)
+        btn.wait_for(state="visible", timeout=timeout)
+        return btn
+
     @action("Open Mention skill popper")
     def open_mention_skill_popper(self, timeout: int = 10000):
         """Clear the message input and type "~" to open the "Mention skill" popper.

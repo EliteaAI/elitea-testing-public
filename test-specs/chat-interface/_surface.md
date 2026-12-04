@@ -1871,3 +1871,5 @@ on DEV.** Three load-bearing findings this pass:
 ## Single-user mention via users dropdown (ELITEA-2173, STAGE2, 2026-12-04)
 
 - Persisted chat with 1 invited user: badge `chat-users-access-collapsed-badge` = "2"; dropdown text `2 users | owner (You)/Owner | <name> | Share`. Click `chat-users-mention-user` -> composer plain text `@Hrach Sargsyan ` (no chip element; "highlight" unassertable). Typing "hi" then Enter -> `@Hrach Sargsyan hi`, message count +1, no assistant reply (stable 10s). Reuses ChatPage methods from 2174; no new declarations. Detail: `l2_mention-single-user-via-users-dropdown-click_ELITEA-2173.md`.
+
+**Added during ELITEA-2170 implementation:** on the unsent chat the `chat-participants-badge-button` is NOT nested under `chat-participants-badge-users` (UsersParticipantDropdown.jsx renders it standalone), so `open_participants_popover(section="users")` times out there; use `ChatPage.open_unsent_users_participants_popper()` (force-hover avatar, then page-wide badge button). Row-scoped helpers: `open_remove_user_dialog_by_name`, `hover_remove_user_button`.
