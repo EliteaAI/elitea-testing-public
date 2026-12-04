@@ -6,6 +6,11 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Drag conversation onto folder (ELITEA-2142, STAGE2, 2026-12-04)
+
+- dnd-kit (`useDragAndDrop.js`): PointerSensor needs >= 8px before drag starts -> use `page.mouse` down / move 15px / move to folder centre (steps) / up. Drag wrapper = parent `div[role=button][aria-roledescription=draggable]` of `chat-conversation-item-{id}`; drop target = `chat-folder-item-{id}` (id `folder-{id}`).
+- Drop moves the chat (gone from Today, folder auto-expands, persists on reload) but shows NO toast for a single item (toast only when >1 dragged; "Chat moved to ..." belongs to the Move-to menu path). Highlight = absolute overlay sibling with cyan box-shadow; no testid. Detail: `l3_drag-drop-conversation-to-folder_ELITEA-2142.md`.
+
 ## Unpin a pinned folder (ELITEA-2153, STAGE2, 2026-12-04)
 
 - Pinned folder row: `chat-folder-pin-button` (aria-label "Unpin folder"), sorts above unpinned. Folder menu labels `New chat / Rename / Unpin / Delete` (no testids; "Unpin" = role=menuitem name "Unpin"). Unpin = one PATCH `/prompt_lib/{project}/{id}` 200, no toast; pin icon gone, folder drops below newer unpinned folders, conversations stay, menu flips back to "Pin on top"; persists on reload. `data-expanded` attr read gave `[object Object]` in a probe. Detail: `l3_chat-unpin-pinned-folder_ELITEA-2153.md`.
