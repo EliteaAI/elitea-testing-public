@@ -1735,3 +1735,8 @@ on DEV.** Three load-bearing findings this pass:
 - Pin a folder deterministically via API: `PATCH {api}/elitea_core/folder/prompt_lib/{project}/{id}` body `{"is_pinned": true}` -> 200 (`meta.is_pinned`). Sidebar needs a reload to reflect it.
 - Pinned folder row (`chat-folder-item-{id}`) contains `[data-testid="chat-folder-pin-button"]` (aria-label "Unpin folder") — the pin icon; absent for unpinned folders (FolderAccordion.jsx:136-147). Row stays `chat-folder-item-{id}`; rename (PUT) keeps same id + pin, survives reload.
 - Folder dot-menu on STAGE2: New chat / Rename / Unpin (or "Pin on top") / Delete; menuitems carry no testid.
+
+## Conversation context menu + delete flow (ELITEA-2114, 2026-12-04, STAGE2 release/2.0.9)
+
+- Context menu (default private project) = 8 items: Rename, Move to, Playback, Duplicate, Export, Share, Pin on top, Delete. Testids `chat-conversation-menu-{rename,move-to,playback,export,share,pin,delete}-menuitem`; Duplicate has none; no make-public. Count helper `get_open_conversation_menu_item_count()` returns 7.
+- Delete dialog handles `delete-confirm-{dialog,title,message,button,cancel-button}`; sidebar item `data-active` works; deleting the active conversation auto-navigates to a sibling. All verified green via a scratch run of the pre-removal spec (`git show 3fcc1478^:automation/tests/ui/chat/test_conversation_deletion_flow.py`).
