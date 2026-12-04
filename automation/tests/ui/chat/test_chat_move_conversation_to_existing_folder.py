@@ -26,7 +26,7 @@ logger = logging.getLogger("elitea.tests.chat")
 pytestmark = [pytest.mark.ui, pytest.mark.chat, pytest.mark.p2, pytest.mark.regression]
 
 UI_TIMEOUT = 15_000
-EXPECTED_MENU_ITEM_KEYS = ("rename", "move-to", "playback", "pin", "delete")
+EXPECTED_MENU_ITEM_KEYS = ("rename", "move-to", "playback", "export", "pin", "delete")
 
 
 @allure.epic("Chat")
