@@ -1,3 +1,3 @@
 {"run":1,"result":"pass","node":"tests/ui/chat/test_chat_folder_expand_collapse_empty_state.py"}
 {"run":2,"result":"pass","node":"tests/ui/chat/test_chat_folder_expand_collapse_empty_state.py"}
-{"run":3,"result":"pass","node":"tests/ui/chat/test_chat_folder_expand_collapse_empty_state.py"}
+{"run":3,"result":"pass","node":"tests/ui/chat/test_chat_folder_expand_collapse_empty_state.py","verdict":"green"}
