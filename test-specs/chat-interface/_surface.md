@@ -6,6 +6,10 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Unpin a pinned folder (ELITEA-2153, STAGE2, 2026-12-04)
+
+- Pinned folder row: `chat-folder-pin-button` (aria-label "Unpin folder"), sorts above unpinned. Folder menu labels `New chat / Rename / Unpin / Delete` (no testids; "Unpin" = role=menuitem name "Unpin"). Unpin = one PATCH `/prompt_lib/{project}/{id}` 200, no toast; pin icon gone, folder drops below newer unpinned folders, conversations stay, menu flips back to "Pin on top"; persists on reload. `data-expanded` attr read gave `[object Object]` in a probe. Detail: `l3_chat-unpin-pinned-folder_ELITEA-2153.md`.
+
 ## Share Chat modal on an existing team conversation (ELITEA-2167, STAGE2, 2026-12-04)
 
 - Blank new chat: NO Users card, plus menu HAS `invite-users-menuitem` (opens modal with Cancel/Done). After first send: plus menu lacks Invite Users; expanded panel shows `chat-users-access-card` + `chat-users-access-share` (visible, no hover); modal footer Cancel/Save.
