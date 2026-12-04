@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "31bec99f-3114-47f5-a130-ac6608dfb867",
+  "intent": "automation",
+  "batch": "chat-private-agent-canvas-3139",
+  "cases": [
+    "ELITEA-2166"
+  ],
+  "declaredAt": "2026-12-04T04:43:33.449Z",
+  "updatedAt": "2026-12-04T05:04:04.222Z",
+  "outcomes": {
+    "ELITEA-2166": {
+      "outcome": "automated",
+      "at": "2026-12-04T05:03:44.810Z"
+    }
+  },
+  "closedAt": "2026-12-04T05:04:04.222Z"
+}
