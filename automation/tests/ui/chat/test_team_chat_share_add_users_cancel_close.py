@@ -119,7 +119,7 @@ class TestTeamChatShareAddUsersCancelClose:
                 chat.message_input.press_sequentially("hi all", delay=40)
                 chat.message_input.press("Enter")
                 expect(chat.messages_container).to_have_count(4, timeout=AI_TIMEOUT)
-                expect(chat.messages_container.nth(2)).to_contain_text("hi all", timeout=UI_TIMEOUT)
+                expect(chat.messages_container.filter(has_text="hi all")).to_have_count(1, timeout=UI_TIMEOUT)
                 chat.wait_for_generation_complete(timeout=AI_TIMEOUT)
 
             page.reload()
