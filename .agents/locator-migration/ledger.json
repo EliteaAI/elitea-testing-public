@@ -823,6 +823,30 @@
       "updated": "2026-10-22",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.unsaved_changes_dialog": {
+      "file": "pages/chat_page.py",
+      "line": 7937,
+      "kind": "role",
+      "selector": "dialog",
+      "suggested_testid": "share-unsaved-dialog",
+      "description": "MUI dialogs; filter has_text='unsaved changes' for the warning shown over Share Chat on Cancel / x.",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.unsaved_changes_leave_button": {
+      "file": "pages/chat_page.py",
+      "line": 7930,
+      "kind": "role",
+      "selector": "button[name='Leave']",
+      "suggested_testid": "share-unsaved-leave-button",
+      "description": "'Leave' button of the 'There are unsaved changes' warning dialog (one dialog open at a time).",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.voice_input_button": {
       "file": "pages/chat_page.py",
       "line": 1641,
@@ -1984,21 +2008,21 @@
   },
   "last_sync": "2026-12-04",
   "metric": {
-    "declared_total": 1599,
-    "declared_testid": 1437,
-    "declared_non_testid": 162,
-    "non_testid_with_hint": 141,
+    "declared_total": 1607,
+    "declared_testid": 1443,
+    "declared_non_testid": 164,
+    "non_testid_with_hint": 143,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 42,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 58,
-      "testid": 1437,
+      "role": 60,
+      "testid": 1443,
       "xpath": 39
     },
-    "locator_debt": 0.1013,
+    "locator_debt": 0.1021,
     "unmanaged_handles": 309
   }
 }

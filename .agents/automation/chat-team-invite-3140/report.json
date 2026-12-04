@@ -1,0 +1,1 @@
+{"batch":"chat-team-invite-3140","base":"origin/main","target":"STAGE2","gate":{"n":3,"verdict":"green","runs":"3/3 separate invocations green on STAGE2 (42.7s/40.8s/43.8s)","trunk":"c92f867c"},"cases":[{"id":"ELITEA-2167","outcome":"automated","review":"APPROVED","spec":"tests/ui/chat/test_team_chat_share_add_users_cancel_close.py"}]}
