@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "session": "0dd8f98e-26a8-48f3-abd2-952efe8908db",
+  "intent": "automation",
+  "batch": "adjust-1901-import-button",
+  "cases": [
+    "ELITEA-1901"
+  ],
+  "declaredAt": "2026-12-04T13:53:53.104Z",
+  "updatedAt": "2026-12-04T13:58:50.390Z",
+  "closedAt": "2026-12-04T13:58:50.390Z"
+}
