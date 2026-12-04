@@ -49,7 +49,7 @@ class CredentialsListPage(BasePage):
 
     # Sidebar "+" create button (shared component, contextual label reads
     # "Credential" while on /credentials/*). Not scoped per-page — same
-    # testid AgentsListPage.create_agent_button already uses on /agents/all.
+    # shared sidebar control (the agents list no longer uses it — moved to '+ Add').
     create_button = LocatorDescriptor(
         testid="sidebar-create-button",
         description="Sidebar '+' create button (opens the credential-type selector)",
