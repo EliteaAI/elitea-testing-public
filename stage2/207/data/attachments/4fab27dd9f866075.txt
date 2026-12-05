@@ -1,0 +1,98 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Activate the attached agent participant in the open chat — Locator expected to contain text 'autotest_runner_0f98bc'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_contain_text" get_by_test_id("chat-switch-participant-button") with timeout 15000ms
+  - waiting for get_by_test_id("chat-switch-participant-button")
+
+Aria snapshot:
+- navigation "side-bar":
+  - button "Collapse sidebar"
+  - img
+  - separator
+  - 'combobox "P Project: Private"'
+  - img
+  - separator
+  - button "New chat":
+    - img
+    - text: New chat
+  - navigation "Main":
+    - listitem:
+      - link "Artifacts":
+        - /url: /app/101/artifacts
+        - img
+        - text: Artifacts
+    - listitem:
+      - button "Explore":
+        - img
+        - text: Explore
+  - separator
+  - region "Chats":
+    - text: Chats
+    - button "Search chats":
+      - img
+    - button "Create folder"
+    - button "Import chat":
+      - img
+    - button "Today" [expanded]:
+      - img
+      - heading "Today" [level=6]
+    - button "autotest_run_C_0f7f33":
+      - link "autotest_run_C_0f7f33":
+        - /url: /app/101/chat/559?name=autotest_run_C_0f7f33
+    - button "autotest_run_A_0f7f33 Generating…":
+      - link "autotest_run_A_0f7f33 Generating…":
+        - /url: /app/101/chat/558?name=autotest_run_A_0f7f33
+        - text: autotest_run_A_0f7f33
+        - progressbar:
+          - img
+    - 'button "Reply single word: one"':
+      - 'link "Reply single word: one"':
+        - /url: /app/101/chat/550?name=Reply+single+word%3A+one
+    - 'button "Reply single word: one"':
+      - 'link "Reply single word: one"':
+        - /url: /app/101/chat/547?name=Reply+single+word%3A+one
+    - status
+  - link "Settings":
+    - /url: /app/101/settings/project-general
+    - img
+    - text: Settings
+  - link "Help Center":
+    - /url: /app/101/help-center
+    - img
+  - button "Support Assistant"
+  - img
+- main:
+  - region "scrollable content":
+    - list
+  - 'textbox "Type your message… # for assistants"'
+  - button "attach files":
+    - img
+  - button "plus menu":
+    - img
+  - button "clear the chat" [disabled]
+  - button "Context 0% used":
+    - progressbar:
+      - img
+    - progressbar:
+      - img
+    - text: "0"
+  - button "start voice input":
+    - img
+  - button "enter speaking mode":
+    - img
+  - button "GPT-6-Luna":
+    - img
+    - paragraph: GPT-6-Luna
+    - img
+  - button "model settings menu"
+  - text: Participants
+  - button:
+    - img
+  - img
+  - text: Agents autotest_runner_0f98bc base
+  - button "Edit agent"
+  - button "Remove agent"
+- button "Support Assistant":
+  - img
+- tooltip "autotest_runner_0f98bc"

@@ -1,0 +1,3 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Delete conversation via API — API delete of conversation 3925 failed: 404 {"error": "Conversation not found"}
+
+ERROR    elitea.steps:actions.py:49 Step failed: Delete conversation via API — API delete of conversation 3926 failed: 404 {"error": "Conversation not found"}

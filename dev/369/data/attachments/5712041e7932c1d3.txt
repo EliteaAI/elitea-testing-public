@@ -1,0 +1,5 @@
+
+🍪 Using fresh cookies from browser context: 4 cookies
+🔗 CredentialAPI: base_url=https://dev.elitea.ai/api/v2 project_id=576
+📊 Raw API response: {'total': 1, 'items': [{'id': 1116, 'uuid': '08bba275-e2a0-4e7d-b3d7-ec1aadc869fd', 'project_id': 576, 'elitea_title': 'autotest_confluence_1796449670', 'label': 'AutoTest Confluence 1796449670', 'type': 'confluence', 'section': 'credentials', 'data': {'api_key': '{{secret.29900cfe2bf44894a45eca55daa952cb}}', 'hosting': 'Auto', 'base_url': 'https://epamelitea.atlassian.net', 'username': 'aliaksei_breilian@epam.com'}, 'meta': {}, 'shared': False, 'status_ok': False, 'status_logs': None, 'source': 'user', 'author_id': 942, 'created_at': '2026-12-05T05:48:09.340881', 'updated_at': None, 'is_pinned': False, 'folder_id': None, 'folder_name': None, 'options': {}}], 'offset': 0, 'limit': 20}
+✅ API returned 1 credentials total

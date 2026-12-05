@@ -1,0 +1,102 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Select Run History item — Locator expected to have attribute 'true'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_have_attribute" locator("[data-testid=\"run-history-list-item\"]").nth(1) with timeout 10000ms
+  - waiting for locator("[data-testid=\"run-history-list-item\"]").nth(1)
+
+Aria snapshot:
+- navigation "side-bar":
+  - button "Collapse sidebar"
+  - img
+  - separator
+  - 'combobox "P Project: Private"'
+  - img
+  - separator
+  - button "New chat":
+    - img
+    - text: New chat
+  - navigation "Main":
+    - listitem:
+      - link "Artifacts":
+        - /url: /app/577/artifacts
+        - img
+        - text: Artifacts
+    - listitem:
+      - button "Explore":
+        - img
+        - text: Explore
+  - separator
+  - region "Chats":
+    - text: Chats
+    - button "Search chats":
+      - img
+    - button "Create folder"
+    - button "Import chat":
+      - img
+    - text: Still no chats created.
+    - status
+  - link "Settings":
+    - /url: /app/577/settings/project-general
+    - img
+    - text: Settings
+  - link "Help Center":
+    - /url: /app/577/help-center
+    - img
+  - button "Support Assistant"
+  - img
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Pipelines":
+          - /url: /app/pipelines/all?viewMode=owner&name=autotest_test_run_history_panel_
+      - listitem:
+        - link "autotest_test_run_history_panel_":
+          - /url: /app/pipelines/all/4547?viewMode=owner&name=autotest_test_run_history_panel_
+      - listitem:
+        - link "Run History":
+          - /url: /app/pipelines/all/4547/history?viewMode=owner&name=autotest_test_run_history_panel_
+      - listitem: 04-12-2026, 11:47 AM
+  - region "Run 04-12-2026, 11:47 AM":
+    - text: 04-12-2026, 11:47 AM
+    - button "previous run":
+      - img
+    - text: 2 of 2
+    - button "next run" [disabled]:
+      - img
+    - button "Analytics":
+      - img
+      - text: Analytics
+    - button:
+      - img
+    - separator
+    - button "back to run history":
+      - img
+    - text: Failed Event Chat Version — Duration 0.79 s
+  - region "scrollable content":
+    - list:
+      - listitem:
+        - text: AA autotest_user_3 autotest_user_3 to autotest_test_run_history_panel_ less than a minute ago first-run-03e67f
+        - button "Copy markdown":
+          - img
+        - button "Copy text":
+          - img
+      - listitem:
+        - img
+        - text: autotest_test_run_history_panel_ to Message less than a minute ago
+        - heading "Thought for less than a second" [level=3]:
+          - button "Thought for less than a second":
+            - text: Thought for less than a second
+            - img
+        - text: "Error: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'litellm.BadRequestError: BedrockException - {\"message\":\"messages.0: user messages must have non-empty content\"}\\n\\nLiteLLM: model group \\'1_global.anthropic.claude-haiku-5-5\\' failed with the error above and no fallback model group was found for it, so the request was not retried on another model. No fallbacks are configured. Add a fallbacks entry for that model group (Router fallbacks or proxy router_settings.fallbacks) to retry on another model.'}}"
+        - img
+        - text: Error debugging info
+        - button "Copy markdown":
+          - img
+        - button "Copy text":
+          - img
+        - button:
+          - img
+- button "Support Assistant":
+  - img

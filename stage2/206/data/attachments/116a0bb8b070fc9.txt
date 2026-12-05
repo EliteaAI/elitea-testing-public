@@ -1,0 +1,10 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Navigate to Catalog and capture the agent categories response — Locator.wait_for: Timeout 15000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("catalog-page-heading") to be visible
+ERROR    elitea.steps:actions.py:49 Step failed: Navigate to Catalog and capture the agent categories response — Locator.wait_for: Timeout 15000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("catalog-page-heading") to be visible
+ERROR    elitea.steps:actions.py:49 Step failed: Navigate to Catalog and capture the agent categories response — Locator.wait_for: Timeout 15000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("catalog-page-heading") to be visible
+WARNING  elitea.automation.fixtures.cleanup:cleanup_fixtures.py:198 Session cleanup: Found 1 leaked toolkit(s), deleting all...
