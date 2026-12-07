@@ -860,3 +860,8 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - CodeMirror list auto-continuation: append after a list line continues the list; put a blank line before an appended heading.
 
 **Added during ELITEA-4742 implementation (implementer):** `AgentDetailPage.unsaved_modal` (role=dialog), `unsaved_modal_cancel_button` (role=button "Cancel", hint `unsaved-modal-cancel-button`), `unsaved_modal_leave_button` (`alert-dialog-confirm-button`), `pick_version_option(name)` (opens VERSION dropdown + clicks, no reload). `AgentFormPage.append_instructions(text)`. Preview `h2`/`li` ScopedLocators resolve ALL headings: use list `to_contain_text([...])`, not single-element. Reload dirty: register `page.on("dialog")` then `page.evaluate("location.reload()")`; `expect.poll` is not available in this Playwright version. Spec is RED by design on #3198 (step 7).
+
+## Discard modal + Save As Version + Delete version with Instructions editor (ELITEA-4743 run, 2026-12-07, STAGE2)
+- Discard flow: `discard-button` -> `discard-confirm-modal` ("Are you sure you want to discard changes?") with Cancel (no testid; role=button name=Cancel inside the modal) and `discard-confirm-button`. Cancel keeps the draft and Save/Discard enabled; confirm reverts to saved text and keeps the INSTRUCTIONS section in Edit mode (aria-pressed true).
+- After Save As Version the section stays in the current mode; after a later version switch it may be in Preview - always set mode explicitly.
+- Delete version: `agent-actions-menu-button` -> `delete-version-menuitem` -> `delete-confirm-button` / `delete-confirm-cancel-button`; DELETE `v2/elitea_core/version/prompt_lib/{project}/{agent}/{version}`.

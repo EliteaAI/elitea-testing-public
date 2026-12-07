@@ -281,6 +281,13 @@ class AgentFormPage(BasePage):
         description="Discard button inside the confirmation modal",
     )
 
+    discard_confirm_cancel_button = ScopedLocator(
+        role="button",
+        name="Cancel",
+        suggested_testid="discard-confirm-cancel-button",
+        description="Cancel button inside the discard confirmation modal (resolve .within(discard_confirm_modal))",
+    )
+
     save_as_version_button = LocatorDescriptor(
         testid="agent-save-as-version-button",
         description="Save as new version button"
@@ -692,6 +699,12 @@ class AgentFormPage(BasePage):
         logger.info("Clicking Discard")
         self.discard_button.click()
         self.discard_confirm_modal.wait_for(state="visible", timeout=timeout)
+
+    @action("Cancel discard")
+    def cancel_discard(self, timeout: int = 5000) -> None:
+        """Click Cancel inside the discard confirmation modal and wait for it to close."""
+        self.discard_confirm_cancel_button.within(self.discard_confirm_modal).click()
+        self.discard_confirm_modal.wait_for(state="detached", timeout=timeout)
 
     @action("Confirm discard")
     def confirm_discard(self, timeout: int = 5000) -> None:

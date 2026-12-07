@@ -85,6 +85,13 @@ class AgentDetailPage(AgentFormPage):
         description='Unsaved-changes warning — "Cancel" (stay) button; the modal aria-hides the '
         "page behind it, so the name is unique while it is open",
     )
+    load_error_message = LocatorDescriptor(
+        xpath='//*[contains(normalize-space(.), "Failed to load data")]',
+        suggested_testid="agent-edit-load-error-message",
+        description="AgentEditTab error screen ('Failed to load data! Please try refreshing the page.') "
+        "rendered when the agent query errors; plain text with no role/label/testid (rungs 1-4 failed). "
+        "Terminal until the page is reloaded.",
+    )
     unsaved_modal = LocatorDescriptor(
         role="dialog",
         suggested_testid="unsaved-modal",
@@ -514,6 +521,11 @@ class AgentDetailPage(AgentFormPage):
     actions_menu_button = LocatorDescriptor(testid="agent-actions-menu-button")
     actions_menu = LocatorDescriptor(testid="agent-actions-menu")
     delete_agent_menuitem = LocatorDescriptor(testid="delete-agent-menuitem")
+    # VERSION-group "Delete" item + its confirmation dialog (ELITEA-4743; same shared testids as the
+    # pipeline page). Delete is disabled on "base".
+    delete_version_menuitem = LocatorDescriptor(testid="delete-version-menuitem")
+    delete_version_confirm_dialog = LocatorDescriptor(testid="delete-confirm-dialog")
+    delete_version_confirm_button = LocatorDescriptor(testid="delete-confirm-button")
     # VERSION-group "Export" menuitem (ELITEA-1794 testid-only rework — added
     # via add-data-testid to ExportApplicationButton.jsx's
     # useExportApplicationMenu(); see EliteaUI draft PR #549).
@@ -829,7 +841,7 @@ class AgentDetailPage(AgentFormPage):
             agent_id: The numeric agent ID.
         """
         super(AgentDetailPage, self).navigate(f"/agents/all/{agent_id}?viewMode=owner")
-        self.wait_for_page_load()
+        self.wait_for_page_load_with_reload()
         logger.info("Navigated to agent %d and page loaded", agent_id)
 
     # ------------------------------------------------------------------
@@ -1026,6 +1038,38 @@ class AgentDetailPage(AgentFormPage):
     # ------------------------------------------------------------------
     # Wait helpers
     # ------------------------------------------------------------------
+
+    def recover_from_load_error(self, probe_timeout: int = 5000, reloads: int = 2) -> None:
+        """Shared recovery for the terminal 'Failed to load data' screen.
+
+        Probes for the Information section; if it never appears (agent/version GET errored),
+        reloads and probes again, up to ``reloads`` times. Never raises: callers run their own
+        full-timeout wait afterwards so a real failure still fails loudly.
+        """
+        for _ in range(reloads):
+            try:
+                self.information_section.wait_for(state="visible", timeout=probe_timeout)
+                return
+            except Exception:
+                logger.warning("Agent detail did not load (error screen: %s); reloading",
+                               self.load_error_message.count() > 0)
+                self.page.reload(wait_until="domcontentloaded")
+
+    def reload_with_recovery(self) -> None:
+        """Reload the page and recover if the re-issued GETs leave the error screen."""
+        self.page.reload(wait_until="domcontentloaded")
+        self.recover_from_load_error()
+
+    def wait_for_page_load_with_reload(self, probe_timeout: int = 5000, reloads: int = 2, timeout: int = 15000):
+        """wait_for_page_load that recovers from a failed first agent GET.
+
+        AgentEditTab renders a terminal 'Failed to load data' screen when the agent query errors
+        (throttled/loaded backend); only a reload clears it. If the Information section does not
+        appear within ``probe_timeout``, reload and retry up to ``reloads`` times, then fall through
+        to the normal (full-timeout) wait so a real failure still fails loudly.
+        """
+        self.recover_from_load_error(probe_timeout=probe_timeout, reloads=reloads)
+        self.wait_for_page_load(timeout=timeout)
 
     def wait_for_page_load(self, timeout: int = 15000):
         """Wait for the agent detail/edit page to fully load.
@@ -4236,6 +4280,16 @@ class AgentDetailPage(AgentFormPage):
         self.actions_menu_button.evaluate("el => el.click()")
         self.actions_menu.wait_for(state="visible", timeout=5000)
 
+    @action("Delete the open agent version via the menu")
+    def delete_open_version_via_menu(self, timeout: int = 10000):
+        """Three-dot menu -> VERSION-group Delete -> confirm; waits for the dialog to close."""
+        logger.info("Deleting the open version via the menu")
+        self.open_actions_menu()
+        self.delete_version_menuitem.click()
+        self.delete_version_confirm_dialog.wait_for(state="visible", timeout=timeout)
+        self.delete_version_confirm_button.click()
+        self.delete_version_confirm_dialog.wait_for(state="hidden", timeout=timeout)
+
     @action("Delete agent")
     def delete_agent_via_menu(self, timeout: int = 10000):
         """Delete the current agent via the three-dot menu.
@@ -4545,7 +4599,11 @@ class AgentDetailPage(AgentFormPage):
 
     @action("Select a version by name from the VERSION dropdown")
     def select_version_by_name(
-        self, version_name: str, timeout: int = 10000, attempts: int = 2
+        self,
+        version_name: str,
+        timeout: int = 10000,
+        attempts: int = 2,
+        convergence_timeout: int | None = None,
     ) -> str:
         """Explicitly select a version from the VERSION dropdown and wait
         for its data to load, returning its numeric id.
@@ -4592,6 +4650,9 @@ class AgentDetailPage(AgentFormPage):
             agree (the same three-way consistency check as documented for
             the Save As Version flow's race — see :meth:`confirm_new_version`).
 
+        ``convergence_timeout`` (ms, optional) raises the budget of the
+        convergence waits only; defaults to ``timeout`` (old behaviour).
+
         Raises:
             AssertionError: if the version-id-matches condition never
                 converges after ``attempts`` full select+reload cycles.
@@ -4601,11 +4662,49 @@ class AgentDetailPage(AgentFormPage):
         """
         logger.info("Selecting version %r from the VERSION dropdown", version_name)
 
-        # Shared with confirm_new_version() — see VERSION_CONVERGED_JS.
-        version_id_matches_js = self.VERSION_CONVERGED_JS
+        # The convergence wait depends on an async version-detail GET, so its
+        # budget must not shrink with the caller's short per-element timeout
+        # (slow deployed backend flake). Never below ``timeout``.
+        converge_ms = max(timeout, convergence_timeout or 0)
 
+        # Throttled/failed version-detail GETs (HTTP 429/5xx) never recover
+        # inside one wait: record them so the failure names the status, and
+        # reload between attempts so the GET is re-issued (not just re-awaited).
+        bad_responses: list[str] = []
+
+        def _on_response(resp) -> None:
+            try:
+                if resp.status >= 400 and "/applications/" in resp.url:
+                    bad_responses.append(f"{resp.status} {resp.url}")
+            except Exception:  # noqa: BLE001 - diagnostics only
+                pass
+
+        self.page.on("response", _on_response)
+        try:
+            return self._select_version_attempts(
+                version_name, timeout, attempts, converge_ms, bad_responses
+            )
+        finally:
+            try:
+                self.page.remove_listener("response", _on_response)
+            except Exception:  # noqa: BLE001 - page may be closed
+                pass
+
+    def _select_version_attempts(
+        self,
+        version_name: str,
+        timeout: int,
+        attempts: int,
+        converge_ms: int,
+        bad_responses: list[str],
+    ) -> str:
+        version_id_matches_js = self.VERSION_CONVERGED_JS
         last_exc: Exception | None = None
         for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                # Recover from a failed/throttled version-detail load: a fresh
+                # document re-issues every GET before the option is re-clicked.
+                self.reload_with_recovery()
             self.open_version_selector()
             option = self.page.locator(self.VERSION_OPTION.format(version_name))
             option.wait_for(state="visible", timeout=timeout)
@@ -4613,7 +4712,7 @@ class AgentDetailPage(AgentFormPage):
 
             try:
                 self.page.wait_for_function(
-                    version_id_matches_js, arg=version_name, timeout=timeout
+                    version_id_matches_js, arg=version_name, timeout=converge_ms
                 )
             except Exception as exc:  # noqa: BLE001 - retried below, re-raised with context above
                 last_exc = exc
@@ -4634,10 +4733,10 @@ class AgentDetailPage(AgentFormPage):
             # it clears staleness a same-page re-render cannot. Uses the SAME
             # precise wait condition (not a generic "page loaded" heuristic) to
             # avoid reading an intermediate, not-yet-hydrated paint.
-            self.page.reload(wait_until="domcontentloaded")
+            self.reload_with_recovery()
             try:
                 self.page.wait_for_function(
-                    version_id_matches_js, arg=version_name, timeout=timeout
+                    version_id_matches_js, arg=version_name, timeout=converge_ms
                 )
             except Exception as exc:  # noqa: BLE001 - retried below, re-raised with context above
                 last_exc = exc
@@ -4661,7 +4760,8 @@ class AgentDetailPage(AgentFormPage):
             f"URL never converged on {version_name!r} after {attempts} full "
             f"select+reload attempts (suspected issue #614 client-side "
             f"status staleness — caller must independently confirm via the "
-            f"API before treating this as the known defect) — last error: "
+            f"API before treating this as the known defect) — failed "
+            f"responses seen: {bad_responses or 'none'} — last error: "
             f"{last_exc}"
         )
 
