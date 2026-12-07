@@ -4,7 +4,7 @@
 - **TMS ID**: ELITEA-2356
 - **Linked Story**: none (case `requirements: []`)
 - **Priority**: l3 (case priority: medium)
-- **Environment Explored**: local (`http://localhost:5173/elitea-catalog`, EliteaUI `automation/testids`, DEV backend; sidebar project selector reads "Project: Private" by default for `${TEST_USER}` — no explicit project switch needed)
+- **Environment Explored**: local (`<app>/agents/discover`, EliteaUI `automation/testids`, DEV backend; sidebar project selector reads "Project: Private" by default for `${TEST_USER}` — no explicit project switch needed)
 - **User set**: `${TEST_USER}` — on localhost, `auth_state`/`VITE_DEV_TOKEN` skips explicit Keycloak login
 - **Analyst**: qa-engineer (agent)
 - **Status**: **ready-for-automation** — case executed end-to-end live via Playwright MCP. All 7 steps reproduced live (screenshot: `test-results/screenshots/ELITEA-2356-step-04-modal-open.png`). Zero console errors, zero 4xx/5xx. Two case-text drifts (CLARIFICATION, both already/now tracked — see § Known Defects). Six `testid needed` gaps on elements this case's own steps touch (agent icon, owner name, like button, close button, description, and each of the two content sections) — implementer work via `add-data-testid`; none are fallback-worthy per project locator policy.
@@ -25,7 +25,7 @@
 
 ## Test Steps
 
-1. Navigate to Catalog (`/elitea-catalog`).
+1. Navigate to Catalog (`/agents/discover`).
    - **Verify**: page loads — `catalog-page-heading` visible (reuse `AgentHubPage.navigate()` / `wait_for_page_load()`).
 2. Click on any agent card (e.g., "User Story Creator").
    - **Verify**: click succeeds; the underlying `GET /api/v2/elitea_core/public_application/prompt_lib/{id}` request fires (confirmed live: `.../public_application/prompt_lib/172` → `200`) — reuse `AgentHubPage.open_agent_by_name()`, which already waits on this exact response before returning.
@@ -129,3 +129,15 @@ None — all 7 case steps were reached and observed live.
 ## Adjustment 2026-11-10 (#2899, class C)
 
 DEV re-checked: the #2537 CSP violation (default_entity_icons/image_14.png) is GONE. Remaining console error: `Failed to load resource: 404` for `https://dev.elitea.ai/app/application_icon/413/c204f142-95d2-4c5d-a74d-f5dbe90368a5.png` (application_icon, 2nd #2537 symptom). Console assertion stays strict, errors not filtered. Expected-result changes: none. Catalog data re-verified: categories incl. Business Analyst, agents User Story Creator (id 172) and Business Analyst (id 31) exist; no hard-coded name changes needed.
+
+---
+
+## Adjustment (Explore > Agents > Discover, issue #3195)
+
+- **Triage class:** A — UI drift (the Agent Hub / Catalog page `/elitea-catalog` was replaced by Explore > Agents > Discover). Target: STAGE2 (`release/2.0.9`). Any older `/elitea-catalog` wording above is superseded by this section.
+- **New navigation (Step 1 split in two):** (a) hover **Explore** in the left sidebar and select **Agents** -> Agents page with Yours / Discover tabs; (b) click the **Discover** tab -> `/agents/discover` with the search bar and filter icon. Category filtering is via the filter icon in the search bar -> select category, not category tabs.
+- **Handles (all `testid on STAGE2 ✓`):** `sidebar-explore` (hover), `sidebar-explore-agents`, `agents-mode-discover`, `agents-page-header` (page-ready), `catalog-search-input`.
+- **Copy-link URL:** now `<app>/agents/discover?agentId={id}` (was `/elitea-catalog?tab=agents&agentId={id}`).
+- **Test agent:** 'Prompt creator engineer' (0 chat starters; 'User Story Creator' is absent on STAGE2).
+- **Expected-result changes:** none beyond the navigation.
+- **Known defect:** #3197 (CSP console errors on STAGE2) — sanctioned RED; side-channel console-error assertion stays strict.

@@ -17,7 +17,7 @@ title: "Agent Hub — copy link from agent detail modal navigates to agent"
 ## Preconditions
 
 - User is logged in to Elitea platform
-- Agent Hub Catalog page (`/elitea-catalog`) is accessible
+- Agent Hub Catalog page (`/agents/discover`) is accessible
 - At least one published agent exists in the catalog
 
 ---
@@ -25,11 +25,11 @@ title: "Agent Hub — copy link from agent detail modal navigates to agent"
 ## Test Flow & Concrete Handles
 
 ### Step 1 — Navigate to Agent Hub Catalog
-**Action:** Navigate to `/elitea-catalog`
+**Action:** Navigate to `/agents/discover`
 **Expected:** Catalog page loads with agent cards visible in the main content area; tab bar shows "Agents" (selected) and "Skills" tabs
 
 **Handles:**
-- Page URL: `http://localhost:5173/elitea-catalog`
+- Page URL: `<app>/agents/discover`
 - Agent cards: `[data-testid="catalog-agent-card-{id}"]` (e.g., `catalog-agent-card-275` for Entertainer Agent with id=275)
 - Agent card name text within card: accessible via `getByText('Entertainer Agent')`
 
@@ -87,8 +87,8 @@ title: "Agent Hub — copy link from agent detail modal navigates to agent"
 - Share menu item: `[data-testid="share-agent-menuitem"]`
 - Success notification: `alert` role with text "The link has been copied to the clipboard"
 - Notification close button: button within the alert
-- Copied URL format: `http://localhost:5173/elitea-catalog?tab=agents&agentId={agent_id}`
-  - Example: `http://localhost:5173/elitea-catalog?tab=agents&agentId=275` (Entertainer Agent)
+- Copied URL format: `<app>/agents/discover?agentId={agent_id}`
+  - Example: `<app>/agents/discover?agentId=275` (Entertainer Agent)
 
 ---
 
@@ -101,7 +101,7 @@ title: "Agent Hub — copy link from agent detail modal navigates to agent"
   - Modal shows the same agent as before
 
 **Handles:**
-- Target URL (as observed): `http://localhost:5173/elitea-catalog?tab=agents&agentId={agent_id}`
+- Target URL (as observed): `<app>/agents/discover?agentId={agent_id}`
 - Page waits for modal to render (via condition waits, not fixed sleep)
 
 ---
@@ -142,7 +142,7 @@ title: "Agent Hub — copy link from agent detail modal navigates to agent"
 | Navigate to Catalog page | Page loads; agent cards visible | Step 1 | Page loads with agent cards rendered | ✅ Pass |
 | Click agent card | Modal opens with agent details | Step 2 | Modal dialog visible with agent name, description, starters, welcome message | ✅ Pass |
 | Overflow menu renders | Menu opens with Export/Fork/Share options | Step 3 | Menu items found and clickable | ✅ Pass |
-| Share action copies link | Success notification appears; URL copied to clipboard | Step 4 | Notification text "The link has been copied to the clipboard" observed; URL captured via monkey-patch = `http://localhost:5173/elitea-catalog?tab=agents&agentId=275` | ✅ Pass |
+| Share action copies link | Success notification appears; URL copied to clipboard | Step 4 | Notification text "The link has been copied to the clipboard" observed; URL captured via monkey-patch = `<app>/agents/discover?agentId=275` | ✅ Pass |
 | Navigate to copied URL | Page loads; modal reopens automatically for the same agent | Step 5–6 | Modal opens on navigation; agent name "Entertainer Agent" matches | ✅ Pass |
 | Verify agent name displayed | Name matches original agent | Step 6 | Modal heading and body text match "Entertainer Agent" | ✅ Pass |
 | Verify description displayed | Full description shown | Step 6 | Description text visible in modal | ✅ Pass |
@@ -183,3 +183,14 @@ None encountered during this execution.
 - **Wait strategy:** After navigating to the copied URL, wait for the modal to be visible (condition-based) rather than a fixed delay; modal may render within 500–1000ms depending on network/rendering latency.
 - **Browser context isolation:** Each new navigation should use a fresh or isolated page context to avoid clipboard state carrying over from prior clicks.
 
+
+---
+
+## Adjustment (Explore > Agents > Discover, issue #3195)
+
+- **Triage class:** A — UI drift (the Agent Hub / Catalog page `/elitea-catalog` was replaced by Explore > Agents > Discover). Target: STAGE2 (`release/2.0.9`). Any older `/elitea-catalog` wording above is superseded by this section.
+- **New navigation (Step 1 split in two):** (a) hover **Explore** in the left sidebar and select **Agents** -> Agents page with Yours / Discover tabs; (b) click the **Discover** tab -> `/agents/discover` with the search bar and filter icon. Category filtering is via the filter icon in the search bar -> select category, not category tabs.
+- **Handles (all `testid on STAGE2 ✓`):** `sidebar-explore` (hover), `sidebar-explore-agents`, `agents-mode-discover`, `agents-page-header` (page-ready), `catalog-search-input`.
+- **Copy-link URL:** now `<app>/agents/discover?agentId={id}` (was `/elitea-catalog?tab=agents&agentId={id}`).
+- **Test agent:** first available card (unchanged).
+- **Expected-result changes:** none beyond the navigation.

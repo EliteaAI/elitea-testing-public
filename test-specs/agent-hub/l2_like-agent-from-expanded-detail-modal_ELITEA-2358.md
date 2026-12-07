@@ -4,7 +4,7 @@
 - **TMS ID**: ELITEA-2358
 - **Linked Story**: none (case `requirements: []`)
 - **Priority**: l2 (medium)
-- **Environment Explored**: local (`http://localhost:5173/elitea-catalog`, EliteaUI `automation/testids`, DEV backend)
+- **Environment Explored**: local (`<app>/agents/discover`, EliteaUI `automation/testids`, DEV backend)
 - **User set**: `${TEST_USER}` — on localhost, `auth_state`/`VITE_DEV_TOKEN` skips explicit Keycloak login
 - **Analyst**: qa-engineer (Sage), analyst slot
 - **Status**: **ready-for-automation** — case executed end-to-end live via Playwright MCP. All 6 case steps reproduced live:
@@ -21,7 +21,7 @@
 
 ## Dedup check
 
-This is fresh coverage targeting the **Catalog Catalog modal's like feature** (modal opened from agent card click on `/elitea-catalog`), distinct from:
+This is fresh coverage targeting the **Catalog Catalog modal's like feature** (modal opened from agent card click on `/agents/discover`), distinct from:
 - **ELITEA-2354** (`test_agent_hub_like_button.py`): covers like buttons on the **card-list view** (`catalog-agent-like-button-{id}`) — different UI surface (cards vs. modal), different testids, different entry point
 - **ELITEA-2356** (`test_agent_hub_open_agent_detail_modal.py`): opens the modal and asserts its visibility + structure (icon, name, owner, description, sections, start chat button), but does NOT click the like button or assert like count changes
 - **ELITEA-2357** (`test_agent_hub_close_modal_with_x_button.py`): closes the modal by clicking the X button, does NOT interact with the like button
@@ -31,7 +31,7 @@ This case specifically exercises: like button click → like state toggle → co
 ## Preconditions
 
 - User is logged in to the Elitea platform (`${TEST_USER}` / dev-auth on localhost).
-- Catalog Catalog page is accessible (`/elitea-catalog`).
+- Catalog Catalog page is accessible (`/agents/discover`).
 - At least one published Catalog agent exists with a non-zero or zero like count. Confirmed live: **"Business Analyst"** (application id 31, author "Levon Dadayan", like count 8 at start of case, pre-existing liked status by `${TEST_USER}`).
 
 ## Test Data
@@ -44,7 +44,7 @@ This case specifically exercises: like button click → like state toggle → co
 
 ## Test Steps
 
-1. Navigate to Catalog (`/elitea-catalog`).
+1. Navigate to Catalog (`/agents/discover`).
    - **Verify**: page loads — `catalog-page-heading` visible (pre-existing, `AgentHubPage.page_heading`).
 
 2. Click on any agent card to open the detail modal (e.g., "Business Analyst").
@@ -169,3 +169,14 @@ None — all 6 case steps were reached and observed live.
 - **ELITEA-2360** — start conversation from modal (sibling case, status unknown; note: known issue #1043 race condition documented in ELITEA-2368)
 
 This case (ELITEA-2358) fills the gap: like button **inside the modal** (distinct from ELITEA-2354's card-level button).
+
+---
+
+## Adjustment (Explore > Agents > Discover, issue #3195)
+
+- **Triage class:** A — UI drift (the Agent Hub / Catalog page `/elitea-catalog` was replaced by Explore > Agents > Discover). Target: STAGE2 (`release/2.0.9`). Any older `/elitea-catalog` wording above is superseded by this section.
+- **New navigation (Step 1 split in two):** (a) hover **Explore** in the left sidebar and select **Agents** -> Agents page with Yours / Discover tabs; (b) click the **Discover** tab -> `/agents/discover` with the search bar and filter icon. Category filtering is via the filter icon in the search bar -> select category, not category tabs.
+- **Handles (all `testid on STAGE2 ✓`):** `sidebar-explore` (hover), `sidebar-explore-agents`, `agents-mode-discover`, `agents-page-header` (page-ready), `catalog-search-input`.
+- **Copy-link URL:** now `<app>/agents/discover?agentId={id}` (was `/elitea-catalog?tab=agents&agentId={id}`).
+- **Test agent:** 'Business Analyst' (application id read from the card's `catalog-agent-card-<id>` testid, not hardcoded).
+- **Expected-result changes:** none beyond the navigation.
