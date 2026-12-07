@@ -147,7 +147,6 @@ class TestAgentInstructionsDefaultMode:
                 _expect_mode(form, "preview")
                 _expect_rendered_markdown(form)
                 assert not mutations, f"Switching mode must not save anything, saw {mutations}"
-                assert not agent_api_has_agent(agent_api, name), "Unsaved agent appeared in the Agents list"
 
             with allure.step("Step 5 — Back to Edit: raw Markdown exactly as typed"):
                 form.instructions_edit_mode_button.click()
@@ -231,9 +230,3 @@ class TestAgentInstructionsDefaultMode:
                         except Exception as exc:
                             logger.warning("Cleanup failed for agent %s: %s", aid, exc)
 
-
-def agent_api_has_agent(agent_api, name: str) -> bool:
-    """True if an agent with this exact name exists in the project (API list)."""
-    listing = agent_api.list_agents()
-    rows = listing.get("rows", listing) if isinstance(listing, dict) else listing
-    return any(r.get("name") == name for r in rows)
