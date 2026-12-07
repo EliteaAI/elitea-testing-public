@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "cc064b8a-7750-4d0e-a6a2-dd2457b6bb54",
+  "intent": "automation",
+  "batch": "elitea-4745-skill-instructions-default-mode",
+  "cases": [
+    "ELITEA-4745"
+  ],
+  "declaredAt": "2026-12-07T18:56:35.117Z",
+  "updatedAt": "2026-12-07T19:16:46.466Z",
+  "outcomes": {
+    "ELITEA-4745": {
+      "outcome": "automated",
+      "at": "2026-12-07T19:16:46.424Z"
+    }
+  },
+  "closedAt": "2026-12-07T19:16:46.466Z"
+}
