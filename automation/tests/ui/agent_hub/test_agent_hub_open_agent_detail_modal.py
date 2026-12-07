@@ -53,7 +53,7 @@ pytestmark = [pytest.mark.ui, pytest.mark.agents, pytest.mark.regression, pytest
 UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
 
-CATALOG_AGENT_NAME = "User Story Creator"
+CATALOG_AGENT_NAME = "Prompt creator engineer"
 EXPECTED_CHAT_STARTERS_HEADER = "CHAT STARTERS"
 EXPECTED_CHAT_STARTERS_EMPTY_TEXT = "No predefined chat starters – just type your request to begin."
 EXPECTED_WELCOME_MESSAGE_HEADER = "Welcome Message"
@@ -73,6 +73,10 @@ class TestAgentHubOpenAgentDetailModal:
         "https://github.com/EliteaAI/elitea-testing-public/issues/2537",
         "Known defect — application_icon 404s (the default-icon CSP violation seen earlier is gone on DEV as of 2026-11-10) (console errors)",
     )
+    @allure.issue(
+        "https://github.com/EliteaAI/elitea-testing-public/issues/3197",
+        "Known defect — default icons blocked by CSP on STAGE2 (console errors)",
+    )
     @pytest.mark.p2
     def test_agent_hub_open_agent_detail_modal(self, page: Page):
         """Clicking a Catalog agent card opens the preview modal as an overlay,
@@ -91,14 +95,12 @@ class TestAgentHubOpenAgentDetailModal:
         failed_responses: list[int] = []
         page.on("response", lambda resp: failed_responses.append(resp.status) if resp.status >= 400 else None)
 
-        with allure.step("Step 1 — Navigate to Catalog"):
+        with allure.step("Step 1 — Hover over Explore, select Agents, click the Discover tab"):
             agent_hub.navigate()
-            assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+            assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
         with allure.step(f"Step 2 — Click on the {CATALOG_AGENT_NAME!r} agent card"):
-            assert agent_hub.get_agent_card(CATALOG_AGENT_NAME).first.is_visible(), (
-                f"Agent card {CATALOG_AGENT_NAME!r} should be visible on the Catalog page"
-            )
+            agent_hub.wait_for_agent_card(CATALOG_AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
             # open_agent_by_name() waits on the agent-details GET response
             # (.../public_application/prompt_lib/{id} -> 200) — the concrete,
             # deterministic ready-signal for the modal's content (AFS Axis 2 /
@@ -191,7 +193,8 @@ class TestAgentHubOpenAgentDetailModal:
             )
 
         with allure.step("Side-channel check — zero console errors, zero 4xx/5xx"):
-            # Known defect: #2537 — stays red (sanctioned RED); assertions strict, errors not filtered.
+            # Known defect: #3197 (STAGE2 CSP regression of #2537) — stays red (sanctioned RED);
+            # assertions strict, errors not filtered.
             assert not console_errors, f"Unexpected console errors: {console_errors} (earlier: {soft_failures})"
             assert not failed_responses, f"Unexpected 4xx/5xx responses: {failed_responses}"
             console_errors.stop()

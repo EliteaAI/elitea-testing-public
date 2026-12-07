@@ -57,9 +57,9 @@ class TestAgentHubCopyLinkFromModal:
 
         agent_hub = AgentHubPage(page)
 
-        with allure.step("Step 1 — Navigate to Catalog"):
+        with allure.step("Step 1 — Hover over Explore in the left sidebar, select Agents and click the Discover tab"):
             agent_hub.navigate()
-            assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+            assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
         with allure.step("Step 2 — Click the first available agent card to open modal"):
             # Use the first available agent in the catalog instead of hardcoding a name
@@ -113,8 +113,8 @@ class TestAgentHubCopyLinkFromModal:
             logger.info(f"Captured URL: {copied_url}")
 
             # Verify the URL format matches the AFS expectation:
-            # http://localhost:5173/elitea-catalog?tab=agents&agentId={id}
-            assert "/elitea-catalog?" in copied_url, f"URL should contain /elitea-catalog, got: {copied_url}"
+            # <app>/agents/discover?agentId={id}  (Explore > Agents > Discover)
+            assert "/agents/discover?" in copied_url, f"URL should contain /agents/discover, got: {copied_url}"
             assert "agentId=" in copied_url, f"URL should contain agentId= parameter, got: {copied_url}"
 
         with allure.step("Step 6 — Navigate to the copied URL in a new page context"):

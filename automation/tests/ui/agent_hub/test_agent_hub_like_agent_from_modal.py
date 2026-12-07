@@ -50,6 +50,16 @@ _KNOWN_DEFECT_1215_PREFIX = (
 )
 
 
+def _is_known_defect_3197(text: str) -> bool:
+    """True for the known CSP default-icon console error (#3197, STAGE2 regression of #2537).
+
+    Image loads race the like click, so the error lands in this test's capture window only
+    sometimes. It is unrelated to the like action: it is classified here and kept RED via
+    ``soft_failures`` (never hidden).
+    """
+    return "violates the following Content Security Policy directive" in text and "img-src" in text
+
+
 def _is_known_defect_1215(text: str) -> bool:
     """True for the known, filed, non-blocking Redux console error
     (EliteaAI/elitea-testing-public#1215) that fires on every like/unlike
@@ -85,16 +95,16 @@ class TestAgentHubLikeAgentFromModal:
         # assertion).  This case just exercises the like-interaction
         # mechanics inside the modal (AFS § Test Data).
         AGENT_NAME = "Business Analyst"
-        APPLICATION_ID = 31  # Business Analyst application id (AFS § Test Data)
 
-        with allure.step("Step 1 — Navigate to Catalog"):
+        with allure.step("Step 1 — Hover over Explore in the left sidebar, select Agents and click the Discover tab"):
             agent_hub.navigate()
-            assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+            assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
         with allure.step(f"Step 2 — Click on the {AGENT_NAME!r} agent card to open the detail modal"):
-            assert agent_hub.get_agent_card(AGENT_NAME).first.is_visible(), (
-                f"Agent card {AGENT_NAME!r} should be visible on the Catalog page"
-            )
+            agent_hub.wait_for_agent_card(AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
+            # Application ids differ per env — read it from the card's own testid (catalog-agent-card-<id>).
+            card_testid = agent_hub.get_agent_card(AGENT_NAME).first.get_attribute("data-testid") or ""
+            APPLICATION_ID = int(card_testid.rsplit("-", 1)[-1])
             agent_hub.open_agent_by_name(AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
 
         with allure.step("Step 3 — Locate and verify the like button in the modal header"):
@@ -140,7 +150,9 @@ class TestAgentHubLikeAgentFromModal:
             "Side-channel check — known defect #1215 console error on the like click "
             "(checked here, after step 5's own waits, so the async dispatch has landed)"
         ):
-            unexpected_errors = [m.text for m in console_errors if not _is_known_defect_1215(m.text)]
+            unexpected_errors = [
+                m.text for m in console_errors if not (_is_known_defect_1215(m.text) or _is_known_defect_3197(m.text))
+            ]
             assert not unexpected_errors, f"Unexpected console errors on like click: {unexpected_errors}"
             # Known defect: EliteaAI/elitea-testing-public#1215 — recorded in
             # soft_failures so it stays RED until the product fix ships.
@@ -150,6 +162,12 @@ class TestAgentHubLikeAgentFromModal:
                     "Known defect https://github.com/EliteaAI/elitea-testing-public/issues/1215: "
                     f"non-serializable Redux console error(s) on like click: {len(known_defect_errors)} "
                     "occurrence(s)"
+                )
+            csp_errors = [m.text for m in console_errors if _is_known_defect_3197(m.text)]
+            if csp_errors:
+                soft_failures.append(
+                    "Known defect https://github.com/EliteaAI/elitea-testing-public/issues/3197: "
+                    f"{len(csp_errors)} CSP default-icon console error(s) during the like flow"
                 )
             console_errors.stop()
 

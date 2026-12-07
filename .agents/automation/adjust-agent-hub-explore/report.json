@@ -1,0 +1,7 @@
+{"slug":"adjust-agent-hub-explore","card":3195,"target":"STAGE2","cases":[
+{"id":"ELITEA-2356","outcome":"automated","class":"A (UI drift)","review":"APPROVED","gate":"sanctioned RED 3/3 — #3197 CSP console errors (single cause)"},
+{"id":"ELITEA-2357","outcome":"automated","class":"A (UI drift)","review":"APPROVED","gate":"sanctioned RED 3/3 — #3197"},
+{"id":"ELITEA-2358","outcome":"automated","class":"A (UI drift)","review":"APPROVED","gate":"3/3 green"},
+{"id":"ELITEA-2359","outcome":"automated","class":"A (UI drift)","review":"APPROVED","gate":"3/3 green"},
+{"id":"ELITEA-2360","outcome":"automated","class":"A (UI drift)","review":"APPROVED","gate":"sanctioned RED 3/3 — #3197"}],
+"gate":{"verdict":"sanctioned-red","runs":3,"defect":3197}}

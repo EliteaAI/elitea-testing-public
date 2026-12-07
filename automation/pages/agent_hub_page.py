@@ -61,8 +61,23 @@ class AgentHubPage(BasePage):
     """
 
     page_heading = LocatorDescriptor(
-        testid="catalog-page-heading",
-        description="'Welcome to ELITEA Catalog!' heading (EliteaCatalog.jsx).",
+        testid="agents-page-header",
+        description="'Agents' page header of the Explore > Agents page (replaced the 'Welcome to ELITEA Catalog!' heading).",
+    )
+
+    sidebar_explore_button = LocatorDescriptor(
+        testid="sidebar-explore",
+        description="Sidebar 'Explore' trigger; opens sidebar-explore-menu on hover.",
+    )
+
+    sidebar_explore_agents_item = LocatorDescriptor(
+        testid="sidebar-explore-agents",
+        description="'Agents' entry of the Explore menu (links to /agents/all).",
+    )
+
+    discover_tab = LocatorDescriptor(
+        testid="agents-mode-discover",
+        description="'Discover' toggle next to 'Yours' on the Agents page (/agents/discover).",
     )
 
     search_input = LocatorDescriptor(
@@ -323,20 +338,28 @@ class AgentHubPage(BasePage):
     def __init__(self, page: Page):
         super().__init__(page)
 
-    @action("Navigate to Catalog")
-    def navigate(self):
-        """Navigate to the Catalog page and wait for it to be ready."""
-        super().navigate("/elitea-catalog")
-        self.wait_for_page_load()
-        self.expect_agents_tab_active()
+    @action("Navigate to Agents Discover (Explore > Agents > Discover)")
+    def navigate(self, timeout: int = 15000):
+        """Open Agents Discover via the sidebar Explore menu, then the Discover tab."""
+        super().navigate("/")
+        self.dismiss_banner_if_present()  # platform banner intercepts the hover otherwise
+        self.sidebar_explore_button.wait_for(state="visible", timeout=timeout)
+        self.sidebar_explore_button.hover()
+        self.sidebar_explore_agents_item.wait_for(state="visible", timeout=timeout)
+        # A MUI alert toast can sit over the menu and intercept pointer events (mui-patterns: overlay).
+        self.sidebar_explore_agents_item.click(force=True)
+        self.discover_tab.wait_for(state="visible", timeout=timeout)
+        self.discover_tab.click()
+        self.wait_for_page_load(timeout=timeout)
 
     def expect_agents_tab_active(self, timeout: int = 10000):
         """Assert the Catalog opened on the Agents tab (``aria-selected="true"``), not Skills (#2899)."""
         expect(self.agents_tab).to_have_attribute("aria-selected", "true", timeout=timeout)
 
     def wait_for_page_load(self, timeout: int = 15000):
-        """Wait for the Catalog heading to become visible."""
+        """Wait for the Agents page header and the Discover search bar."""
         self.page_heading.wait_for(state="visible", timeout=timeout)
+        self.search_input.wait_for(state="visible", timeout=timeout)
         logger.info("Catalog page loaded")
 
     def is_category_section_visible(self, category_slug: str, timeout: int = 10000) -> bool:
