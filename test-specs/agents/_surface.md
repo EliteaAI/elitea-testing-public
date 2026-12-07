@@ -850,3 +850,13 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - STAGE2 `platform-banner-center` dialog intercepts clicks: dismiss `platform-banner-close` first.
 
 **Adjusted ELITEA-2356..2360 (issue #3195):** the Catalog is reached via Explore > Agents > Discover (`/agents/discover`); copy-link URL is `<app>/agents/discover?agentId={id}`. Supersedes the `/elitea-catalog` paths above.
+
+## Unsaved-changes guard / Preview-Edit draft (ELITEA-4742 run, 2026-12-07, STAGE2)
+- `UnsavedModal.jsx` (release/2.0.9) = route blocker (`useBlocker`) + `beforeunload`. Modal: title "Warning", text "There are unsaved changes. Are you sure you want to leave?", buttons Close/Cancel/Leave. Only `alert-dialog-confirm-button` (Leave) has a testid; Cancel = role button.
+- Preview<->Edit toggling keeps the Formik draft, fires no mutation, Save/Discard stay enabled.
+- F5 with a draft -> native `beforeunload` dialog (Playwright `page.reload()` hangs unless a dialog handler is registered).
+- VERSION switch with dirty draft: warning shows, but editor draft is already wiped and Cancel does not restore it (#3198).
+- Save As Version creates AND switches to the new version; reselect `base` via trigger + `version-option-base`.
+- CodeMirror list auto-continuation: append after a list line continues the list; put a blank line before an appended heading.
+
+**Added during ELITEA-4742 implementation (implementer):** `AgentDetailPage.unsaved_modal` (role=dialog), `unsaved_modal_cancel_button` (role=button "Cancel", hint `unsaved-modal-cancel-button`), `unsaved_modal_leave_button` (`alert-dialog-confirm-button`), `pick_version_option(name)` (opens VERSION dropdown + clicks, no reload). `AgentFormPage.append_instructions(text)`. Preview `h2`/`li` ScopedLocators resolve ALL headings: use list `to_contain_text([...])`, not single-element. Reload dirty: register `page.on("dialog")` then `page.evaluate("location.reload()")`; `expect.poll` is not available in this Playwright version. Spec is RED by design on #3198 (step 7).

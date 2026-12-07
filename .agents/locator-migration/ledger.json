@@ -15,7 +15,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_item_icon": {
       "file": "pages/agent_detail_page.py",
-      "line": 214,
+      "line": 235,
       "kind": "css",
       "selector": "svg",
       "suggested_testid": "agent-module-menu-item-icon-{}",
@@ -27,7 +27,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_item_info_icon": {
       "file": "pages/agent_detail_page.py",
-      "line": 209,
+      "line": 230,
       "kind": "css",
       "selector": "[data-info-tooltip]",
       "suggested_testid": "agent-module-menu-item-info-icon-{}",
@@ -39,7 +39,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_list": {
       "file": "pages/agent_detail_page.py",
-      "line": 204,
+      "line": 225,
       "kind": "role",
       "selector": "menu[name='Modules']",
       "suggested_testid": "agent-modules-menu-list",
@@ -51,7 +51,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_old_grid_header": {
       "file": "pages/agent_detail_page.py",
-      "line": 224,
+      "line": 245,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='MODULES']",
       "suggested_testid": "agent-modules-grid-header",
@@ -63,7 +63,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_old_show_all_toggle": {
       "file": "pages/agent_detail_page.py",
-      "line": 219,
+      "line": 240,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='Show all' or normalize-space(text())='Show less']",
       "suggested_testid": "agent-modules-show-all-toggle",
@@ -75,7 +75,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.open_tooltips": {
       "file": "pages/agent_detail_page.py",
-      "line": 234,
+      "line": 255,
       "kind": "role",
       "selector": "tooltip",
       "suggested_testid": "agent-open-tooltip",
@@ -83,6 +83,30 @@
       "state": "raw",
       "added": "2026-11-16",
       "updated": "2026-11-16",
+      "history": []
+    },
+    "pages/agent_detail_page.py::AgentDetailPage.unsaved_modal": {
+      "file": "pages/agent_detail_page.py",
+      "line": 88,
+      "kind": "role",
+      "selector": "dialog",
+      "suggested_testid": "unsaved-modal",
+      "description": "Unsaved-changes warning dialog (only dialog open when a VERSION switch is attempted dirty)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_detail_page.py::AgentDetailPage.unsaved_modal_cancel_button": {
+      "file": "pages/agent_detail_page.py",
+      "line": 80,
+      "kind": "role",
+      "selector": "button[name='Cancel']",
+      "suggested_testid": "unsaved-modal-cancel-button",
+      "description": "Unsaved-changes warning — \"Cancel\" (stay) button; the modal aria-hides the page behind it, so the name is unique while it is open",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
       "history": []
     },
     "pages/agent_form_page.py::AgentFormPage.at_limit_tooltip": {
@@ -2176,21 +2200,21 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1633,
-    "declared_testid": 1455,
-    "declared_non_testid": 178,
-    "non_testid_with_hint": 157,
+    "declared_total": 1636,
+    "declared_testid": 1456,
+    "declared_non_testid": 180,
+    "non_testid_with_hint": 159,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 52,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 62,
-      "testid": 1455,
+      "role": 64,
+      "testid": 1456,
       "xpath": 41
     },
-    "locator_debt": 0.109,
+    "locator_debt": 0.11,
     "unmanaged_handles": 309
   }
 }

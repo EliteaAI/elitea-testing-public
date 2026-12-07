@@ -70,6 +70,27 @@ class AgentDetailPage(AgentFormPage):
         description='"Create version" dialog — X close button'
     )
 
+    # Unsaved-changes warning (UnsavedModal.jsx) shown on a VERSION switch while the
+    # form is dirty. Only the confirm ("Leave") button carries a testid on STAGE2
+    # (release/2.0.9); Cancel and the message are ladder rungs (ELITEA-4742).
+    unsaved_modal_leave_button = LocatorDescriptor(
+        testid="alert-dialog-confirm-button",
+        description='Unsaved-changes warning — "Leave" confirm button (shared AlertDialog)',
+    )
+    unsaved_modal_cancel_button = LocatorDescriptor(
+        role="button",
+        name="Cancel",
+        exact=True,
+        suggested_testid="unsaved-modal-cancel-button",
+        description='Unsaved-changes warning — "Cancel" (stay) button; the modal aria-hides the '
+        "page behind it, so the name is unique while it is open",
+    )
+    unsaved_modal = LocatorDescriptor(
+        role="dialog",
+        suggested_testid="unsaved-modal",
+        description="Unsaved-changes warning dialog (only dialog open when a VERSION switch is attempted dirty)",
+    )
+
     # Dynamic (runtime-parameterized) testid for a VERSION-selector option,
     # keyed by version name — the same `version-option-{}` template shared
     # by every version selector consumer (skill/agent/pipeline); see also
@@ -4934,3 +4955,16 @@ class AgentDetailPage(AgentFormPage):
         expect(self.breadcrumb_parent_link).to_have_count(1, timeout=timeout)
         self.breadcrumb_parent_link.first.wait_for(state="visible", timeout=timeout)
         self.breadcrumb_parent_link.first.click(timeout=timeout)
+
+    @action("Pick a VERSION option from the dropdown (no reload, no waiting for load)")
+    def pick_version_option(self, version_name: str, timeout: int = 10000) -> None:
+        """Open the VERSION dropdown and click ``version-option-{name}``.
+
+        Unlike :meth:`select_version_by_name` this does NOT reload or wait for the
+        switch to land, so it can be used when the click is expected to raise the
+        unsaved-changes warning instead of switching (ELITEA-4742).
+        """
+        self.open_version_selector(timeout=timeout)
+        option = self.page.locator(self.VERSION_OPTION.format(version_name))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
