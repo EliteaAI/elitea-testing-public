@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "a55c8667-5114-4eec-ac7b-e38d54815340",
+  "intent": "automation",
+  "batch": "agent-instructions-default-mode",
+  "cases": [
+    "ELITEA-4741"
+  ],
+  "declaredAt": "2026-12-07T13:40:03.079Z",
+  "updatedAt": "2026-12-07T14:35:45.833Z",
+  "outcomes": {
+    "ELITEA-4741": {
+      "outcome": "blocked",
+      "at": "2026-12-07T14:35:35.918Z"
+    }
+  },
+  "closedAt": "2026-12-07T14:35:45.833Z"
+}
