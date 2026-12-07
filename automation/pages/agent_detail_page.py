@@ -4560,7 +4560,11 @@ class AgentDetailPage(AgentFormPage):
 
     @action("Select a version by name from the VERSION dropdown")
     def select_version_by_name(
-        self, version_name: str, timeout: int = 10000, attempts: int = 2
+        self,
+        version_name: str,
+        timeout: int = 10000,
+        attempts: int = 2,
+        convergence_timeout: int | None = None,
     ) -> str:
         """Explicitly select a version from the VERSION dropdown and wait
         for its data to load, returning its numeric id.
@@ -4607,6 +4611,9 @@ class AgentDetailPage(AgentFormPage):
             agree (the same three-way consistency check as documented for
             the Save As Version flow's race — see :meth:`confirm_new_version`).
 
+        ``convergence_timeout`` (ms, optional) raises the budget of the
+        convergence waits only; defaults to ``timeout`` (old behaviour).
+
         Raises:
             AssertionError: if the version-id-matches condition never
                 converges after ``attempts`` full select+reload cycles.
@@ -4615,6 +4622,11 @@ class AgentDetailPage(AgentFormPage):
                 diagnosis; only a caller-side API check can confirm it.
         """
         logger.info("Selecting version %r from the VERSION dropdown", version_name)
+
+        # The convergence wait depends on an async version-detail GET, so its
+        # budget must not shrink with the caller's short per-element timeout
+        # (slow deployed backend flake). Never below ``timeout``.
+        converge_ms = max(timeout, convergence_timeout or 0)
 
         # Shared with confirm_new_version() — see VERSION_CONVERGED_JS.
         version_id_matches_js = self.VERSION_CONVERGED_JS
@@ -4628,7 +4640,7 @@ class AgentDetailPage(AgentFormPage):
 
             try:
                 self.page.wait_for_function(
-                    version_id_matches_js, arg=version_name, timeout=timeout
+                    version_id_matches_js, arg=version_name, timeout=converge_ms
                 )
             except Exception as exc:  # noqa: BLE001 - retried below, re-raised with context above
                 last_exc = exc
@@ -4652,7 +4664,7 @@ class AgentDetailPage(AgentFormPage):
             self.page.reload(wait_until="domcontentloaded")
             try:
                 self.page.wait_for_function(
-                    version_id_matches_js, arg=version_name, timeout=timeout
+                    version_id_matches_js, arg=version_name, timeout=converge_ms
                 )
             except Exception as exc:  # noqa: BLE001 - retried below, re-raised with context above
                 last_exc = exc
