@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "857bfb37-f547-414a-af63-97bffb5b8b34",
+  "intent": "automation",
+  "batch": "elitea-4746-preview-edit-preserves-unsaved",
+  "cases": [
+    "ELITEA-4746"
+  ],
+  "declaredAt": "2026-12-07T20:04:25.901Z",
+  "updatedAt": "2026-12-07T20:15:07.682Z",
+  "outcomes": {
+    "ELITEA-4746": {
+      "outcome": "automated",
+      "at": "2026-12-07T20:15:07.640Z"
+    }
+  },
+  "closedAt": "2026-12-07T20:15:07.682Z"
+}
