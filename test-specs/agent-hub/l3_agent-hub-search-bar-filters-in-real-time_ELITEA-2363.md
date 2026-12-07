@@ -159,3 +159,14 @@ None — all 6 case steps were reached and observed live.
 ## Adjustment 2026-11-10 (#2899, class C)
 
 DEV re-checked: the #2537 CSP violation (default_entity_icons/image_14.png) is GONE. Remaining console error: `Failed to load resource: 404` for `https://dev.elitea.ai/app/application_icon/413/c204f142-95d2-4c5d-a74d-f5dbe90368a5.png` (application_icon, 2nd #2537 symptom). Console assertion stays strict, errors not filtered. Expected-result changes: none. Catalog data re-verified: categories incl. Business Analyst, agents User Story Creator (id 172) and Business Analyst (id 31) exist; no hard-coded name changes needed.
+
+---
+
+## Adjustment (Explore > Agents > Discover, card #3193, analyst pass 2026-12-07)
+
+- **Status:** ready-for-automation (adjust merged spec `test_agent_hub_search_bar_filters_in_real_time.py`). Class A, STAGE2. Only the global replacements apply to the case text; behaviour unchanged.
+- **Executed live:** on `/agents/discover` typing "story" (press_sequentially, 50ms delay) filters with no Enter/button, ~3s settle: cards "Turtle Story Generator" x2, "ChecklistWorkflow", "Checklist Workflow" (the latter two match on description - confirms server matches name OR description, keep the response-as-oracle approach); only the "Other" section heading remains. Select-all + Backspace restores 25 cards (all sections). Zero hardcoded counts.
+- **Drift:** `EXPECTED_EXAMPLE_AGENT = "User Story Creator"` is ABSENT on STAGE2 -> assert instead that >=1 name-match exists (e.g. "Turtle Story Generator") derived from the debounced response rows; `catalog-page-heading` is now `agents-page-header`; placeholder is "Search agents". The `/public_applications/prompt_lib/` GET still fires per search (existing `search_and_capture_response` works as-is via current navigate()).
+- **Handles:** `catalog-search-input`, `catalog-agent-card-{id}`, `catalog-category-heading-{slug}` (verified; unchanged vs table in 2350 adjustment).
+- **Console:** #3197 -> strict, sanctioned RED.
+- **TMS case update (proposed):** Title -> "Agents Discover — search bar filters agents in real time"; Step 1 split into (a) hover Explore -> Agents, (b) click Discover tab (expected: search bar + filter icon); step 5 example -> "(e.g., an agent whose name contains the term)"; Objective/Expected Final State: "Clear the search field and verify all agents return to the Agents Discover page."

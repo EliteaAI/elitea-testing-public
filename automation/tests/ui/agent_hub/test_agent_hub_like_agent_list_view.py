@@ -43,7 +43,7 @@ import logging
 import allure
 import pytest
 from pages.agent_hub_page import AgentHubPage
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 
 logger = logging.getLogger("elitea.tests.agents")
 
@@ -131,9 +131,10 @@ class TestAgentHubLikeAgentListView:
         agent_name: str | None = None
 
         try:
-            with allure.step("Step 1 — Navigate to Catalog"):
+            with allure.step("Step 1 — Hover Explore > Agents, click Discover"):
                 applications = agent_hub.navigate_and_capture_applications(timeout=NAVIGATION_TIMEOUT)
-                assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+                expect(agent_hub.page_heading).to_have_text("Agents")
+                expect(agent_hub.filters_button).to_be_visible()
 
             with allure.step("Step 2 — Locate an agent card currently showing 0 likes"):
                 target = agent_hub.find_zero_like_application(applications)
@@ -192,6 +193,11 @@ class TestAgentHubLikeAgentListView:
             ):
                 page.reload()
                 agent_hub.wait_for_page_load(timeout=NAVIGATION_TIMEOUT)
+                assert page.url.rstrip("/").endswith("/agents/discover"), (
+                    f"After refresh the user should still be on Agents Discover, got: {page.url!r}"
+                )
+                expect(agent_hub.page_heading).to_have_text("Agents")
+                agent_hub.expect_discover_tab_active(timeout=UI_ELEMENT_TIMEOUT)
                 # The default post-refresh view only renders the top-6 "Trending"
                 # cards by like-count descending — a freshly-liked low-count agent
                 # is not guaranteed to be among them, so re-locate via search
