@@ -33,3 +33,23 @@ def test_reload_budget_is_bounded_then_full_wait_decides():
     obj = _run(TimeoutError("always"))
     assert obj.page.reload.call_count == 2
     obj.wait_for_page_load.assert_called_once()
+
+
+def test_reload_with_recovery_reloads_then_probes_and_recovers_again():
+    obj = object.__new__(AgentDetailPage)
+    obj.page = MagicMock()
+    info = MagicMock()
+    info.wait_for.side_effect = [TimeoutError("err"), None]
+    err = MagicMock()
+    err.count.return_value = 1
+    with patch.object(AgentDetailPage, "information_section", new_callable=PropertyMock, return_value=info), \
+            patch.object(AgentDetailPage, "load_error_message", new_callable=PropertyMock, return_value=err):
+        obj.reload_with_recovery()
+    # 1 explicit reload + 1 recovery reload after the failed probe
+    assert obj.page.reload.call_count == 2
+
+
+def test_select_version_attempts_use_shared_recovery():
+    import inspect
+    src = inspect.getsource(AgentDetailPage._select_version_attempts)
+    assert "reload_with_recovery" in src and "page.reload" not in src

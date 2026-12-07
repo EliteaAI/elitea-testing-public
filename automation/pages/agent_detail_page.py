@@ -1039,6 +1039,27 @@ class AgentDetailPage(AgentFormPage):
     # Wait helpers
     # ------------------------------------------------------------------
 
+    def recover_from_load_error(self, probe_timeout: int = 5000, reloads: int = 2) -> None:
+        """Shared recovery for the terminal 'Failed to load data' screen.
+
+        Probes for the Information section; if it never appears (agent/version GET errored),
+        reloads and probes again, up to ``reloads`` times. Never raises: callers run their own
+        full-timeout wait afterwards so a real failure still fails loudly.
+        """
+        for _ in range(reloads):
+            try:
+                self.information_section.wait_for(state="visible", timeout=probe_timeout)
+                return
+            except Exception:
+                logger.warning("Agent detail did not load (error screen: %s); reloading",
+                               self.load_error_message.count() > 0)
+                self.page.reload(wait_until="domcontentloaded")
+
+    def reload_with_recovery(self) -> None:
+        """Reload the page and recover if the re-issued GETs leave the error screen."""
+        self.page.reload(wait_until="domcontentloaded")
+        self.recover_from_load_error()
+
     def wait_for_page_load_with_reload(self, probe_timeout: int = 5000, reloads: int = 2, timeout: int = 15000):
         """wait_for_page_load that recovers from a failed first agent GET.
 
@@ -1047,14 +1068,7 @@ class AgentDetailPage(AgentFormPage):
         appear within ``probe_timeout``, reload and retry up to ``reloads`` times, then fall through
         to the normal (full-timeout) wait so a real failure still fails loudly.
         """
-        for _ in range(reloads):
-            try:
-                self.information_section.wait_for(state="visible", timeout=probe_timeout)
-                break
-            except Exception:
-                logger.warning("Agent detail did not load (error screen: %s); reloading",
-                               self.load_error_message.count() > 0)
-                self.page.reload(wait_until="domcontentloaded")
+        self.recover_from_load_error(probe_timeout=probe_timeout, reloads=reloads)
         self.wait_for_page_load(timeout=timeout)
 
     def wait_for_page_load(self, timeout: int = 15000):
@@ -4690,7 +4704,7 @@ class AgentDetailPage(AgentFormPage):
             if attempt > 1:
                 # Recover from a failed/throttled version-detail load: a fresh
                 # document re-issues every GET before the option is re-clicked.
-                self.page.reload(wait_until="domcontentloaded")
+                self.reload_with_recovery()
             self.open_version_selector()
             option = self.page.locator(self.VERSION_OPTION.format(version_name))
             option.wait_for(state="visible", timeout=timeout)
@@ -4719,7 +4733,7 @@ class AgentDetailPage(AgentFormPage):
             # it clears staleness a same-page re-render cannot. Uses the SAME
             # precise wait condition (not a generic "page loaded" heuristic) to
             # avoid reading an intermediate, not-yet-hydrated paint.
-            self.page.reload(wait_until="domcontentloaded")
+            self.reload_with_recovery()
             try:
                 self.page.wait_for_function(
                     version_id_matches_js, arg=version_name, timeout=converge_ms
