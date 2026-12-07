@@ -87,7 +87,7 @@
     },
     "pages/agent_form_page.py::AgentFormPage.at_limit_tooltip": {
       "file": "pages/agent_form_page.py",
-      "line": 129,
+      "line": 174,
       "kind": "role",
       "selector": "tooltip[name='You have reached the limit of chat starters']",
       "suggested_testid": "agent-conversation-starter-limit-tooltip",
@@ -99,7 +99,7 @@
     },
     "pages/agent_form_page.py::AgentFormPage.conversation_starter_add_tooltip_wrapper": {
       "file": "pages/agent_form_page.py",
-      "line": 123,
+      "line": 168,
       "kind": "css",
       "selector": "[aria-label=\"You have reached the limit of chat starters\"]",
       "suggested_testid": "agent-conversation-starter-add-tooltip-wrapper",
@@ -111,7 +111,7 @@
     },
     "pages/agent_form_page.py::AgentFormPage.create_cancel_button": {
       "file": "pages/agent_form_page.py",
-      "line": 136,
+      "line": 181,
       "kind": "role",
       "selector": "button[name='Cancel']",
       "suggested_testid": "agent-create-cancel-button",
@@ -123,7 +123,7 @@
     },
     "pages/agent_form_page.py::AgentFormPage.create_discard_dialog_confirm": {
       "file": "pages/agent_form_page.py",
-      "line": 144,
+      "line": 189,
       "kind": "role",
       "selector": "button[name='Discard']",
       "suggested_testid": "agent-create-discard-confirm-button",
@@ -131,6 +131,126 @@
       "state": "raw",
       "added": "2026-11-25",
       "updated": "2026-11-25",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_bold": {
+      "file": "pages/agent_form_page.py",
+      "line": 85,
+      "kind": "css",
+      "selector": "strong",
+      "suggested_testid": "agent-instructions-preview-bold",
+      "description": "Rendered bold text (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_bullet_item": {
+      "file": "pages/agent_form_page.py",
+      "line": 81,
+      "kind": "css",
+      "selector": "ul > li",
+      "suggested_testid": "agent-instructions-preview-bullet-item",
+      "description": "Rendered bullet list item (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_code_block": {
+      "file": "pages/agent_form_page.py",
+      "line": 93,
+      "kind": "css",
+      "selector": "pre",
+      "suggested_testid": "agent-instructions-preview-code-block",
+      "description": "Rendered fenced code block (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_h1": {
+      "file": "pages/agent_form_page.py",
+      "line": 69,
+      "kind": "css",
+      "selector": "h1",
+      "suggested_testid": "agent-instructions-preview-h1",
+      "description": "Rendered h1 (react-markdown output under the preview testid)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_h2": {
+      "file": "pages/agent_form_page.py",
+      "line": 73,
+      "kind": "css",
+      "selector": "h2",
+      "suggested_testid": "agent-instructions-preview-h2",
+      "description": "Rendered h2 (react-markdown output under the preview testid)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_inline_code": {
+      "file": "pages/agent_form_page.py",
+      "line": 89,
+      "kind": "css",
+      "selector": "p code, li code",
+      "suggested_testid": "agent-instructions-preview-inline-code",
+      "description": "Rendered inline code span, not inside a fenced block (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_link": {
+      "file": "pages/agent_form_page.py",
+      "line": 64,
+      "kind": "css",
+      "selector": "a[href]",
+      "suggested_testid": "agent-instructions-preview-link",
+      "description": "Link in the rendered Instructions Markdown (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_ordered_item": {
+      "file": "pages/agent_form_page.py",
+      "line": 77,
+      "kind": "css",
+      "selector": "ol > li",
+      "suggested_testid": "agent-instructions-preview-ordered-item",
+      "description": "Rendered numbered list item (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_table_cell": {
+      "file": "pages/agent_form_page.py",
+      "line": 101,
+      "kind": "css",
+      "selector": "table td",
+      "suggested_testid": "agent-instructions-preview-table-cell",
+      "description": "Rendered table body cell (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.instructions_preview_table_header": {
+      "file": "pages/agent_form_page.py",
+      "line": 97,
+      "kind": "css",
+      "selector": "table th",
+      "suggested_testid": "agent-instructions-preview-table-header",
+      "description": "Rendered table header cell (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
       "history": []
     },
     "pages/agent_hub_page.py::AgentHubPage.skill_run_tooltip": {
@@ -2056,13 +2176,13 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1621,
+    "declared_total": 1631,
     "declared_testid": 1453,
-    "declared_non_testid": 168,
-    "non_testid_with_hint": 147,
+    "declared_non_testid": 178,
+    "non_testid_with_hint": 157,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 42,
+      "css": 52,
       "fallback": 20,
       "label": 2,
       "locator": 1,
@@ -2070,7 +2190,7 @@
       "testid": 1453,
       "xpath": 41
     },
-    "locator_debt": 0.1036,
+    "locator_debt": 0.1091,
     "unmanaged_handles": 309
   }
 }
