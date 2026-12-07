@@ -517,6 +517,32 @@ class SkillDetailPage(SkillFormPage):
         description='Unsaved-changes warning - "Leave" confirm button (shared AlertDialog)',
     )
 
+    # ELITEA-4747: Discard confirmation dialog (shared unsaved_modal dialog field; Cancel reuses
+    # unsaved_modal_cancel_button) + delete-version flow.
+    discard_confirm_button = ScopedLocator(
+        role="button",
+        name="Discard",
+        exact=True,
+        suggested_testid="discard-confirm-button",
+        description='"Discard" confirm button inside the discard dialog (no testid on STAGE2); scoped to the dialog',
+    )
+    delete_version_menuitem = LocatorDescriptor(
+        testid="delete-version-menuitem",
+        description="VERSION-group Delete item in the skill controls overflow menu",
+    )
+    delete_version_confirm_button = LocatorDescriptor(
+        testid="delete-confirm-button",
+        description="Confirm button of the delete-version confirmation dialog",
+    )
+
+    @action("Delete the open skill version via the menu")
+    def delete_open_version_via_menu(self, timeout: int = 10000):
+        """Overflow menu -> VERSION Delete -> confirm; waits for the confirm dialog to close."""
+        self.controls_menu_button.evaluate("el => el.click()")
+        self.delete_version_menuitem.click()
+        self.delete_version_confirm_button.click()
+        self.delete_version_confirm_button.wait_for(state="hidden", timeout=timeout)
+
     def append_instructions(self, text: str):
         """Append raw text after the existing Instructions (editor must be open): one atomic insert_text."""
         self.instructions_editor_content.click()

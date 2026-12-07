@@ -986,3 +986,10 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - After a version switch the form returns in Preview mode. Save: `PUT .../elitea_core/skill/prompt_lib/{project}/{versionId}` 200.
 - Save As Version (`skill-save-as-version-button` -> name field -> save) creates and switches to the new version.
   Full details: `test-specs/skills/lcritical_switching-preview-and-edit-preserves-unsaved-skill-changes_ELITEA-4746.md`.
+
+## Save As Version / switch / Discard with Instructions editor (ELITEA-4747, STAGE2 - live 2026-12-07)
+
+- After Save As Version (from a dirty Edit draft) Save+Discard are disabled and the section is in Preview; version switches also land in Preview. Non-base frontmatter has extra `metadata.elitea-version: <name>`.
+- Discard dialog: `role=dialog` "Warning / Are you sure you want to discard changes? / Cancel / Discard", no testids on buttons. Confirm Discard keeps Edit mode, reverts text, disables Save/Discard.
+- Delete version: `skill-controls-menu-button` -> `delete-version-menuitem` -> dialog (`delete-confirm-*` testids) -> URL moves to base version, trigger `base`. Open the selector before listing options.
+- Full AFS: `test-specs/skills/lcritical_skill-save-as-version-switch-and-discard-with-instructions-editor_ELITEA-4747.md`.
