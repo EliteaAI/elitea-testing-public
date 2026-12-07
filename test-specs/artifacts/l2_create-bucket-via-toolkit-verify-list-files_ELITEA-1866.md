@@ -138,12 +138,11 @@ which is the only design that satisfies both "the case demands these exact liter
 
 ## Test Steps
 
-1. Navigate to the Toolkits section (case step 1). Same sidebar-testid gap the ELITEA-1868 AFS
-   already documented (`SidebarBody.jsx`/`SidebarMenuItem.jsx` shared component, no testid).
-   Implement via direct URL navigation to `${BASE_URL}/toolkits/all` — same observable the
-   case's own step 1 expects.
-   - **Verify**: page shows the Toolkits list (`sidebar-create-button` visible;
-     `ToolkitsListPage.wait_for_page_load()`, existing ELITEA-1868 method).
+1. Hover on the Explore section in the left sidebar and click on 'Toolkits & Indexes' (case step 1,
+   updated 2026-12). Implemented via `ToolkitsListPage.open_via_explore_menu()`: hover
+   `sidebar-explore`, click `sidebar-explore-toolkits`, then `wait_for_page_load()`.
+   - **Verify**: page shows the Toolkits list (`toolkits-add-button` visible;
+     `ToolkitsListPage.wait_for_page_load()`).
 2. Verify the Toolkits list page is displayed showing all existing toolkits with their types
    (case step 2).
    - **Verify**: at least one `entity-card` is present (this project has pre-existing toolkits
@@ -407,7 +406,7 @@ which is the only design that satisfies both "the case demands these exact liter
 | Test Data: Bucket name = new-bucket | Literal value entered | Step 18 | `toolkit-field-bucket-input` value check | asserted |
 | Test Data: Search term = art | Literal value entered | Step 7 | `toolkit-wizard-type-search-input` value check | asserted |
 | Test Data: Tool to test = List files | Literal value selected | Step 28 | Tool combobox value === list_files | asserted |
-| Step 1: Navigate to Toolkits (sidebar) | Toolkits list displayed | Step 1 | direct nav to `/toolkits/all`, `sidebar-create-button` visible | asserted *(sidebar has no testid — pre-existing, out-of-scope gap, same as ELITEA-1868/1809)* |
+| Step 1: Navigate to Toolkits (sidebar) | Toolkits list displayed | Step 1 | Explore menu hover + `Toolkits & Indexes` click, `toolkits-add-button` visible | asserted |
 | Step 2: Verify Toolkits list shows all toolkits+types | List visible | Step 2 | `entity-card` non-empty-state check | asserted |
 | Step 3: Click "+ Toolkit" | "New Toolkit" page opens | Step 3 | URL becomes `/toolkits/create` | asserted |
 | Step 4: Verify "Choose the toolkit type" heading | Page title correct | Step 4 | URL check + live text-match | asserted *(heading itself still has no testid — optional gap carried from ELITEA-1868)* |
@@ -1487,3 +1486,33 @@ Page object: two additive Locator-returning helpers `get_tool_chips()` / `get_to
 
 **Expected-result changes:** none — every assertion keeps its meaning; Step 25 is asserted
 on the equivalent new UI. Gate: node-id green once locally (1 passed).
+
+### Adjustment 2026-12-07 — class A UI drift, Step 1 (card #3184)
+
+Case step 1 now reads "Hover on the Explore section in the left sidebar and click on 'Toolkits & Indexes'"
+(Expected: Toolkits list page displayed). Only *how* Step 1 reaches the list changed (was direct nav to
+`/toolkits/all`); no assertion or other step touched.
+
+| rung | handle | suggested_testid | provenance |
+|---|---|---|---|
+| 1 testid | `sidebar-explore` (hover trigger) | n/a | testid on STAGE2 ✓ (ExploreMenu.jsx @ release/2.0.9; confirmed by green run) |
+| 1 testid | `sidebar-explore-toolkits` ('Toolkits & Indexes') | n/a | testid on STAGE2 ✓ (same) |
+
+Page object: additive `ToolkitsListPage.open_via_explore_menu()`.
+
+Also: STAGE2 (release/2.0.9) removed the sidebar `sidebar-create-button`; the Toolkits list now renders a
+direct `toolkits-add-button` (SectionAddMenu.jsx, direct-add mode). `ToolkitsListPage.sidebar_create_button`
+was replaced by `toolkits_add_button` (same role: list-loaded marker + '+ Toolkit' click); no assertion meaning changed.
+
+| 1 testid | `toolkits-add-button` | n/a | testid on STAGE2 ✓ (SectionAddMenu.jsx @ release/2.0.9; confirmed by green run) |
+
+**Expected-result changes:** none.
+
+**Declared improvisation (seeding):** no sanctioned shape for the empty-project redirect. On STAGE2
+(release/2.0.9, `ToolkitsList.jsx`) the list navigates to `/toolkits/create` on first render when the
+project has zero toolkits, and the precondition cleanup leaves the project empty, so Step 2 ("list displayed")
+and `toolkits-add-button` were unreachable. Chose: seed ONE placeholder toolkit (`el-1866-seed-<rand>`, type
+`custom`) via `toolkit_api.create_toolkit` before Step 1, deleted in the existing `finally` with a loud
+`logger.error` on failure. Reason: keeps Step 2 reachable without changing any assertion or step meaning.
+Also: `open_via_explore_menu()` calls `dismiss_banner_if_present()` (existing BasePage helper) before the hover,
+since the platform banner intercepts pointer events on `sidebar-explore`.

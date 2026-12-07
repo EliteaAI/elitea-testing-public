@@ -88,6 +88,7 @@ Usage:
 
 import logging
 import re
+import uuid
 
 import allure
 import pytest
@@ -312,9 +313,26 @@ class TestToolkitCreationCreateBucketVerifyListFiles:
             _cleanup_stale_bucket(artifacts_page)
 
         toolkit_id = None
+        seed_toolkit_id = None
         try:
-            with allure.step("Step 1 — Navigate to the Toolkits section"):
-                toolkits_list.navigate()
+            with allure.step(
+                "Precondition — seed ONE placeholder toolkit via API so the "
+                "Toolkits list is non-empty (declared improvisation: the "
+                "list redirects to /toolkits/create on an empty project)"
+            ):
+                seed_toolkit_id = toolkit_api.create_toolkit(
+                    name=f"el-1866-seed-{uuid.uuid4().hex[:8]}",
+                    description="ELITEA-1866 placeholder; keeps the Toolkits list non-empty",
+                    toolkit_type="custom",
+                    settings={},
+                )["id"]
+                logger.info("Seeded placeholder toolkit id=%s", seed_toolkit_id)
+
+            with allure.step(
+                "Step 1 — Hover on the Explore section in the left sidebar and "
+                "click on 'Toolkits & Indexes'"
+            ):
+                toolkits_list.open_via_explore_menu()
 
             with allure.step(
                 "Step 2 — Verify the Toolkits list page is displayed "
@@ -905,5 +923,14 @@ class TestToolkitCreationCreateBucketVerifyListFiles:
                     logger.warning(
                         "Teardown: failed to delete toolkit id=%s: %s",
                         toolkit_id, exc,
+                    )
+            if seed_toolkit_id is not None:
+                try:
+                    toolkit_api.delete_toolkit(seed_toolkit_id)
+                    logger.info("Teardown: deleted seed toolkit id=%s", seed_toolkit_id)
+                except Exception as exc:
+                    logger.error(
+                        "Teardown FAILED: seed toolkit id=%s was NOT deleted "
+                        "(manual cleanup needed): %s", seed_toolkit_id, exc,
                     )
             _cleanup_stale_bucket(artifacts_page)
