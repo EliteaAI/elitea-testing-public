@@ -7387,17 +7387,17 @@
     {
       "work_item_ref": "T-agent-instructions-default-mode",
       "work_item_level": "feature",
-      "work_item_brief": "Test-automation batch: 1 TMS case(s) through analyse → implement → review → merge → gate; 0 delivered.",
+      "work_item_brief": "Test-automation batch: 1 TMS case(s) through analyse → implement → review → merge → gate; 1 delivered.",
       "maturity": "pilot",
       "sessions": 1,
-      "turns": 30,
-      "subagent_dispatches": 17,
-      "orchestrator_cost_pct": 24.3,
+      "turns": 44,
+      "subagent_dispatches": 18,
+      "orchestrator_cost_pct": 27.5,
       "tokens": {
-        "input": 146931,
-        "output": 78817,
-        "cache_read": 12694203,
-        "cache_create": 2330981
+        "input": 158182,
+        "output": 85781,
+        "cache_read": 14982112,
+        "cache_create": 2581241
       },
       "primary_model": "1_eu.anthropic.claude-sonnet-5-5",
       "models_used": [
@@ -7406,10 +7406,10 @@
       ],
       "tokens_by_model": {
         "1_eu.anthropic.claude-sonnet-5-5": {
-          "input": 146931,
-          "output": 78817,
-          "cache_read": 12694203,
-          "cache_create": 2330981
+          "input": 158182,
+          "output": 85781,
+          "cache_read": 14982112,
+          "cache_create": 2581241
         },
         "<synthetic>": {
           "input": 0,
@@ -7418,12 +7418,12 @@
           "cache_create": 0
         }
       },
-      "cost_api_equivalent_usd": 8.2,
-      "cache_read_share_pct": 26.9,
+      "cost_api_equivalent_usd": 9.13,
+      "cache_read_share_pct": 28.2,
       "scenarios_authored": 1,
-      "scenarios_automated": 0,
+      "scenarios_automated": 1,
       "scenarios_executed": 1,
-      "notes": "gate red (2x); outcomes: blocked 1. Telemetry cohort: reconstructed from .agents/automation/agent-instructions-default-mode/cost.json (v1); batch slug 'agent-instructions-default-mode'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
+      "notes": "gate green (3x); outcomes: automated 1. Telemetry cohort: reconstructed from .agents/automation/agent-instructions-default-mode/cost.json (v1); batch slug 'agent-instructions-default-mode'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
     },
     {
       "work_item_ref": "T-adjust-agent-hub-explore",

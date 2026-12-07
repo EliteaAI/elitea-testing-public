@@ -7,12 +7,12 @@
     "ELITEA-4741"
   ],
   "declaredAt": "2026-12-07T13:40:03.079Z",
-  "updatedAt": "2026-12-07T14:35:45.833Z",
+  "updatedAt": "2026-12-07T15:33:57.169Z",
   "outcomes": {
     "ELITEA-4741": {
-      "outcome": "blocked",
-      "at": "2026-12-07T14:35:35.918Z"
+      "outcome": "automated",
+      "at": "2026-12-07T15:33:57.120Z"
     }
   },
-  "closedAt": "2026-12-07T14:35:45.833Z"
+  "closedAt": "2026-12-07T15:33:57.169Z"
 }
