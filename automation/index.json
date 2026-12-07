@@ -805,6 +805,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.agents.test_agent_save_versions_discard_instructions.TestAgentSaveVersionsDiscardInstructions.test_save_as_version_switch_and_discard_with_instructions_editor",
+      "markers": [
+        "agents",
+        "p0",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4743"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/agents/ELITEA-4743_agent-save-save-as-version-and-discard-work-with-preview-edit.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.agents.test_agent_test_chat_copy_icons.TestAgentTestChatCopyIcons.test_copy_markdown_and_copy_text_icons_show_tooltip_and_toast",
       "markers": [
         "agents",
