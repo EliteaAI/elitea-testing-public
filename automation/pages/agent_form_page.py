@@ -86,6 +86,10 @@ class AgentFormPage(BasePage):
         css="strong", suggested_testid="agent-instructions-preview-bold",
         description="Rendered bold text (react-markdown output)",
     )
+    instructions_preview_inline_code = ScopedLocator(
+        css="p code, li code", suggested_testid="agent-instructions-preview-inline-code",
+        description="Rendered inline code span, not inside a fenced block (react-markdown output)",
+    )
     instructions_preview_code_block = ScopedLocator(
         css="pre", suggested_testid="agent-instructions-preview-code-block",
         description="Rendered fenced code block (react-markdown output)",
