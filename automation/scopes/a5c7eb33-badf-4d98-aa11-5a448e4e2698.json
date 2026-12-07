@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "a5c7eb33-badf-4d98-aa11-5a448e4e2698",
+  "intent": "automation",
+  "batch": "elitea-4748-viewer-instructions-readonly",
+  "cases": [
+    "ELITEA-4748"
+  ],
+  "declaredAt": "2026-12-07T20:47:41.567Z",
+  "updatedAt": "2026-12-07T20:56:48.903Z",
+  "outcomes": {
+    "ELITEA-4748": {
+      "outcome": "blocked",
+      "at": "2026-12-07T20:56:48.861Z"
+    }
+  },
+  "closedAt": "2026-12-07T20:56:48.903Z"
+}
