@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "session": "01827a4d-5742-454a-a9d3-9e1297796bfc",
+  "intent": "automation",
+  "batch": "adjust-agent-hub-explore",
+  "cases": [
+    "ELITEA-2356",
+    "ELITEA-2357",
+    "ELITEA-2358",
+    "ELITEA-2359",
+    "ELITEA-2360"
+  ],
+  "declaredAt": "2026-12-07T14:36:38.687Z",
+  "updatedAt": "2026-12-07T15:24:17.241Z",
+  "outcomes": {
+    "ELITEA-2356": {
+      "outcome": "automated",
+      "at": "2026-12-07T15:24:17.196Z"
+    },
+    "ELITEA-2357": {
+      "outcome": "automated",
+      "at": "2026-12-07T15:24:17.196Z"
+    },
+    "ELITEA-2358": {
+      "outcome": "automated",
+      "at": "2026-12-07T15:24:17.196Z"
+    },
+    "ELITEA-2359": {
+      "outcome": "automated",
+      "at": "2026-12-07T15:24:17.196Z"
+    },
+    "ELITEA-2360": {
+      "outcome": "automated",
+      "at": "2026-12-07T15:24:17.196Z"
+    }
+  },
+  "closedAt": "2026-12-07T15:24:17.241Z"
+}
