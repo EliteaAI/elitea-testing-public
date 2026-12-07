@@ -514,6 +514,11 @@ class AgentDetailPage(AgentFormPage):
     actions_menu_button = LocatorDescriptor(testid="agent-actions-menu-button")
     actions_menu = LocatorDescriptor(testid="agent-actions-menu")
     delete_agent_menuitem = LocatorDescriptor(testid="delete-agent-menuitem")
+    # VERSION-group "Delete" item + its confirmation dialog (ELITEA-4743; same shared testids as the
+    # pipeline page). Delete is disabled on "base".
+    delete_version_menuitem = LocatorDescriptor(testid="delete-version-menuitem")
+    delete_version_confirm_dialog = LocatorDescriptor(testid="delete-confirm-dialog")
+    delete_version_confirm_button = LocatorDescriptor(testid="delete-confirm-button")
     # VERSION-group "Export" menuitem (ELITEA-1794 testid-only rework — added
     # via add-data-testid to ExportApplicationButton.jsx's
     # useExportApplicationMenu(); see EliteaUI draft PR #549).
@@ -4235,6 +4240,16 @@ class AgentDetailPage(AgentFormPage):
         logger.info("Opening actions menu")
         self.actions_menu_button.evaluate("el => el.click()")
         self.actions_menu.wait_for(state="visible", timeout=5000)
+
+    @action("Delete the open agent version via the menu")
+    def delete_open_version_via_menu(self, timeout: int = 10000):
+        """Three-dot menu -> VERSION-group Delete -> confirm; waits for the dialog to close."""
+        logger.info("Deleting the open version via the menu")
+        self.open_actions_menu()
+        self.delete_version_menuitem.click()
+        self.delete_version_confirm_dialog.wait_for(state="visible", timeout=timeout)
+        self.delete_version_confirm_button.click()
+        self.delete_version_confirm_dialog.wait_for(state="hidden", timeout=timeout)
 
     @action("Delete agent")
     def delete_agent_via_menu(self, timeout: int = 10000):
