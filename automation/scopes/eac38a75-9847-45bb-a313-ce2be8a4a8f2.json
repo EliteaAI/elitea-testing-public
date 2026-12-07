@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "eac38a75-9847-45bb-a313-ce2be8a4a8f2",
+  "intent": "automation",
+  "batch": "elitea-4743-agent-save-versions",
+  "cases": [
+    "ELITEA-4743"
+  ],
+  "declaredAt": "2026-12-07T17:41:53.806Z",
+  "updatedAt": "2026-12-07T18:35:56.570Z",
+  "outcomes": {
+    "ELITEA-4743": {
+      "outcome": "automated",
+      "at": "2026-12-07T18:35:38.167Z"
+    }
+  },
+  "closedAt": "2026-12-07T18:35:56.570Z"
+}
