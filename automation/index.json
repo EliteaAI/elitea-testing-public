@@ -635,6 +635,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.agents.test_agent_instructions_unsaved_draft.TestAgentInstructionsUnsavedDraft.test_switching_preview_and_edit_preserves_unsaved_changes",
+      "markers": [
+        "agents",
+        "p0",
+        "regression",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4742"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/agents/ELITEA-4742_switching-preview-and-edit-preserves-unsaved-agent-changes.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.agents.test_agent_modules_attachments_switch.test_attachments_module_switch_controls_chat_attach",
       "markers": [
         "agents",
