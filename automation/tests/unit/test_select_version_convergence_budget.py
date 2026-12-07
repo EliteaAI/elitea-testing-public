@@ -26,3 +26,22 @@ def test_default_behaviour_unchanged():
     obj = _page_obj()
     obj.select_version_by_name("v", timeout=10_000)
     assert _convergence_timeouts(obj) == [10_000, 10_000]
+
+
+def test_failed_convergence_reloads_to_reissue_detail_get_then_recovers():
+    obj = _page_obj()
+    # attempt 1: pre-reload wait times out (throttled GET); attempt 2 converges.
+    obj.page.wait_for_function.side_effect = [TimeoutError("429"), None, None]
+    assert obj.select_version_by_name("v", attempts=3) == "42"
+    # attempt 2 starts with a reload (re-issues the GET), plus the belt-and-braces one.
+    assert obj.page.reload.call_count == 2
+    obj.page.remove_listener.assert_called_once()
+
+
+def test_exhausted_attempts_report_failed_responses():
+    import pytest
+
+    obj = _page_obj()
+    obj.page.wait_for_function.side_effect = TimeoutError("never")
+    with pytest.raises(AssertionError, match="failed responses seen"):
+        obj.select_version_by_name("v", attempts=2)

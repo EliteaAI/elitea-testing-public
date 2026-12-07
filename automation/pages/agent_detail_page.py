@@ -4628,11 +4628,44 @@ class AgentDetailPage(AgentFormPage):
         # (slow deployed backend flake). Never below ``timeout``.
         converge_ms = max(timeout, convergence_timeout or 0)
 
-        # Shared with confirm_new_version() — see VERSION_CONVERGED_JS.
-        version_id_matches_js = self.VERSION_CONVERGED_JS
+        # Throttled/failed version-detail GETs (HTTP 429/5xx) never recover
+        # inside one wait: record them so the failure names the status, and
+        # reload between attempts so the GET is re-issued (not just re-awaited).
+        bad_responses: list[str] = []
 
+        def _on_response(resp) -> None:
+            try:
+                if resp.status >= 400 and "/applications/" in resp.url:
+                    bad_responses.append(f"{resp.status} {resp.url}")
+            except Exception:  # noqa: BLE001 - diagnostics only
+                pass
+
+        self.page.on("response", _on_response)
+        try:
+            return self._select_version_attempts(
+                version_name, timeout, attempts, converge_ms, bad_responses
+            )
+        finally:
+            try:
+                self.page.remove_listener("response", _on_response)
+            except Exception:  # noqa: BLE001 - page may be closed
+                pass
+
+    def _select_version_attempts(
+        self,
+        version_name: str,
+        timeout: int,
+        attempts: int,
+        converge_ms: int,
+        bad_responses: list[str],
+    ) -> str:
+        version_id_matches_js = self.VERSION_CONVERGED_JS
         last_exc: Exception | None = None
         for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                # Recover from a failed/throttled version-detail load: a fresh
+                # document re-issues every GET before the option is re-clicked.
+                self.page.reload(wait_until="domcontentloaded")
             self.open_version_selector()
             option = self.page.locator(self.VERSION_OPTION.format(version_name))
             option.wait_for(state="visible", timeout=timeout)
@@ -4688,7 +4721,8 @@ class AgentDetailPage(AgentFormPage):
             f"URL never converged on {version_name!r} after {attempts} full "
             f"select+reload attempts (suspected issue #614 client-side "
             f"status staleness — caller must independently confirm via the "
-            f"API before treating this as the known defect) — last error: "
+            f"API before treating this as the known defect) — failed "
+            f"responses seen: {bad_responses or 'none'} — last error: "
             f"{last_exc}"
         )
 

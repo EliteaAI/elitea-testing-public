@@ -100,12 +100,16 @@ class TestAgentSaveVersionsDiscardInstructions:
                 expect(form.instructions_input).to_contain_text(VERSION_MARKER, timeout=UI_ELEMENT_TIMEOUT)
 
             with allure.step("Step 2 — Select base: no VERSION-MARKER in Preview or Edit"):
-                detail.select_version_by_name("base", timeout=UI_ELEMENT_TIMEOUT, convergence_timeout=NAVIGATION_TIMEOUT)
+                detail.select_version_by_name(
+                    "base", timeout=UI_ELEMENT_TIMEOUT, convergence_timeout=NAVIGATION_TIMEOUT, attempts=4
+                )
                 assert detail.get_version_selector_value() == "base"
                 _check_both_modes(form, has_marker=False)
 
             with allure.step("Step 3 — Select regression-version: VERSION-MARKER in Preview and Edit, nothing else"):
-                detail.select_version_by_name(VERSION_NAME, timeout=UI_ELEMENT_TIMEOUT, convergence_timeout=NAVIGATION_TIMEOUT)
+                detail.select_version_by_name(
+                    VERSION_NAME, timeout=UI_ELEMENT_TIMEOUT, convergence_timeout=NAVIGATION_TIMEOUT, attempts=4
+                )
                 assert detail.get_version_selector_value() == VERSION_NAME
                 _check_both_modes(form, has_marker=True)
 
