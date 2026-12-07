@@ -2029,6 +2029,78 @@
       "updated": "2026-11-11",
       "history": []
     },
+    "pages/skill_form_page.py::SkillFormPage.instructions_char_counter": {
+      "file": "pages/skill_form_page.py",
+      "line": 76,
+      "kind": "xpath",
+      "selector": "//*[text()[contains(., 'characters left')]]",
+      "suggested_testid": "skill-instructions-char-counter-text",
+      "description": "Instructions 'N characters left' counter (CreateSkillForm.jsx bodySmall Typography, no testid; rungs 1-4 failed: bare text element without role/label, only MUI css-* classes)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/skill_form_page.py::SkillFormPage.preview_bold": {
+      "file": "pages/skill_form_page.py",
+      "line": 96,
+      "kind": "css",
+      "selector": "strong",
+      "suggested_testid": "skill-instructions-preview-bold",
+      "description": "Rendered bold text (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/skill_form_page.py::SkillFormPage.preview_bullet_item": {
+      "file": "pages/skill_form_page.py",
+      "line": 92,
+      "kind": "css",
+      "selector": "ul > li",
+      "suggested_testid": "skill-instructions-preview-bullet-item",
+      "description": "Rendered bullet list item (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/skill_form_page.py::SkillFormPage.preview_h1": {
+      "file": "pages/skill_form_page.py",
+      "line": 84,
+      "kind": "css",
+      "selector": "h1",
+      "suggested_testid": "skill-instructions-preview-h1",
+      "description": "Rendered h1 (react-markdown output under the preview testid)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/skill_form_page.py::SkillFormPage.preview_inline_code": {
+      "file": "pages/skill_form_page.py",
+      "line": 100,
+      "kind": "css",
+      "selector": "code",
+      "suggested_testid": "skill-instructions-preview-inline-code",
+      "description": "Rendered inline code (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/skill_form_page.py::SkillFormPage.preview_ordered_item": {
+      "file": "pages/skill_form_page.py",
+      "line": 88,
+      "kind": "css",
+      "selector": "ol > li",
+      "suggested_testid": "skill-instructions-preview-ordered-item",
+      "description": "Rendered numbered list item (react-markdown output)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
     "pages/skills_list_page.py::SkillsListPage.ROW_ACTION_BUTTON": {
       "file": "pages/skills_list_page.py",
       "line": 242,
@@ -2224,21 +2296,21 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1641,
-    "declared_testid": 1459,
-    "declared_non_testid": 182,
-    "non_testid_with_hint": 161,
+    "declared_total": 1649,
+    "declared_testid": 1461,
+    "declared_non_testid": 188,
+    "non_testid_with_hint": 167,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 52,
+      "css": 57,
       "fallback": 20,
       "label": 2,
       "locator": 1,
       "role": 65,
-      "testid": 1459,
-      "xpath": 42
+      "testid": 1461,
+      "xpath": 43
     },
-    "locator_debt": 0.1109,
+    "locator_debt": 0.114,
     "unmanaged_handles": 309
   }
 }
