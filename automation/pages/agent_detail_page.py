@@ -85,6 +85,13 @@ class AgentDetailPage(AgentFormPage):
         description='Unsaved-changes warning — "Cancel" (stay) button; the modal aria-hides the '
         "page behind it, so the name is unique while it is open",
     )
+    load_error_message = LocatorDescriptor(
+        xpath='//*[contains(normalize-space(.), "Failed to load data")]',
+        suggested_testid="agent-edit-load-error-message",
+        description="AgentEditTab error screen ('Failed to load data! Please try refreshing the page.') "
+        "rendered when the agent query errors; plain text with no role/label/testid (rungs 1-4 failed). "
+        "Terminal until the page is reloaded.",
+    )
     unsaved_modal = LocatorDescriptor(
         role="dialog",
         suggested_testid="unsaved-modal",
@@ -834,7 +841,7 @@ class AgentDetailPage(AgentFormPage):
             agent_id: The numeric agent ID.
         """
         super(AgentDetailPage, self).navigate(f"/agents/all/{agent_id}?viewMode=owner")
-        self.wait_for_page_load()
+        self.wait_for_page_load_with_reload()
         logger.info("Navigated to agent %d and page loaded", agent_id)
 
     # ------------------------------------------------------------------
@@ -1031,6 +1038,24 @@ class AgentDetailPage(AgentFormPage):
     # ------------------------------------------------------------------
     # Wait helpers
     # ------------------------------------------------------------------
+
+    def wait_for_page_load_with_reload(self, probe_timeout: int = 5000, reloads: int = 2, timeout: int = 15000):
+        """wait_for_page_load that recovers from a failed first agent GET.
+
+        AgentEditTab renders a terminal 'Failed to load data' screen when the agent query errors
+        (throttled/loaded backend); only a reload clears it. If the Information section does not
+        appear within ``probe_timeout``, reload and retry up to ``reloads`` times, then fall through
+        to the normal (full-timeout) wait so a real failure still fails loudly.
+        """
+        for _ in range(reloads):
+            try:
+                self.information_section.wait_for(state="visible", timeout=probe_timeout)
+                break
+            except Exception:
+                logger.warning("Agent detail did not load (error screen: %s); reloading",
+                               self.load_error_message.count() > 0)
+                self.page.reload(wait_until="domcontentloaded")
+        self.wait_for_page_load(timeout=timeout)
 
     def wait_for_page_load(self, timeout: int = 15000):
         """Wait for the agent detail/edit page to fully load.
