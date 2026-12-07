@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "batch": "elitea-4743-agent-save-versions",
+ "generatedAt": "2026-12-07T18:35:40.242Z",
+ "sources": {
+  "window": {
+   "start": "2026-12-06T17:41:53.806Z",
+   "end": "2026-12-08T18:35:38.214Z",
+   "source": "scopes"
+  },
+  "sessions": 1,
+  "sessionIds": [
+   "claude:eac38a75-9847-45bb-a313-ce2be8a4a8f2"
+  ],
+  "hosts": [
+   "claude"
+  ],
+  "users": [
+   "automation-factory"
+  ],
+  "costSources": [
+   "ccusage-metered"
+  ],
+  "models": [
+   "1_eu.anthropic.claude-sonnet-5-5",
+   "<synthetic>"
+  ]
+ },
+ "totals": {
+  "costUsd": 10.76,
+  "tokens": 21442093,
+  "tokensSplit": {
+   "input": 192326,
+   "output": 91824,
+   "cacheRead": 18101124,
+   "cacheWrite": 3056819
+  },
+  "tokensByModel": {
+   "1_eu.anthropic.claude-sonnet-5-5": {
+    "input": 192326,
+    "output": 91824,
+    "cacheRead": 18101124,
+    "cacheWrite": 3056819
+   },
+   "<synthetic>": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  "activeMin": 89,
+  "dispatches": 22,
+  "sessions": 1,
+  "turns": 36,
+  "toolCalls": 182,
+  "toolErrors": 10,
+  "skills": []
+ },
+ "byRole": {
+  "qa-engineer": {
+   "costUsd": 1.71,
+   "tokens": 3026677,
+   "tok": {
+    "input": 35563,
+    "output": 18431,
+    "cacheRead": 2492121,
+    "cacheWrite": 480562
+   },
+   "activeMin": 7,
+   "dispatches": 5,
+   "toolCalls": 26,
+   "toolErrors": 0
+  },
+  "test-automation-engineer": {
+   "costUsd": 6.61,
+   "tokens": 13777349,
+   "tok": {
+    "input": 131286,
+    "output": 58822,
+    "cacheRead": 11752611,
+    "cacheWrite": 1834630
+   },
+   "activeMin": 28,
+   "dispatches": 17,
+   "toolCalls": 118,
+   "toolErrors": 9
+  },
+  "test-automation-lead": {
+   "costUsd": 2.44,
+   "tokens": 4638067,
+   "tok": {
+    "input": 25477,
+    "output": 14571,
+    "cacheRead": 3856392,
+    "cacheWrite": 741627
+   },
+   "activeMin": 54,
+   "dispatches": 0,
+   "toolCalls": 38,
+   "toolErrors": 1
+  }
+ },
+ "overhead": {
+  "note": "batch-level work (lead thread, triage, gate, report) — shown once, never smeared into per-case rows",
+  "costUsd": 5.42,
+  "sharePct": 50,
+  "lead": {
+   "costUsd": 2.44,
+   "tokens": 4638067,
+   "tok": {
+    "input": 25477,
+    "output": 14571,
+    "cacheRead": 3856392,
+    "cacheWrite": 741627
+   },
+   "activeMin": 54,
+   "dispatches": 0,
+   "toolCalls": 38,
+   "toolErrors": 1
+  },
+  "stages": {
+   "costUsd": 2.98,
+   "tokens": 5999127,
+   "tok": {
+    "input": 61398,
+    "output": 29300,
+    "cacheRead": 5084264,
+    "cacheWrite": 824165
+   },
+   "activeMin": 8,
+   "dispatches": 9,
+   "toolCalls": 53,
+   "toolErrors": 5
+  },
+  "byStage": {
+   "triage": {
+    "costUsd": 0.33,
+    "tokens": 334870,
+    "tok": {
+     "input": 8880,
+     "output": 683,
+     "cacheRead": 213290,
+     "cacheWrite": 112017
+    },
+    "activeMin": 0,
+    "dispatches": 2,
+    "toolCalls": 3,
+    "toolErrors": 0
+   },
+   "gate": {
+    "costUsd": 0.43,
+    "tokens": 951075,
+    "tok": {
+     "input": 8755,
+     "output": 2795,
+     "cacheRead": 818570,
+     "cacheWrite": 120955
+    },
+    "activeMin": 2,
+    "dispatches": 1,
+    "toolCalls": 8,
+    "toolErrors": 0
+   },
+   "report": {
+    "costUsd": 0.4,
+    "tokens": 473409,
+    "tok": {
+     "input": 8741,
+     "output": 4714,
+     "cacheRead": 340433,
+     "cacheWrite": 119521
+    },
+    "activeMin": 1,
+    "dispatches": 2,
+    "toolCalls": 5,
+    "toolErrors": 1
+   },
+   "other": {
+    "costUsd": 1.83,
+    "tokens": 4239773,
+    "tok": {
+     "input": 35022,
+     "output": 21108,
+     "cacheRead": 3711971,
+     "cacheWrite": 471672
+    },
+    "activeMin": 5,
+    "dispatches": 4,
+    "toolCalls": 37,
+    "toolErrors": 4
+   }
+  }
+ },
+ "outcomes": {
+  "automated": 1
+ },
+ "delivered": 1,
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "note": "lead strict gate, 3 separate runs --reruns 0 on STAGE2, trunk fbe64ed7; earlier reds (2/3 at 6d2cba65 = load-error race, fixed by reload recovery) recorded in gate-runs.jsonl"
+ },
+ "records": {
+  "note": "script-authored gate verdicts (gate-runs.jsonl) + declared session outcomes (work-scope) vs the receipt — drift means report.json needs a write-back, records never overwrite it",
+  "gateRuns": {
+   "count": 3,
+   "latest": {
+    "at": null,
+    "consecutiveGreen": 0
+   }
+  },
+  "declaredOutcomes": {
+   "ELITEA-4743": "automated"
+  },
+  "gateDrift": {
+   "receipt": "green",
+   "at": null
+  }
+ },
+ "cases": [
+  {
+   "id": "ELITEA-4743",
+   "outcome": "automated",
+   "findings": 7,
+   "direct": {
+    "costUsd": 5.33,
+    "tokens": 10804899,
+    "tok": {
+     "input": 105451,
+     "output": 47953,
+     "cacheRead": 9160468,
+     "cacheWrite": 1491027
+    },
+    "activeMin": 27,
+    "dispatches": 13,
+    "fixRounds": 0,
+    "toolCalls": 91,
+    "toolErrors": 4
+   },
+   "loaded": {
+    "costUsd": 10.75,
+    "tokens": 21442093,
+    "activeMin": 89
+   }
+  }
+ ],
+ "stats": {
+  "note": "direct = per-case measured values only; loaded = direct + even overhead share (allocation, not measurement)",
+  "directCostUsd": {
+   "avg": 5.33,
+   "median": 5.33,
+   "min": 5.33,
+   "max": 5.33,
+   "n": 1
+  },
+  "directTokens": {
+   "avg": 10804899,
+   "median": 10804899,
+   "min": 10804899,
+   "max": 10804899,
+   "n": 1
+  },
+  "directActiveMin": {
+   "avg": 27,
+   "median": 27,
+   "min": 27,
+   "max": 27,
+   "n": 1
+  },
+  "loadedCostUsd": {
+   "avg": 10.75,
+   "median": 10.75,
+   "min": 10.75,
+   "max": 10.75,
+   "n": 1
+  },
+  "loadedActiveMin": {
+   "avg": 89,
+   "median": 89,
+   "min": 89,
+   "max": 89,
+   "n": 1
+  }
+ },
+ "averages": {
+  "totalPerDelivered": {
+   "costUsd": 10.76,
+   "note": "whole batch incl. overhead ÷ delivered (delivered/defect-found; legacy automated/merged-sanctioned-red)"
+  },
+  "directPerCase": {
+   "costUsd": 5.33,
+   "note": "avg direct spend of an attributed case — excludes batch overhead"
+  }
+ },
+ "coverage": {
+  "casesAttributed": 1,
+  "casesUnattributed": [],
+  "note": "unattributed = no dispatch label named this id in any matched session (interrupted capture, or work not yet swept)"
+ }
+}

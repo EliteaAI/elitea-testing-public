@@ -13,9 +13,21 @@
       "updated": "2026-12-04",
       "history": []
     },
+    "pages/agent_detail_page.py::AgentDetailPage.load_error_message": {
+      "file": "pages/agent_detail_page.py",
+      "line": 88,
+      "kind": "xpath",
+      "selector": "//*[contains(normalize-space(.), \"Failed to load data\")]",
+      "suggested_testid": "agent-edit-load-error-message",
+      "description": "AgentEditTab error screen ('Failed to load data! Please try refreshing the page.') rendered when the agent query errors; plain text with no role/label/testid (rungs 1-4 failed). Terminal until the page is reloaded.",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_item_icon": {
       "file": "pages/agent_detail_page.py",
-      "line": 235,
+      "line": 242,
       "kind": "css",
       "selector": "svg",
       "suggested_testid": "agent-module-menu-item-icon-{}",
@@ -27,7 +39,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_item_info_icon": {
       "file": "pages/agent_detail_page.py",
-      "line": 230,
+      "line": 237,
       "kind": "css",
       "selector": "[data-info-tooltip]",
       "suggested_testid": "agent-module-menu-item-info-icon-{}",
@@ -39,7 +51,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_list": {
       "file": "pages/agent_detail_page.py",
-      "line": 225,
+      "line": 232,
       "kind": "role",
       "selector": "menu[name='Modules']",
       "suggested_testid": "agent-modules-menu-list",
@@ -51,7 +63,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_old_grid_header": {
       "file": "pages/agent_detail_page.py",
-      "line": 245,
+      "line": 252,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='MODULES']",
       "suggested_testid": "agent-modules-grid-header",
@@ -63,7 +75,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.modules_old_show_all_toggle": {
       "file": "pages/agent_detail_page.py",
-      "line": 240,
+      "line": 247,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='Show all' or normalize-space(text())='Show less']",
       "suggested_testid": "agent-modules-show-all-toggle",
@@ -75,7 +87,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.open_tooltips": {
       "file": "pages/agent_detail_page.py",
-      "line": 255,
+      "line": 262,
       "kind": "role",
       "selector": "tooltip",
       "suggested_testid": "agent-open-tooltip",
@@ -87,7 +99,7 @@
     },
     "pages/agent_detail_page.py::AgentDetailPage.unsaved_modal": {
       "file": "pages/agent_detail_page.py",
-      "line": 88,
+      "line": 95,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "unsaved-modal",
@@ -155,6 +167,18 @@
       "state": "raw",
       "added": "2026-11-25",
       "updated": "2026-11-25",
+      "history": []
+    },
+    "pages/agent_form_page.py::AgentFormPage.discard_confirm_cancel_button": {
+      "file": "pages/agent_form_page.py",
+      "line": 284,
+      "kind": "role",
+      "selector": "button[name='Cancel']",
+      "suggested_testid": "discard-confirm-cancel-button",
+      "description": "Cancel button inside the discard confirmation modal (resolve .within(discard_confirm_modal))",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
       "history": []
     },
     "pages/agent_form_page.py::AgentFormPage.instructions_preview_bold": {
@@ -2200,21 +2224,21 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1636,
-    "declared_testid": 1456,
-    "declared_non_testid": 180,
-    "non_testid_with_hint": 159,
+    "declared_total": 1641,
+    "declared_testid": 1459,
+    "declared_non_testid": 182,
+    "non_testid_with_hint": 161,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 52,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 64,
-      "testid": 1456,
-      "xpath": 41
+      "role": 65,
+      "testid": 1459,
+      "xpath": 42
     },
-    "locator_debt": 0.11,
+    "locator_debt": 0.1109,
     "unmanaged_handles": 309
   }
 }
