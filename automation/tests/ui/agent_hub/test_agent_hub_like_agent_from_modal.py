@@ -85,16 +85,16 @@ class TestAgentHubLikeAgentFromModal:
         # assertion).  This case just exercises the like-interaction
         # mechanics inside the modal (AFS § Test Data).
         AGENT_NAME = "Business Analyst"
-        APPLICATION_ID = 31  # Business Analyst application id (AFS § Test Data)
 
-        with allure.step("Step 1 — Navigate to Catalog"):
+        with allure.step("Step 1 — Hover over Explore in the left sidebar, select Agents and click the Discover tab"):
             agent_hub.navigate()
-            assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+            assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
         with allure.step(f"Step 2 — Click on the {AGENT_NAME!r} agent card to open the detail modal"):
-            assert agent_hub.get_agent_card(AGENT_NAME).first.is_visible(), (
-                f"Agent card {AGENT_NAME!r} should be visible on the Catalog page"
-            )
+            agent_hub.wait_for_agent_card(AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
+            # Application ids differ per env — read it from the card's own testid (catalog-agent-card-<id>).
+            card_testid = agent_hub.get_agent_card(AGENT_NAME).first.get_attribute("data-testid") or ""
+            APPLICATION_ID = int(card_testid.rsplit("-", 1)[-1])
             agent_hub.open_agent_by_name(AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
 
         with allure.step("Step 3 — Locate and verify the like button in the modal header"):

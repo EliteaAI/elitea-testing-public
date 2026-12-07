@@ -28,7 +28,7 @@ pytestmark = [pytest.mark.ui, pytest.mark.agents, pytest.mark.regression, pytest
 UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
 
-CATALOG_AGENT_NAME = "User Story Creator"
+CATALOG_AGENT_NAME = "Prompt creator engineer"
 
 
 class TestAgentHubCloseAgentDetailModal:
@@ -60,9 +60,9 @@ class TestAgentHubCloseAgentDetailModal:
         failed_responses: list[int] = []
         page.on("response", lambda resp: failed_responses.append(resp.status) if resp.status >= 400 else None)
 
-        with allure.step("Step 1 — Navigate to Catalog"):
+        with allure.step("Step 1 — Hover over Explore in the left sidebar, select Agents and click the Discover tab"):
             agent_hub.navigate()
-            assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+            assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
         with allure.step(f"Step 2 — Click on the {CATALOG_AGENT_NAME!r} agent card to open the detail modal"):
             # Catalog list loads asynchronously (bulk agents fetch can be rate-limited on DEV);
@@ -90,21 +90,24 @@ class TestAgentHubCloseAgentDetailModal:
             if console_errors:
                 soft_failures.append(f"Unexpected console errors during modal close: {console_errors}")
 
-        with allure.step("Step 6 — Verify the user remains on the Catalog list view"):
+        with allure.step("Step 6 — Verify the user is still on Explore > Agents > Discover"):
             # URL should still be /elitea-catalog
-            assert page.url.endswith("/elitea-catalog"), (
-                f"Page URL should remain /elitea-catalog after modal close, got: {page.url}"
+            assert page.url.endswith("/agents/discover"), (
+                f"Page URL should remain /agents/discover after modal close, got: {page.url}"
+            )
+            assert agent_hub.discover_tab.get_attribute("aria-pressed") == "true", (
+                "Discover tab should remain the active tab after modal close"
             )
             # Catalog page heading should still be visible
             assert agent_hub.page_heading.is_visible(timeout=UI_ELEMENT_TIMEOUT), (
-                "Catalog page heading should remain visible after modal close"
+                "Agents page header should remain visible after modal close"
             )
             # Agent cards should still be rendered
             initial_card_count = agent_hub.get_agent_card_count()
             assert initial_card_count > 0, "Agent cards should remain visible in the Catalog after modal close"
 
         with allure.step("Side-channel check — zero console errors, zero 4xx/5xx"):
-            # Known defect: #2537 — stays red (sanctioned RED); assertions strict, errors not filtered.
+            # Known defect: #2537 (closed) / #3197 (STAGE2 CSP regression) — stays red (sanctioned RED); assertions strict, errors not filtered.
             assert not console_errors, f"Unexpected console errors: {console_errors} (earlier: {soft_failures})"
             assert not failed_responses, f"Unexpected 4xx/5xx responses: {failed_responses}"
             console_errors.stop()
