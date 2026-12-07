@@ -1,0 +1,74 @@
+{
+  "batch": "elitea-4743-agent-save-versions",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-4743-agent-save-versions",
+  "gate": {
+    "verdict": "red",
+    "runs": 1,
+    "seconds": [
+      28.7,
+      47.4
+    ],
+    "failures": [
+      {
+        "spec": "tests/ui/agents/test_agent_save_versions_discard_instructions.py::TestAgentSaveVersionsDiscardInstructions::test_save_as_version_switch_and_discard_with_instructions_editor",
+        "signature": "Run 2 of 3 (run 1 passed): AssertionError from AgentDetailPage.select_version_by_name (agent_detail_page.py:4674), called at spec line 108. The VERSION trigger/Information-panel id/URL never converged on 'regression-version' after 2 full select+reload attempts. The message says this is suspected issue #614 client-side status staleness. Last error: Page.wait_for_function Timeout 10000ms exceeded. T… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+        "case_ids": [
+          "ELITEA-4743"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "ELITEA-4743",
+      "outcome": "blocked",
+      "note": "gate red: Run 2 of 3 (run 1 passed): AssertionError from AgentDetailPage.select_version_by_name (agent_detail_page.py:4674), called at spec line 108. The VERSION trigger/Information-panel id/URL never converged",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "ruff is not installed in the repo .venv, so the lint step could not run. The build was not blocked."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff for all 7 steps and the Expected Final State: every Coverage-Map row has a real assertion at its own step. Step 1 asserts the version name in the selector and VERSION-MARKER in the editor. Steps 2 and 3 run _check_both_modes (Preview and Edit, marker present or absent, base text always present, no DISCARD-MARKER). Step 4 asserts the dialog text. Step 5 asserts the d… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/agents/test_agent_save_versions_discard_instructions.py"
+        },
+        {
+          "kind": "note",
+          "note": "Masking hunt: no skip, xfail, test.fail or soft-assert, and no weakened assertions. Reads of the Discard revert use expect(...).not_to_contain_text first, so they wait for the async revert (matches the committed memory note). Cleanup is in a finally block and is best-effort only, which is fine. Setup uses a per-run API agent instead of the literal 'Regression Instructions Agent', which is a sound … [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical grep over `git diff main...branch -- automation/pages automation/tests` returned 0 hits (no get_by_*, .locator(, .nth(, locator=, fallback=). New declarations: delete_version_menuitem, delete_version_confirm_dialog and delete_version_confirm_button are testid rung. discard_confirm_cancel_button is role+name with suggested_testid='discard-confirm-cancel-button', scoped via .withi… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/agent_form_page.py:284"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: @pytest.mark.tms('ELITEA-4743') plus @allure.issue pointing at the case file ELITEA-4743_agent-save-save-as-version-and-discard-work-with-preview-edit.md, which exists in the TMS clone with the same id. Both are on the one test, so scope matches. I did not run tms_backwrite.py check (static review); the implementer's pasted line is their evidence. Steps are wrapped in allure.s… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: delete_version_confirm_dialog and delete_version_confirm_button duplicate the testids that other pages declare. That is consistent with the repo's one-class-per-page pattern, so it is not blocking. The AFS Handles Reference says to grep before adding, and the diff is consistent with having done so, because no equivalent field existed on AgentDetailPage.",
+          "ref": "automation/pages/agent_detail_page.py:519"
+        },
+        {
+          "kind": "note",
+          "note": "AFS fidelity: the AFS matches the case. It records the observed behaviour that a version switch can land the section in Preview, and the test handles this by calling click_edit_mode and click_preview_mode explicitly and asserting the mode each time. The AFS names STAGE2 as the explored environment. The gate should run on whatever the target env actually is. The AFS makes no covered-by claims, so t… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "test-specs/agents/lcritical_agent-save-save-as-version-discard-with-instructions-editor_ELITEA-4743.md"
+        }
+      ],
+      "afs": "test-specs/agents/lcritical_agent-save-save-as-version-discard-with-instructions-editor_ELITEA-4743.md",
+      "branch": "tests/elitea-4743-agent-save-versions-discard",
+      "pr": 3200
+    }
+  ],
+  "totals": {
+    "blocked": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
