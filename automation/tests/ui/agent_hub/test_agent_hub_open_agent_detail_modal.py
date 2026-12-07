@@ -73,6 +73,10 @@ class TestAgentHubOpenAgentDetailModal:
         "https://github.com/EliteaAI/elitea-testing-public/issues/2537",
         "Known defect — application_icon 404s (the default-icon CSP violation seen earlier is gone on DEV as of 2026-11-10) (console errors)",
     )
+    @allure.issue(
+        "https://github.com/EliteaAI/elitea-testing-public/issues/3197",
+        "Known defect — default icons blocked by CSP on STAGE2 (console errors)",
+    )
     @pytest.mark.p2
     def test_agent_hub_open_agent_detail_modal(self, page: Page):
         """Clicking a Catalog agent card opens the preview modal as an overlay,
@@ -91,7 +95,7 @@ class TestAgentHubOpenAgentDetailModal:
         failed_responses: list[int] = []
         page.on("response", lambda resp: failed_responses.append(resp.status) if resp.status >= 400 else None)
 
-        with allure.step("Step 1 — Hover over Explore in the left sidebar, select Agents and click the Discover tab"):
+        with allure.step("Step 1 — Hover over Explore, select Agents, click the Discover tab"):
             agent_hub.navigate()
             assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
@@ -189,7 +193,8 @@ class TestAgentHubOpenAgentDetailModal:
             )
 
         with allure.step("Side-channel check — zero console errors, zero 4xx/5xx"):
-            # Known defect: #2537 (closed) / #3197 (STAGE2 CSP regression) — stays red (sanctioned RED); assertions strict, errors not filtered.
+            # Known defect: #3197 (STAGE2 CSP regression of #2537) — stays red (sanctioned RED);
+            # assertions strict, errors not filtered.
             assert not console_errors, f"Unexpected console errors: {console_errors} (earlier: {soft_failures})"
             assert not failed_responses, f"Unexpected 4xx/5xx responses: {failed_responses}"
             console_errors.stop()

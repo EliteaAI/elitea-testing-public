@@ -56,6 +56,10 @@ CATALOG_AGENT_NAME = "Prompt creator engineer"
 class TestAgentHubStartConversationCreatesNewChat:
     """ELITEA-2360: Catalog — start conversation creates new chat and redirects (l2, medium)."""
 
+    @allure.issue(
+        "https://github.com/EliteaAI/elitea-testing-public/issues/3197",
+        "Known defect — default icons blocked by CSP on STAGE2 (console errors)",
+    )
     @pytest.mark.tms("ELITEA-2360")
     @allure.issue(
         "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/"
@@ -77,7 +81,7 @@ class TestAgentHubStartConversationCreatesNewChat:
         page.on("response", lambda resp: failed_responses.append(resp.status) if resp.status >= 400 else None)
 
         try:
-            with allure.step("Step 1 — Hover over Explore in the left sidebar, select Agents and click the Discover tab"):
+            with allure.step("Step 1 — Hover over Explore, select Agents, click the Discover tab"):
                 agent_hub.navigate()
                 assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
@@ -134,7 +138,8 @@ class TestAgentHubStartConversationCreatesNewChat:
                     soft_failures.append(f"Unexpected console errors on the Chat page: {console_errors}")
 
             with allure.step("Side-channel check — zero console errors, zero 4xx/5xx across the whole flow"):
-                # Known defect: #2537 (closed) / #3197 (STAGE2 CSP regression) — stays red (sanctioned RED); assertions strict, errors not filtered.
+                # Known defect: #3197 (STAGE2 CSP regression of #2537) — stays red (sanctioned RED);
+                # assertions strict, errors not filtered.
                 assert not console_errors, f"Unexpected console errors: {console_errors} (earlier: {soft_failures})"
                 assert not failed_responses, f"Unexpected 4xx/5xx responses: {failed_responses}"
         finally:
