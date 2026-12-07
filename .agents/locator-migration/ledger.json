@@ -1957,6 +1957,18 @@
       "updated": "2026-12-07",
       "history": []
     },
+    "pages/skill_detail_page.py::SkillDetailPage.discard_confirm_button": {
+      "file": "pages/skill_detail_page.py",
+      "line": 522,
+      "kind": "role",
+      "selector": "button[name='Discard']",
+      "suggested_testid": "discard-confirm-button",
+      "description": "\"Discard\" confirm button inside the discard dialog (no testid on STAGE2); scoped to the dialog",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
     "pages/skill_detail_page.py::SkillDetailPage.model_settings_max_tokens_custom_radio": {
       "file": "pages/skill_detail_page.py",
       "line": 157,
@@ -2344,21 +2356,21 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1654,
-    "declared_testid": 1462,
-    "declared_non_testid": 192,
-    "non_testid_with_hint": 171,
+    "declared_total": 1657,
+    "declared_testid": 1464,
+    "declared_non_testid": 193,
+    "non_testid_with_hint": 172,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 58,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 68,
-      "testid": 1462,
+      "role": 69,
+      "testid": 1464,
       "xpath": 43
     },
-    "locator_debt": 0.1161,
+    "locator_debt": 0.1165,
     "unmanaged_handles": 309
   }
 }
