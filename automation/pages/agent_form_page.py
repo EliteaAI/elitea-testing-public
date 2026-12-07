@@ -562,6 +562,17 @@ class AgentFormPage(BasePage):
         self.instructions_input.press("Delete")
         self.page.keyboard.insert_text(text)
 
+    @action("Append text at the end of the Instructions editor (list-safe)")
+    def append_instructions(self, text: str):
+        """Append raw text after the existing Instructions without replacing them.
+
+        Click the (open) editor, jump to the end, then one atomic ``insert_text`` so
+        CodeMirror list auto-continuation does not rewrite the appended lines.
+        """
+        self.instructions_input.click()
+        self.instructions_input.press("ControlOrMeta+End")
+        self.page.keyboard.insert_text(text)
+
     def read_instructions_editor_text(self) -> str:
         """Raw editor text WITHOUT switching modes (editor must be open).
 
