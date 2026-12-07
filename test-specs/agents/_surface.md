@@ -841,3 +841,10 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - Create form: `Cancel` button (role+name, no testid) -> dialog "Are you sure you want to discard changes?" with `Cancel`/`Discard` (no testids). `discard-button` absent on create.
 
 **Resolved/added during ELITEA-4863 implementation:** the Agents list `+` is `agents-add-button` -> `agents-add-new` (the old `sidebar-create-button` no longer exists on DEV); added `AgentsListPage.open_new_agent_form_via_add_menu()`. Limit APIs read via `page.request` (cookie auth). Create-form discard dialog `role=dialog` has no accessible name; the confirm button `role=button name=Discard` is the handle. Local env lacked `APP_PREFIX`/`.env.test`, run with `APP_PREFIX=/app`.
+
+## Instructions Edit/Preview default mode (ELITEA-4741 run, 2026-12-07, STAGE2)
+- Toggle testids `markdown-edit-mode-toggle` / `markdown-preview-mode-toggle` carry `aria-pressed`; `agent-instructions-input` exists only in Edit, `agent-instructions-preview` only in Preview.
+- Defaults: `/agents/create` AND the in-chat "+ Create New Agent" canvas open in Edit; after Save (and after reload / return) Preview.
+- CodeMirror auto-continues lists on Enter: type markdown with `keyboard.insert_text`, never `press_sequentially`.
+- Preview render: fenced code = `pre` (no `code`), table has an extra "Download as xlsx" control, links are `target=_blank`.
+- STAGE2 `platform-banner-center` dialog intercepts clicks: dismiss `platform-banner-close` first.
