@@ -14,7 +14,7 @@ from playwright.sync_api import Locator, Page, expect
 from utils.actions import action
 
 from .base_page import BasePage
-from .locator_descriptor import LocatorDescriptor
+from .locator_descriptor import LocatorDescriptor, ScopedLocator
 
 logger = logging.getLogger("elitea.pages.agent_form")
 
@@ -56,6 +56,47 @@ class AgentFormPage(BasePage):
     instructions_preview_mode_button = LocatorDescriptor(
         testid="markdown-preview-mode-toggle",
         description="Instructions Edit/Preview toggle — Preview mode button"
+    )
+
+    # Rendered-Markdown output inside the Instructions preview (ELITEA-4741). Third-party
+    # react-markdown output can never carry a testid: permanent css rung scoped under the
+    # testid-bearing preview container (resolve with ``.within(self.instructions_preview)``).
+    instructions_preview_link = ScopedLocator(
+        css="a[href]",
+        suggested_testid="agent-instructions-preview-link",
+        description="Link in the rendered Instructions Markdown (react-markdown output)",
+    )
+    instructions_preview_h1 = ScopedLocator(
+        css="h1", suggested_testid="agent-instructions-preview-h1",
+        description="Rendered h1 (react-markdown output under the preview testid)",
+    )
+    instructions_preview_h2 = ScopedLocator(
+        css="h2", suggested_testid="agent-instructions-preview-h2",
+        description="Rendered h2 (react-markdown output under the preview testid)",
+    )
+    instructions_preview_ordered_item = ScopedLocator(
+        css="ol > li", suggested_testid="agent-instructions-preview-ordered-item",
+        description="Rendered numbered list item (react-markdown output)",
+    )
+    instructions_preview_bullet_item = ScopedLocator(
+        css="ul > li", suggested_testid="agent-instructions-preview-bullet-item",
+        description="Rendered bullet list item (react-markdown output)",
+    )
+    instructions_preview_bold = ScopedLocator(
+        css="strong", suggested_testid="agent-instructions-preview-bold",
+        description="Rendered bold text (react-markdown output)",
+    )
+    instructions_preview_code_block = ScopedLocator(
+        css="pre", suggested_testid="agent-instructions-preview-code-block",
+        description="Rendered fenced code block (react-markdown output)",
+    )
+    instructions_preview_table_header = ScopedLocator(
+        css="table th", suggested_testid="agent-instructions-preview-table-header",
+        description="Rendered table header cell (react-markdown output)",
+    )
+    instructions_preview_table_cell = ScopedLocator(
+        css="table td", suggested_testid="agent-instructions-preview-table-cell",
+        description="Rendered table body cell (react-markdown output)",
     )
 
     welcome_message_input = LocatorDescriptor(
@@ -502,6 +543,29 @@ class AgentFormPage(BasePage):
         self.instructions_input.click()
         self.instructions_input.press("ControlOrMeta+a")
         self.instructions_input.press("Delete")
+
+    @action("Fill instructions editor with Markdown source (list-safe)")
+    def fill_instructions_markdown(self, text: str):
+        """Replace the Instructions editor content with raw multi-line Markdown.
+
+        Uses ``keyboard.insert_text`` (one atomic insert) because ``press_sequentially``
+        fires Enter keydowns that trigger CodeMirror list auto-continuation and corrupt
+        lists (same mechanism as ``SkillFormPage.fill_instructions_markdown``). Does not
+        switch modes: the editor must already be open (ELITEA-4741 asserts that default).
+        """
+        self.instructions_input.click()
+        self.instructions_input.press("ControlOrMeta+a")
+        self.instructions_input.press("Delete")
+        self.page.keyboard.insert_text(text)
+
+    def read_instructions_editor_text(self) -> str:
+        """Raw editor text WITHOUT switching modes (editor must be open).
+
+        CodeMirror renders each empty line as an extra line break in ``inner_text()``
+        (``a\\n\\nb`` reads back as ``a\\n\\n\\nb``), so every run of line breaks is
+        reduced by one to recover the source (sources with 3+ consecutive newlines are unsupported).
+        """
+        return re.sub(r"\n(\n+)", r"\1", self.instructions_input.inner_text())
 
     def get_instructions(self) -> str:
         """Read the raw text of the Instructions field.
