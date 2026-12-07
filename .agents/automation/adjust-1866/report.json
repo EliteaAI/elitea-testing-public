@@ -1,0 +1,1 @@
+{"slug":"adjust-1866","card":3184,"target":"STAGE2","cases":[{"id":"ELITEA-1866","outcome":"automated","class":"A (UI drift) + sidebar-create-button removal + empty-project redirect","review":"APPROVED","gate":"3/3 green (42.6s/42.4s/43.1s)"}]}
