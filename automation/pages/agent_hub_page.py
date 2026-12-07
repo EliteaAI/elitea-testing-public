@@ -346,7 +346,8 @@ class AgentHubPage(BasePage):
         self.sidebar_explore_button.wait_for(state="visible", timeout=timeout)
         self.sidebar_explore_button.hover()
         self.sidebar_explore_agents_item.wait_for(state="visible", timeout=timeout)
-        self.sidebar_explore_agents_item.click()
+        # A MUI alert toast can sit over the menu and intercept pointer events (mui-patterns: overlay).
+        self.sidebar_explore_agents_item.click(force=True)
         self.discover_tab.wait_for(state="visible", timeout=timeout)
         self.discover_tab.click()
         self.wait_for_page_load(timeout=timeout)
