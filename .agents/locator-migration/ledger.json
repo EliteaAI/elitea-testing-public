@@ -135,7 +135,7 @@
     },
     "pages/agent_hub_page.py::AgentHubPage.skill_run_tooltip": {
       "file": "pages/agent_hub_page.py",
-      "line": 100,
+      "line": 115,
       "kind": "role",
       "selector": "tooltip[name='Run']",
       "suggested_testid": "catalog-skill-run-tooltip",
@@ -2056,8 +2056,8 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1618,
-    "declared_testid": 1450,
+    "declared_total": 1621,
+    "declared_testid": 1453,
     "declared_non_testid": 168,
     "non_testid_with_hint": 147,
     "non_testid_without_hint": 21,
@@ -2067,10 +2067,10 @@
       "label": 2,
       "locator": 1,
       "role": 62,
-      "testid": 1450,
+      "testid": 1453,
       "xpath": 41
     },
-    "locator_debt": 0.1038,
+    "locator_debt": 0.1036,
     "unmanaged_handles": 309
   }
 }
