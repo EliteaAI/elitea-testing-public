@@ -183,8 +183,12 @@ class TestAgentInstructionsUnsavedDraft:
 
             with allure.step("Step 8 — Select regression-v2, Leave; return to base: marker not saved"):
                 detail.pick_version_option(SECOND_VERSION)
-                # With #3198 firing the dirty state is already cleared, so the warning may not reappear.
-                if detail.unsaved_modal.count():
+                # Known defect: #3198 — when Cancel cleared the dirty state (recorded above) the warning cannot
+                # reappear; otherwise it MUST, and a missing warning is a real failure, not a skipped branch.
+                if any("dirty state cleared" in f for f in soft_failures):
+                    soft_failures.append("#3198 unsaved warning not shown on second version switch (dirty cleared)")
+                else:
+                    expect(detail.unsaved_modal).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
                     detail.unsaved_modal_leave_button.click()
                 page.wait_for_function(
                     detail.VERSION_CONVERGED_JS, arg=SECOND_VERSION, timeout=NAVIGATION_TIMEOUT
