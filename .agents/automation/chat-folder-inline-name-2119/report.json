@@ -1,0 +1,73 @@
+{
+  "batch": "chat-folder-inline-name-2119",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-folder-inline-name-2119",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      32,
+      32,
+      32
+    ],
+    "failures": [],
+    "env": "STAGE2"
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2119",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "The .venv has no ruff binary, so the lint step could not run."
+        },
+        {
+          "kind": "note",
+          "note": "I did not re-execute the case live this dispatch. The AFS already records that analysis, and the build run passed."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation is clean. All 5 case steps and the expected final state map to real assertions at the matching step. Step 1: input visible with value 'New folder'. Step 2: input value equals 'My Sprint Folder'. Step 3: confirm button has data-disabled=false. Step 4: POST status 201 and body name equal to the custom name. Step 5: input count 0, row visible, text contains the name, data-expanded=false\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_folder_name_edited_inline_custom_name.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep run on the added test file only (the diff touches no page objects). The pattern was get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page.locator|.locator(|.nth(|locator=|fallback=. Result: 0 hits (no matches). Every handle is an existing ChatPage member: folder_name_input, folder_name_confirm_button, get_fol\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair check passed. The spec has @pytest.mark.tms('ELITEA-2119') and an @allure.issue link whose file name ELITEA-2119_chat-folder-name-edited-inline-during-creation-with-custom-name.md matches the case file. Both are on the same test function. Every step is wrapped in allure.step. There is no skip, xfail or softened assertion. The finally-block teardown logs a failure instead of raising, which\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "The AFS claims 'no <input> inside the item'. The code does not assert that directly. It asserts the global chat-folder-name-input count is 0, which implies it. Not blocking."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the test depends on exact default text 'New folder'. This is observed live and matches the AFS, and the case itself says 'default name', so it is acceptable."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-folder-name-edited-inline-custom-name_ELITEA-2119.md",
+      "branch": "tests/ELITEA-2119-folder-inline-custom-name",
+      "pr": 3157,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          32,
+          32,
+          32
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

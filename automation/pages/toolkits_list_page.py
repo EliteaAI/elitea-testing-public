@@ -41,9 +41,19 @@ class ToolkitsListPage(BasePage):
     # Locators
     # ------------------------------------------------------------------
 
-    sidebar_create_button = LocatorDescriptor(
-        testid="sidebar-create-button",
-        description="'+ Toolkit' create button in the sidebar (generic, shared across list pages)",
+    toolkits_add_button = LocatorDescriptor(
+        testid="toolkits-add-button",
+        description="Toolkits toolbar 'Add toolkit' button (SectionAddMenu direct-add; replaced sidebar create button)",
+    )
+
+    sidebar_explore_button = LocatorDescriptor(
+        testid="sidebar-explore",
+        description="Sidebar 'Explore' trigger (ExploreMenu.jsx); opens sidebar-explore-menu on hover",
+    )
+
+    sidebar_explore_toolkits_item = LocatorDescriptor(
+        testid="sidebar-explore-toolkits",
+        description="'Toolkits & Indexes' entry of the Explore menu (links to /toolkits/all)",
     )
 
     # Shared SearchBar.jsx component testid (also used by Agents/MCP/
@@ -84,16 +94,27 @@ class ToolkitsListPage(BasePage):
         self.wait_for_page_load()
         logger.info("Navigated to toolkits dashboard and page loaded")
 
+    @action("Open Toolkits via Explore menu (hover + click)")
+    def open_via_explore_menu(self, timeout: int = 15000):
+        """Hover the sidebar Explore section, click 'Toolkits & Indexes', wait for the list."""
+        self.dismiss_banner_if_present()  # platform banner intercepts the hover otherwise
+        self.sidebar_explore_button.wait_for(state="visible", timeout=timeout)
+        self.sidebar_explore_button.hover()
+        self.sidebar_explore_toolkits_item.wait_for(state="visible", timeout=timeout)
+        self.sidebar_explore_toolkits_item.click()
+        self.wait_for_page_load(timeout=timeout)
+        logger.info("Opened toolkits list via Explore menu")
+
     def wait_for_page_load(self, timeout: int = 15000):
         """Wait for the toolkits dashboard to load.
 
-        Waits on :attr:`sidebar_create_button` — the one element guaranteed
+        Waits on :attr:`toolkits_add_button` — the one element guaranteed
         present regardless of whether the project currently has any
         toolkits (unlike :attr:`entity_card`, which is absent on a
         zero-toolkit/zero-match project and would never reach "visible").
         """
         self.wait_for_network(timeout=timeout)
-        self.sidebar_create_button.wait_for(state="visible", timeout=timeout)
+        self.toolkits_add_button.wait_for(state="visible", timeout=timeout)
         logger.info("Toolkits dashboard loaded")
 
     @action("Click '+ Toolkit' to open the creation wizard")
@@ -104,7 +125,7 @@ class ToolkitsListPage(BasePage):
             timeout: Maximum wait time in milliseconds for the URL to
                 reflect the creation wizard.
         """
-        self.sidebar_create_button.click()
+        self.toolkits_add_button.click()
         self.page.wait_for_url("**/toolkits/create*", timeout=timeout)
         logger.info("Clicked '+ Toolkit' — now at %s", self.page.url)
 

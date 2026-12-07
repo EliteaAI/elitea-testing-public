@@ -60,3 +60,8 @@ None.
 - Menu animates (Grow): wait on `agent-modules-menu` visible plus short settle before measuring boxes (use expect polling, not sleep).
 - Mouse wheel needs the pointer over the menu; use `page.mouse.move` then `mouse.wheel` (or set `scrollTop` is NOT acceptable: step says wheel).
 - Platform announcement dialog can intercept clicks.
+
+## Adjustment (class A — test-code defect, card #3170)
+- `AgentDetailPage.tools_row_button_testids_in_x_order()` sorted by bounding-box x only; at the 1366px viewport "+ Modules" wraps to a second line, yielding [toolkit, modules, mcp, agent, pipeline]. UI order is correct.
+- Fix (helper only): sort by (row, x), row = round(center-y / 20); None boxes last. No new locators.
+- Expected-result changes: none (assertion, expected list, steps and markers untouched).

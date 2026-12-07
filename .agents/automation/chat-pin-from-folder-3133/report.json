@@ -1,0 +1,68 @@
+{
+  "batch": "chat-pin-from-folder-3133",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-pin-from-folder-3133",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      48.77,
+      48.98,
+      49.15
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2158",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "ruff is not installed in the repo .venv, so the lint step could not be run. The reviewer should check lint and the TMS pair statically."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff: all 5 case steps map to a real assertion at their own step. Step 1 checks aria-disabled=true and the 'Pin on top' text, and that move-to is not disabled. Step 2 checks removed-from-folder and in the 'today' group. Step 3 checks the pin item is visible. Step 4 checks that aria-disabled is absent and the item is enabled. Step 5 checks data-pinned, one pin icon, in t… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_pin_conversation_after_moving_out_of_folder.py"
+        },
+        {
+          "kind": "note",
+          "note": "Ladder grep run on `git diff main...tests/ELITEA-2158-pin-after-move-out -- automation/` with the pattern from role-overrides § Reviewer slot (get_by_*, query_selector, page.locator, .locator(, .nth(, locator=, fallback=). Result: 0 hits (grep exit 1). The spec uses only existing ChatPage methods and declares no new locators. I did not run the TMS pair checker, because the review is static."
+        },
+        {
+          "kind": "note",
+          "note": "No masking found: there are no skips, xfails or weakened asserts. Cleanup sits in a try/finally and only logs warnings on failure, which is acceptable. I confirmed against main's chat_page.py that every ChatPage method the spec calls exists. The AFS has no Coverage Map row of the covered-by-existing-spec kind, and the neighbours (2139, 2149) are named only as non-coverage."
+        },
+        {
+          "kind": "note",
+          "note": "The marker pair is present: `@pytest.mark.tms(\"ELITEA-2158\")` plus an `@allure.issue` URL whose file name matches the TMS case file, which exists in the sibling TMS clone. The AFS is on the branch and consistent with the implementation."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: Step 3's 'context menu visible' is asserted only through the pin item being visible. That matches the AFS (assert presence of pin, not the count) and is acceptable."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-pin-conversation-inside-folder-by-moving-out_ELITEA-2158.md",
+      "branch": "tests/ELITEA-2158-pin-after-move-out",
+      "pr": 3175,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          48.77,
+          48.98,
+          49.15
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

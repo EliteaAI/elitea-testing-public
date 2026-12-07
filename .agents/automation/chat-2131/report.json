@@ -1,0 +1,82 @@
+{
+  "batch": "chat-2131",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2131",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      30.9,
+      30.5,
+      30.5
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2131",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text says 'Edit' but the live menu label is 'Rename'. Same drift as ELITEA-2099."
+        },
+        {
+          "kind": "note",
+          "note": "ChatPage.FOLDER_MENU_DELETE_ITEM is likely dead on STAGE2 too (#1309).",
+          "ref": "#1309"
+        },
+        {
+          "kind": "note",
+          "note": "Step 4's no-write check runs right after the click, once the editor and data-disabled expects have passed. A write fired late by an async handler could be missed. The observable is deterministic (data-disabled=true) and the AFS saw zero writes live, so this is not blocking. A short expect-based settle, such as asserting the input is still visible, is already there.",
+          "ref": "automation/tests/ui/chat/test_chat_folder_rename_no_change_checkmark_inactive.py:68"
+        },
+        {
+          "kind": "note",
+          "note": "The new folder_menu_rename_item uses rung 2 (role=menuitem, name=Rename) with suggested_testid=chat-folder-menu-rename-menuitem. This matches the AFS Handles row. The retired FOLDER_MENU_RENAME_ITEM constant has no remaining references on the branch (git grep shows only the comment). Declared at class level with a description, no positional pick.",
+          "ref": "automation/pages/chat_page.py:1554"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text says click Edit but the live menu label is Rename. The AFS records this as a clarification and the spec asserts the live contract. The TMS case wording could be updated.",
+          "ref": "ELITEA-2131"
+        },
+        {
+          "kind": "note",
+          "note": "The AFS flags this folder-menu testid as likely dead on the target (tracked in #1309). It is not touched by this unit. Left as existing debt.",
+          "ref": "FOLDER_MENU_DELETE_ITEM"
+        },
+        {
+          "kind": "note",
+          "note": "Command: git diff origin/main...tests/ELITEA-2131-folder-rename-no-change-checkmark -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. Result: 0 hits (no matches). I also read the one new LocatorDescriptor declaration. No ra… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "locator mechanical grep"
+        },
+        {
+          "kind": "note",
+          "note": "The spec has @pytest.mark.tms(\"ELITEA-2131\") plus @allure.issue pointing at chat/ELITEA-2131_chat-folder-rename-no-changes-made-checkmark-inactive.md. That file exists in the sibling TMS clone and carries the same id. I did not run tms_backwrite.py check (static review), so the implementer's pasted line is the evidence for that.",
+          "ref": "TMS pair check"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_chat-folder-rename-no-change-checkmark-inactive_ELITEA-2131.md",
+      "branch": "tests/ELITEA-2131-folder-rename-no-change-checkmark",
+      "pr": 3153,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          30.9,
+          30.5,
+          30.5
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

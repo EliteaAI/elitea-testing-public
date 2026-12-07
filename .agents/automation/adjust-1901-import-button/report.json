@@ -1,0 +1,1 @@
+{"slug":"adjust-1901-import-button","card":3172,"target":"STAGE2","cases":[{"id":"ELITEA-1901","outcome":"automated","class":"A (UI drift)","spec":"tests/ui/agents/test_import_agent_valid_md_file.py::TestImportAgentValidMdFile::test_import_agent_valid_md_file","review":"APPROVED"}],"gate":{"n":3,"result":"green 3/3","reruns":{}}}

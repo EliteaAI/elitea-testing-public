@@ -1,0 +1,4 @@
+{"batch":"chat-private-agent-canvas-3139","base":"main","pr_unit":"trunk","integration_branch":"tests/batch-chat-private-agent-canvas-3139",
+"gate":{"verdict":"green","runs":3,"seconds":[30.3,29.8,29.4],"failures":[]},
+"cases":[{"id":"ELITEA-2166","outcome":"automated","note":"Reviewer APPROVED (fresh session). Workflow merge/report agents failed (haiku not permitted for team); lead merged unit into trunk by hand, gated 3x on STAGE2.","afs":"test-specs/chat-interface/l2_create-agent-via-chat-canvas_ELITEA-2166.md","spec":"tests/ui/chat/test_create_agent_via_chat_canvas.py","findings":[]}],
+"totals":{"automated":1}}

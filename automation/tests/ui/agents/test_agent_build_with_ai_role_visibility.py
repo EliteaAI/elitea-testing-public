@@ -78,15 +78,15 @@ class TestAgentBuildWithAIButtonRoleVisibility:
             assert list_page.page_header.is_visible(), (
                 "Agents dashboard header should be visible once authenticated"
             )
-            assert list_page.create_agent_button.is_visible(), (
-                "Sidebar create-agent control should be visible — confirms the sidebar/app shell rendered"
+            assert list_page.agents_add_button.is_visible(), (
+                "Agents '+ Add' control should be visible — confirms the agents page shell rendered"
             )
 
         # ------------------------------------------------------------------
-        # Step 2 — Navigate to Agents, click the sidebar "+ Agent" create
-        # button
+        # Step 2 — Navigate to Agents, open "+ Add" and click "New Agent"
+        # (the agent create flow)
         # ------------------------------------------------------------------
-        with allure.step('Step 2 — Click sidebar "+ Agent" create button, verify the creation page opens'):
+        with allure.step('Step 2 — Open "+ Add" → "New Agent", verify the creation page opens'):
             list_page.click_create_agent()
             form_page.wait_for_form_load()
 

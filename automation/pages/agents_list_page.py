@@ -31,20 +31,6 @@ class AgentsListPage(BasePage):
         description="Search agents input field"
     )
 
-    # Fixed (ELITEA-1870): the previous testid ("create-agent-button") does
-    # not exist in the live DOM (confirmed via a full
-    # `[data-testid]` inventory on /agents/all — 0 matches); the real,
-    # confirmed-live testid on the sidebar create-agent control is
-    # "sidebar-create-button". The old `fallback` (a `get_by_label("Create
-    # Agent")` role lookup) also doesn't match live and is dropped per the
-    # testid-only locator policy (`.claude/rules/page-objects.md` — no
-    # fallback param). This is a page-object housekeeping fix; the button's
-    # click-to-navigate behavior itself was already correct.
-    create_agent_button = LocatorDescriptor(
-        testid="sidebar-create-button",
-        description="Create Agent button in sidebar"
-    )
-
     table_view_button = LocatorDescriptor(
         testid="agent-table-view-button",
         fallback=lambda page: page.locator('[aria-label="Table view"] button'),
@@ -239,7 +225,7 @@ class AgentsListPage(BasePage):
 
     agents_add_button = LocatorDescriptor(
         testid="agents-add-button",
-        description="Agents list '+' button that opens the add menu (replaces the removed sidebar-create-button)",
+        description="Agents list '+ Add' button that opens the add menu (replaced the removed sidebar create button)",
     )
     agents_add_new_item = LocatorDescriptor(
         testid="agents-add-new",
@@ -492,11 +478,8 @@ class AgentsListPage(BasePage):
 
     @action("Click create agent")
     def click_create_agent(self, timeout: int = 10000):
-        """Click the Create Agent button in the sidebar."""
-        logger.info("Clicking Create Agent button")
-        self.create_agent_button.wait_for(state="visible", timeout=timeout)
-        self.create_agent_button.click(force=True)
-        self.wait_for_network(timeout=timeout)
+        """Open the New Agent form via the agents '+ Add' menu (sidebar create button was removed)."""
+        self.open_new_agent_form_via_add_menu(timeout=timeout)
 
     @action("Open new agent form via add menu")
     def open_new_agent_form_via_add_menu(self, timeout: int = 15000):

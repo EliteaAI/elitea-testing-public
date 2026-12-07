@@ -1,0 +1,78 @@
+{
+  "batch": "chat-move-folder-3125",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-move-folder-3125",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      33.7,
+      33.3,
+      33.5
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2141",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text drifts from live product: toast reads Chat moved to \"<name>\" folder successfully (with quotes), and Move to submenu opens on click, not hover (#1117). Spec asserts the live contract.",
+          "ref": "ELITEA-2141"
+        },
+        {
+          "kind": "note",
+          "note": "ruff is not installed in .venv, so lint was not run. tms_backwrite check passed (TMS links OK)."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff holds for all 5 steps. Step 1 asserts the conversation is in the source folder. Step 2 asserts the submenu lists the target (enabled) and the source (aria-disabled), plus Create folder and Back to list. Step 3 asserts the exact toast text. Steps 4 and 5 assert removal from the source and presence in the target, with the folder expanded.",
+          "ref": "automation/tests/ui/chat/test_chat_move_conversation_between_folders.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep over the pages and tests diff (git diff main...branch -- automation/pages automation/tests | grep -nE '^[+].*(get_by_*|query_selector|page.locator|.locator(|.nth(|locator=|fallback=)'): 0 hits. The branch changes no page objects. It reuses existing ChatPage members, so no new declarations and no locator debt."
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: @pytest.mark.tms(\"ELITEA-2141\") plus @allure.issue. The link file name matches the case file ELITEA-2141_chat-move-conversation-between-two-folders-via-move-to-menu.md, which exists in the TMS repo. I did not run tms_backwrite.py check (static review), so the implementer's pasted result is the evidence for it."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text drift, handled in both the AFS and the spec docstring. The live toast wraps the folder name in quotes, and the case text omits them. The spec asserts the live text. The case's 'hover' over Move to is a click with retry, per #1117. The case's shared folder names are replaced by self-seeded folders.",
+          "ref": "ELITEA-2141"
+        },
+        {
+          "kind": "note",
+          "note": "No masking found: no skip, xfail or soft-pass, and every assertion is hard. Cleanup is best-effort in finally and does not hide failures. The setup toast is waited visible and then detached, so Step 3's .first cannot read the setup toast. The step 2 check that aria-disabled is absent on the target is a stricter Axis-2 addition and is grounded in live observation."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the file imports time and uses a bare page.reload() in setup. Both are fine. ruff was not available in .venv on this machine, so lint was not run."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_move-conversation-between-two-folders_ELITEA-2141.md",
+      "branch": "tests/ELITEA-2141-move-between-folders",
+      "pr": 3163,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          33.7,
+          33.3,
+          33.5
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

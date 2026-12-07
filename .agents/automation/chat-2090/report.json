@@ -1,0 +1,19 @@
+{
+ "batch": "chat-2090",
+ "target": "STAGE2",
+ "cases": [
+  {
+   "id": "ELITEA-2090",
+   "outcome": "automated",
+   "spec": "tests/ui/chat/test_chat_private_project_new_conversation_default_llm.py",
+   "review": "APPROVED",
+   "afs": "test-specs/chat-interface/l2_create-new-conversation-private-project-chat-default-llm_ELITEA-2090.md"
+  }
+ ],
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "seconds": 70
+ },
+ "note": "workflow merge/report agents failed (haiku 403); lead merged the unit and ran the gate by hand"
+}

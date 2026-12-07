@@ -1,0 +1,103 @@
+{
+  "batch": "chat-deletion-2114",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-deletion-2114",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      39.71,
+      39.93,
+      39.77
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2114",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "The case's context-menu list (Delete, Edit, Move to, Export, Playback, Pin, plus 'Make public' and 'Share' as project-dependent) disagrees with the live STAGE2 menu. In the default private project it shows 8 items: Rename, Move to, Playback, Duplicate, Export, Share, Pin on top, Delete. Duplicate has no testid, and Make public is absent. This is case-text drift, not a product defect.",
+          "ref": "ELITEA-2114"
+        },
+        {
+          "kind": "note",
+          "note": "The prior spec for this case was removed from main by 3fcc1478 (dev-stable exclusion). Recovery gives a spec that already passes live on STAGE2.",
+          "ref": "3fcc1478"
+        },
+        {
+          "kind": "note",
+          "note": "Possible transit-path regression to be aware of: storage_state.py warned 'Missing elitea-staging_auth_session cookie' on STAGE2. It did not block the run."
+        },
+        {
+          "kind": "note",
+          "note": "STAGE2 context menu for a private-project conversation has 8 items. Duplicate has no testid and is asserted via role+name. The case-text menu list is stale, which is a clarification and not a defect."
+        },
+        {
+          "kind": "note",
+          "note": "The AFS 'testid-only' wording and CLARIFICATION-2 (5-item menu) are superseded by the 2026-12-04 re-analysis section. A future reader of the AFS should follow the re-analysis section."
+        },
+        {
+          "kind": "note",
+          "note": "storage_state.py warns about a missing elitea-staging_auth_session cookie on STAGE2. The warning is non-blocking."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical ladder grep on `git diff main...tests/ELITEA-2114-conversation-deletion -- automation/pages automation/tests` for get_by_*/query_selector/page.locator/.locator(/.nth(/locator=/fallback= returned 0 hits (grep exit 1). The diff touches no page objects. All handles are existing class-level descriptors on main: conversation_menu_duplicate_item (role+name, suggested_testid set), delete_confi… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_conversation_deletion_flow.py"
+        },
+        {
+          "kind": "note",
+          "note": "Case-to-AFS-to-spec triangulation, steps 1-12: each step has a real assertion at the matching step. Step 1: Today group visible and conv_target inside it. Step 2: menu button hidden, then visible after hover. Step 3: all 7 testid items visible, Duplicate visible, and a count of 7 via the testid-prefix selector. The count excludes Duplicate because it has no testid, so it is not an off-by-one. Step… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Masking hunt came up clean. There is no skip, xfail or soft-assert. Cleanup sits in try/finally and cannot mask the result. The console filter matches only the secrets/secrets/default 403 on both text and URL, so a new 403 elsewhere would still fail the test. Every step is wrapped in allure.step."
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: @pytest.mark.tms(\"ELITEA-2114\") plus @allure.issue pointing at ELITEA-2114_chat-conversation-deletion.md. I confirmed that file exists in the sibling TMS clone. Only one case id is in the spec, so no multi-id scope problem. I did not run tms_backwrite.py check, because reviews are static. The implementer's pasted line is their evidence."
+        },
+        {
+          "kind": "note",
+          "note": "Disposition: I checked the AFS against the removed spec (3fcc1478^) and the new file. The only deltas are the STAGE2 step-3 menu set, the added Duplicate assertion, the tms marker, and removal of the `new` marker. This matches the AFS Re-analysis section. Nothing on main covers ELITEA-2114: git grep on main finds only a docstring mention in test_pin_conversation.py. ready-for-automation is therefo… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_conversation_deletion_flow.py"
+        },
+        {
+          "kind": "clarification",
+          "note": "Nit, non-blocking: the AFS body still says 'testid-only', gives step 3 as 5 items, and describes the 403 as local-environment noise. The Re-analysis section supersedes this, but the stale text could mislead a later reader. The spec's `_is_known_secrets_403` docstring also says 'this local environment', which is now stale. Docs-only.",
+          "ref": "AFS body / spec docstring"
+        },
+        {
+          "kind": "note",
+          "note": "The case snapshot says ELITEA-2456 is `already-covered` by this test, via lcovered_conversation-deletion-cancel-confirm-flow_ELITEA-2456.md. `ls test-specs/chat-interface | grep 2456` on the current checkout returned nothing, and I did not check the branch. Two readings are possible: the file lives only on another branch, or it is genuinely absent. The lead should confirm before any back-write for… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Static review only. The hardening gate must prove step 3 against the STAGE2 menu set (8 items: 7 with testids plus Duplicate). That set was live-verified by the analyst in a scratch run."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_conversation-deletion_ELITEA-2114.md",
+      "branch": "tests/ELITEA-2114-conversation-deletion",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          39.71,
+          39.93,
+          39.77
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

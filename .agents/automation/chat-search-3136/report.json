@@ -1,0 +1,1 @@
+{"batch":"chat-search-3136","base":"origin/main","gate":{"verdict":"green","n":3,"env":"STAGE2"},"cases":[{"id":"ELITEA-2162","outcome":"automated","spec":"tests.ui.chat.test_chat_search_open_result_modules_panel.TestChatSearchOpenResultModulesPanel.test_search_partial_full_open_result_and_modules_toggles","review":"APPROVED"}]}

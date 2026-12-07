@@ -580,3 +580,14 @@ assertion loudly.
 `automation/config.py`'s `default_model_name` is also stale (54 usages). That
 is a suite-wide decision carded separately as **#2117**; this repair does not
 touch it and no longer depends on it.
+
+## Adjustment (2026-12-04, card #3172 — class A, UI drift)
+
+- **What changed in the product:** `agents-import-button` is no longer a
+  standalone button on the Agents list; it is an item inside the "+ Add"
+  dropdown (`agents-add-button`) and exists only once the menu is open.
+- **Old → new (Step 1 (b)):** `expect(import_button).to_be_visible()` →
+  `expect(agents_add_button).to_be_visible()` (the Import entry point). Step 2's
+  `import_agent()` already opens the menu and `wait_for`s the Import item
+  visible, so the Import item's visibility is still proven.
+- **Expected-result changes:** none. No assertion removed or weakened.

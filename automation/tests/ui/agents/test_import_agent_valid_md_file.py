@@ -247,7 +247,8 @@ class TestImportAgentValidMdFile:
         try:
             with allure.step(
                 "Step 1 — Navigate to the Agents dashboard; verify the header, "
-                "the Import button, and that the list region settled"
+                "the '+ Add' button (Import entry point), and that the list "
+                "region settled"
             ):
                 agents_list_page = AgentsListPage(page)
                 agents_list_page.navigate()
@@ -260,9 +261,11 @@ class TestImportAgentValidMdFile:
                 expect(agents_list_page.page_header).to_have_text(
                     "Agents", timeout=UI_ELEMENT_TIMEOUT,
                 )
-                # (b) The control Step 2 acts on — the real Step 1 -> Step 2
-                # handoff.
-                expect(agents_list_page.import_button).to_be_visible(
+                # (b) The Import entry point Step 2 acts on. "Import" is now an
+                # item inside the "+ Add" dropdown (exists only once the menu
+                # is open), so the visible control is the "+ Add" button; Step 2's
+                # import_agent() opens the menu and waits for the Import item.
+                expect(agents_list_page.agents_add_button).to_be_visible(
                     timeout=UI_ELEMENT_TIMEOUT,
                 )
                 # (c) The list finished loading WITHOUT error: either agent

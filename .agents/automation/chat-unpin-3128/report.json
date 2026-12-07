@@ -1,0 +1,69 @@
+{
+  "batch": "chat-unpin-3128",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-unpin-3128",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      38.4,
+      38.2,
+      38.4
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2150",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "ruff is missing from .venv (../.venv/bin/ruff not found), so the lint step could not run."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff is clean. Case step 1 (unpin from the 3-dot menu, conversation leaves the pinned section) is asserted by the menu text 'Unpin' before the click, data-pinned=false, pinned header count 0 and no error toast. Step 2 (pin icon gone) is asserted by chat-pin-icon count 0, in its own allure step. Step 3 (back in the date group) is asserted by is_conversation_in_group(toda… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_unpin_pinned_conversation.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep over the full diff (git diff main...branch -- automation/pages automation/tests | grep -nE '^[+].*(get_by_*|query_selector|page.locator|.locator(|.nth(|locator=|fallback=)') returned no matches. The diff adds no page-object changes and only reuses existing ChatPage helpers, which I confirmed exist on the branch. There are no raw locators, no skip/xfail and no weakened asser… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "The TMS pair is present: @pytest.mark.tms('ELITEA-2150') and an @allure.issue link whose file name is ELITEA-2150_chat-unpin-a-pinned-conversation.md, in the chat/ folder. That file exists in the sibling TMS clone at that path, as I confirmed by ls after a pull. I did not run tms_backwrite.py check. That is the implementer's pasted evidence and I did not see it here."
+        },
+        {
+          "kind": "note",
+          "note": "Robustness caveat, not blocking. Both the helper _assert_unpinned_in_today and Step 1 assert that the global 'pinned' group header count is 0. This assumes the test user has no other pinned conversation, in a shared account on a shared env. A pre-existing or leaked pin from another test (for example ELITEA-2149 or ELITEA-2151) would make the test fail for a reason unrelated to this case. The per-c… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_unpin_pinned_conversation.py:29"
+        },
+        {
+          "kind": "note",
+          "note": "Minor: the test pins the target through the UI in its Setup step. This depends on the same 3-dot menu and pin flow that ELITEA-2149 covers. That is declared in the AFS and is acceptable. The case precondition 'a pinned conversation exists' is met by seeding, so no read-only data is assumed."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-unpin-pinned-conversation_ELITEA-2150.md",
+      "branch": "tests/elitea-2150-chat-unpin-pinned-conversation",
+      "pr": 3171,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          38.4,
+          38.2,
+          38.4
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

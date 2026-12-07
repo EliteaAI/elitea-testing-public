@@ -16,7 +16,7 @@ from playwright.sync_api import expect
 from pages.agent_form_page import AgentFormPage
 from pages.agents_list_page import AgentsListPage
 
-pytestmark = [pytest.mark.ui, pytest.mark.agents]
+pytestmark = [pytest.mark.ui, pytest.mark.admin]
 
 AGENT_NAME = "Regression Chat Starters Limit"
 AGENT_DESCRIPTION = "Regression agent for the chat starter limit"

@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "batch": "chat-pin-order-3134",
+ "generatedAt": "2026-12-04T09:43:21.593Z",
+ "sources": {
+  "window": {
+   "start": "2026-12-03T09:28:29.394Z",
+   "end": "2026-12-05T09:43:19.221Z",
+   "source": "scopes"
+  },
+  "sessions": 1,
+  "sessionIds": [
+   "claude:6c40d124-08b0-4277-a440-5d0a8b510693"
+  ],
+  "hosts": [
+   "claude"
+  ],
+  "users": [
+   "automation-factory"
+  ],
+  "costSources": [
+   "ccusage-metered"
+  ],
+  "models": [
+   "1_eu.anthropic.claude-sonnet-5-5",
+   "<synthetic>"
+  ]
+ },
+ "totals": {
+  "costUsd": 4.61,
+  "tokens": 7195170,
+  "tokensSplit": {
+   "input": 96076,
+   "output": 31138,
+   "cacheRead": 5651901,
+   "cacheWrite": 1416055
+  },
+  "tokensByModel": {
+   "1_eu.anthropic.claude-sonnet-5-5": {
+    "input": 96076,
+    "output": 31138,
+    "cacheRead": 5651901,
+    "cacheWrite": 1416055
+   },
+   "<synthetic>": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  "activeMin": 23,
+  "dispatches": 12,
+  "sessions": 1,
+  "turns": 12,
+  "toolCalls": 66,
+  "toolErrors": 2,
+  "skills": [
+   "workflow-authoring"
+  ]
+ },
+ "byRole": {
+  "qa-engineer": {
+   "costUsd": 1.63,
+   "tokens": 2606312,
+   "tok": {
+    "input": 35546,
+    "output": 13101,
+    "cacheRead": 2069569,
+    "cacheWrite": 488096
+   },
+   "activeMin": 2,
+   "dispatches": 5,
+   "toolCalls": 24,
+   "toolErrors": 0
+  },
+  "test-automation-engineer": {
+   "costUsd": 1.99,
+   "tokens": 3223895,
+   "tok": {
+    "input": 43708,
+    "output": 14056,
+    "cacheRead": 2562737,
+    "cacheWrite": 603394
+   },
+   "activeMin": 6,
+   "dispatches": 7,
+   "toolCalls": 29,
+   "toolErrors": 2
+  },
+  "test-automation-lead": {
+   "costUsd": 0.99,
+   "tokens": 1364963,
+   "tok": {
+    "input": 16822,
+    "output": 3981,
+    "cacheRead": 1019595,
+    "cacheWrite": 324565
+   },
+   "activeMin": 15,
+   "dispatches": 0,
+   "toolCalls": 13,
+   "toolErrors": 0
+  }
+ },
+ "overhead": {
+  "note": "batch-level work (lead thread, triage, gate, report) — shown once, never smeared into per-case rows",
+  "costUsd": 2.11,
+  "sharePct": 46,
+  "lead": {
+   "costUsd": 0.99,
+   "tokens": 1364963,
+   "tok": {
+    "input": 16822,
+    "output": 3981,
+    "cacheRead": 1019595,
+    "cacheWrite": 324565
+   },
+   "activeMin": 15,
+   "dispatches": 0,
+   "toolCalls": 13,
+   "toolErrors": 0
+  },
+  "stages": {
+   "costUsd": 1.12,
+   "tokens": 1742955,
+   "tok": {
+    "input": 26360,
+    "output": 6322,
+    "cacheRead": 1361362,
+    "cacheWrite": 348911
+   },
+   "activeMin": 3,
+   "dispatches": 5,
+   "toolCalls": 16,
+   "toolErrors": 2
+  },
+  "byStage": {
+   "triage": {
+    "costUsd": 0.33,
+    "tokens": 334237,
+    "tok": {
+     "input": 8880,
+     "output": 634,
+     "cacheRead": 212549,
+     "cacheWrite": 112174
+    },
+    "activeMin": 0,
+    "dispatches": 2,
+    "toolCalls": 3,
+    "toolErrors": 0
+   },
+   "gate": {
+    "costUsd": 0.42,
+    "tokens": 943342,
+    "tok": {
+     "input": 8742,
+     "output": 2469,
+     "cacheRead": 812507,
+     "cacheWrite": 119624
+    },
+    "activeMin": 3,
+    "dispatches": 1,
+    "toolCalls": 9,
+    "toolErrors": 2
+   },
+   "report": {
+    "costUsd": 0.38,
+    "tokens": 465376,
+    "tok": {
+     "input": 8738,
+     "output": 3219,
+     "cacheRead": 336306,
+     "cacheWrite": 117113
+    },
+    "activeMin": 0,
+    "dispatches": 2,
+    "toolCalls": 4,
+    "toolErrors": 0
+   }
+  }
+ },
+ "outcomes": {
+  "automated": 1
+ },
+ "delivered": 1,
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "seconds": [
+   43.26,
+   42.44,
+   42.77
+  ],
+  "failures": []
+ },
+ "records": {
+  "note": "script-authored gate verdicts (gate-runs.jsonl) + declared session outcomes (work-scope) vs the receipt — drift means report.json needs a write-back, records never overwrite it",
+  "gateRuns": {
+   "count": 3,
+   "latest": {
+    "verdict": "green",
+    "at": null,
+    "consecutiveGreen": 0
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "ELITEA-2159",
+   "outcome": "automated",
+   "findings": 5,
+   "direct": {
+    "costUsd": 2.5,
+    "tokens": 4087252,
+    "tok": {
+     "input": 52894,
+     "output": 20835,
+     "cacheRead": 3270944,
+     "cacheWrite": 742579
+    },
+    "activeMin": 5,
+    "dispatches": 7,
+    "fixRounds": 0,
+    "toolCalls": 37,
+    "toolErrors": 0
+   },
+   "loaded": {
+    "costUsd": 4.61,
+    "tokens": 7195170,
+    "activeMin": 23
+   }
+  }
+ ],
+ "stats": {
+  "note": "direct = per-case measured values only; loaded = direct + even overhead share (allocation, not measurement)",
+  "directCostUsd": {
+   "avg": 2.5,
+   "median": 2.5,
+   "min": 2.5,
+   "max": 2.5,
+   "n": 1
+  },
+  "directTokens": {
+   "avg": 4087252,
+   "median": 4087252,
+   "min": 4087252,
+   "max": 4087252,
+   "n": 1
+  },
+  "directActiveMin": {
+   "avg": 5,
+   "median": 5,
+   "min": 5,
+   "max": 5,
+   "n": 1
+  },
+  "loadedCostUsd": {
+   "avg": 4.61,
+   "median": 4.61,
+   "min": 4.61,
+   "max": 4.61,
+   "n": 1
+  },
+  "loadedActiveMin": {
+   "avg": 23,
+   "median": 23,
+   "min": 23,
+   "max": 23,
+   "n": 1
+  }
+ },
+ "averages": {
+  "totalPerDelivered": {
+   "costUsd": 4.61,
+   "note": "whole batch incl. overhead ÷ delivered (delivered/defect-found; legacy automated/merged-sanctioned-red)"
+  },
+  "directPerCase": {
+   "costUsd": 2.5,
+   "note": "avg direct spend of an attributed case — excludes batch overhead"
+  }
+ },
+ "coverage": {
+  "casesAttributed": 1,
+  "casesUnattributed": [],
+  "note": "unattributed = no dispatch label named this id in any matched session (interrupted capture, or work not yet swept)"
+ }
+}

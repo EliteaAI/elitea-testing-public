@@ -1,7 +1,7 @@
 """UI Test for Agent listing "+Create" button navigation (ELITEA-1870).
 
-Verifies that clicking the create-agent control in the Agents dashboard
-sidebar navigates to the Create Agent page with an empty form (Name,
+Verifies that using the "+ Add" -> "New Agent" create flow on the Agents
+dashboard navigates to the Create Agent page with an empty form (Name,
 Description, Instructions all blank) and the Save button disabled by
 default.
 
@@ -47,7 +47,7 @@ NAVIGATION_TIMEOUT = 15000
 @pytest.mark.p0
 @pytest.mark.regression
 def test_create_button_navigates_to_create_agent_page(page):
-    """Sidebar create-agent button navigates to an empty Create Agent form
+    """The "+ Add" -> "New Agent" flow navigates to an empty Create Agent form
     with Save disabled by default (ELITEA-1870).
 
     Read-only: no agent is created, edited, or deleted.

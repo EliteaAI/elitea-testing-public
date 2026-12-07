@@ -5,6 +5,7 @@
 - **Priority**: high (l1)
 - **Environment Explored**: DEV `https://dev.elitea.ai/app`, headless Chromium via repo Python Playwright (MCP Chrome absent on this host; substitution noted), storage state from `dev_storage_state.py`
 - **Status**: `ready-for-automation`
+- **Suite placement note (#3169)**: the spec lives in `automation/tests/ui/admin/` (marker `admin`), not `agents/`: Step 1 reads `GET /api/v2/admin/plugin_config_values/administration/guardrails`, which returns 403 for a regular user, and CI runs only the `admin` suite (directory name) as the ADMIN user. Form C ref: `tests.ui.admin.test_agent_chat_starters_limit.test_chat_starters_limit_counter_and_disabled_add`.
 - **Case snapshot**: missing from `.agents/automation/elitea-4863-chat-starters-limit/cases/`; read from TMS sibling clone instead.
 - **Neighbours checked**: `AgentFormPage` already declares `conversation_starters_section`, `conversation_starter_add_button`, `conversation_starter_inputs`, `add_conversation_starter()`; `ApiClient.get_platform_settings()` reads the prompt_lib settings. No spec asserts the n/M counter or the at-limit state (grep `starters added` / `limit of chat starters` in automation/ -> none). Not already-covered.
 

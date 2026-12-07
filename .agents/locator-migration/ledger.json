@@ -1,6 +1,18 @@
 {
   "schema": 1,
   "entries": {
+    "pages/agent_canvas_page.py::AgentCanvasPage.tags_field": {
+      "file": "pages/agent_canvas_page.py",
+      "line": 57,
+      "kind": "role",
+      "selector": "combobox[name='Tags']",
+      "suggested_testid": "agent-canvas-tags-input",
+      "description": "Tags combobox in the GENERAL section of the create-agent canvas (no testid on STAGE2 for the create form — ELITEA-2166).",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
     "pages/agent_detail_page.py::AgentDetailPage.modules_menu_item_icon": {
       "file": "pages/agent_detail_page.py",
       "line": 214,
@@ -135,7 +147,7 @@
     },
     "pages/agents_list_page.py::AgentsListPage.IMPORT_SKILL_CHECKBOX_INPUT": {
       "file": "pages/agents_list_page.py",
-      "line": 82,
+      "line": 68,
       "kind": "role",
       "selector": "checkbox",
       "suggested_testid": "agent-import-skill-select-checkbox-input",
@@ -303,7 +315,7 @@
     },
     "pages/chat_page.py::ChatPage.AGENT_RUNNING_INDICATOR": {
       "file": "pages/chat_page.py",
-      "line": 7183,
+      "line": 7523,
       "kind": "xpath",
       "selector": "//*[contains(normalize-space(text()), 'Agent is running')]",
       "suggested_testid": "chat-agent-running-indicator",
@@ -315,7 +327,7 @@
     },
     "pages/chat_page.py::ChatPage.AI_MESSAGE_LOGO": {
       "file": "pages/chat_page.py",
-      "line": 202,
+      "line": 203,
       "kind": "css",
       "selector": "img[alt=\"Elitea\"]",
       "suggested_testid": "chat-message-ai-author-marker",
@@ -327,7 +339,7 @@
     },
     "pages/chat_page.py::ChatPage.CLARIFY_TEXT": {
       "file": "pages/chat_page.py",
-      "line": 7356,
+      "line": 7705,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='{}']",
       "suggested_testid": "chat-clarifying-question-text-{}",
@@ -339,7 +351,7 @@
     },
     "pages/chat_page.py::ChatPage.COMPOSER_STOP_BUTTON": {
       "file": "pages/chat_page.py",
-      "line": 178,
+      "line": 179,
       "kind": "xpath",
       "selector": "//*[@data-testid='chat-input']/ancestor::*[not(.//ul)]//button[not(@aria-label) and not(@data-testid) and not(normalize-space()) and .//*[local-name()='svg']]",
       "suggested_testid": "chat-stop-button",
@@ -349,9 +361,45 @@
       "updated": "2026-11-27",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.CONVERSATION_GROUP_TOGGLE": {
+      "file": "pages/chat_page.py",
+      "line": 7203,
+      "kind": "css",
+      "selector": "[role=\"button\"][aria-expanded]",
+      "suggested_testid": "chat-conversation-group-toggle-button",
+      "description": "Expand/collapse header button of a date group, resolved within the group's chat-conversation-group-header-{group} container; state is aria-expanded.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.CONVERSATION_NAME_CANCEL_BUTTON": {
+      "file": "pages/chat_page.py",
+      "line": 1261,
+      "kind": "xpath",
+      "selector": "following-sibling::div",
+      "suggested_testid": "chat-conversation-name-cancel-button",
+      "description": "X (cancel) icon wrapper: the only div sibling following the check wrapper (resolve within conversation_name_confirm_button). xpath because rungs 1-4 fail: icon-only, no attributes of any kind.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.DELETE_CONFIRM_BACKDROP": {
+      "file": "pages/chat_page.py",
+      "line": 1456,
+      "kind": "css",
+      "selector": ".MuiBackdrop-root",
+      "suggested_testid": "delete-confirm-backdrop",
+      "description": "Dimming backdrop of the delete-confirmation modal (ELITEA-2116); resolve via .within(delete_confirm_dialog). css= is MUI's public MuiBackdrop-root class (not a generated css-* one); no testid is served on the target env.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.FORBIDDEN_LEAVE_TEXT_STILL_GENERATING": {
       "file": "pages/chat_page.py",
-      "line": 7426,
+      "line": 7775,
       "kind": "xpath",
       "selector": "//*[contains(normalize-space(text()), 'Output is still generating')]",
       "suggested_testid": "chat-leave-guard-generating-text",
@@ -363,7 +411,7 @@
     },
     "pages/chat_page.py::ChatPage.FORBIDDEN_LEAVE_TEXT_STILL_IN_PROGRESS": {
       "file": "pages/chat_page.py",
-      "line": 7420,
+      "line": 7769,
       "kind": "xpath",
       "selector": "//*[contains(normalize-space(text()), 'Response generation is still in progress')]",
       "suggested_testid": "chat-leave-guard-in-progress-text",
@@ -375,7 +423,7 @@
     },
     "pages/chat_page.py::ChatPage.GENERATED_ENTITY_CHIP_DELETE_BUTTON": {
       "file": "pages/chat_page.py",
-      "line": 882,
+      "line": 908,
       "kind": "role",
       "selector": "button[name='Delete entity']",
       "suggested_testid": "generated-entity-chip-delete-button",
@@ -387,7 +435,7 @@
     },
     "pages/chat_page.py::ChatPage.GENERATED_ENTITY_CHIP_OPEN_BUTTON": {
       "file": "pages/chat_page.py",
-      "line": 876,
+      "line": 902,
       "kind": "role",
       "selector": "button[name='Open entity']",
       "suggested_testid": "generated-entity-chip-open-button",
@@ -417,7 +465,7 @@
     },
     "pages/chat_page.py::ChatPage.HASH_SEARCH_RESULT_BY_NAME": {
       "file": "pages/chat_page.py",
-      "line": 7249,
+      "line": 7589,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='{}']",
       "suggested_testid": "chat-hash-search-result-item-{}",
@@ -427,9 +475,21 @@
       "updated": "2026-11-27",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.NEW_CONVERSATION_GREETING_LOGO": {
+      "file": "pages/chat_page.py",
+      "line": 5676,
+      "kind": "css",
+      "selector": "img",
+      "suggested_testid": "chat-new-conversation-logo-image",
+      "description": "Brand logo inside the blank-conversation greeting (ELITEA-2117); resolve via .within(new_conversation_greeting). Only <img> in the greeting; alt text is env-specific, no testid is served on the target env.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.PARTICIPANT_ATTENTION_CARD": {
       "file": "pages/chat_page.py",
-      "line": 7087,
+      "line": 7427,
       "kind": "xpath",
       "selector": "//div[@data-testid='chat-participant-warning-icon']/parent::*[contains(., '{}')]",
       "suggested_testid": "chat-participant-attention-card-{}",
@@ -441,7 +501,7 @@
     },
     "pages/chat_page.py::ChatPage.PARTICIPANT_ICON_PATHS": {
       "file": "pages/chat_page.py",
-      "line": 7076,
+      "line": 7416,
       "kind": "css",
       "selector": "svg path",
       "suggested_testid": "chat-participant-icon-path",
@@ -453,7 +513,7 @@
     },
     "pages/chat_page.py::ChatPage.PARTICIPANT_MENU_ITEM_SWITCH": {
       "file": "pages/chat_page.py",
-      "line": 215,
+      "line": 216,
       "kind": "role",
       "selector": "switch",
       "suggested_testid": "chat-plus-menu-participant-switch",
@@ -465,7 +525,7 @@
     },
     "pages/chat_page.py::ChatPage.PARTICIPANT_SECTION_TITLE": {
       "file": "pages/chat_page.py",
-      "line": 7065,
+      "line": 7405,
       "kind": "xpath",
       "selector": "//span[normalize-space(.)='{}' and not(ancestor::li) and ../preceding-sibling::*[local-name()='svg']]",
       "suggested_testid": "chat-participants-section-title-{}",
@@ -475,9 +535,33 @@
       "updated": "2026-10-20",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.SEARCH_NO_RESULTS_HINT": {
+      "file": "pages/chat_page.py",
+      "line": 273,
+      "kind": "xpath",
+      "selector": ".//span[normalize-space()='Try adjusting your search terms']",
+      "suggested_testid": "chat-search-no-results-hint",
+      "description": "Empty-state sub-line under the headline; plain <span>, no testid/role/label/stable css, so rungs 1-4 fail.",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.SEARCH_NO_RESULTS_TEXT": {
+      "file": "pages/chat_page.py",
+      "line": 264,
+      "kind": "xpath",
+      "selector": ".//span[normalize-space()='No chats found']",
+      "suggested_testid": "chat-search-no-results-text",
+      "description": "Empty-state headline in the sidebar chats list for a non-matching search. Plain <span> (non-interactive: no role/label), no testid, no stable css attribute, so rungs 1-4 fail.",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.STOP_BUTTON": {
       "file": "pages/chat_page.py",
-      "line": 161,
+      "line": 162,
       "kind": "xpath",
       "selector": "../../preceding-sibling::div[not(.//*[@data-testid])]//button",
       "suggested_testid": "chat-stop-button",
@@ -489,7 +573,7 @@
     },
     "pages/chat_page.py::ChatPage.THOUGHT_ACCORDION_TOGGLE": {
       "file": "pages/chat_page.py",
-      "line": 7192,
+      "line": 7532,
       "kind": "css",
       "selector": "button[aria-expanded]",
       "suggested_testid": "chat-answer-thought-accordion-toggle",
@@ -501,7 +585,7 @@
     },
     "pages/chat_page.py::ChatPage.TOOL_CHIP_SPINNER": {
       "file": "pages/chat_page.py",
-      "line": 7201,
+      "line": 7541,
       "kind": "role",
       "selector": "progressbar",
       "suggested_testid": "chat-answer-tool-chip-progress",
@@ -513,7 +597,7 @@
     },
     "pages/chat_page.py::ChatPage.USER_MESSAGE_AVATAR": {
       "file": "pages/chat_page.py",
-      "line": 1568,
+      "line": 1665,
       "kind": "xpath",
       "selector": ".//*[contains(@class, 'MuiAvatar-root')]",
       "suggested_testid": "chat-message-user-avatar",
@@ -525,7 +609,7 @@
     },
     "pages/chat_page.py::ChatPage.clarify_continue_button": {
       "file": "pages/chat_page.py",
-      "line": 7365,
+      "line": 7714,
       "kind": "role",
       "selector": "button[name='Continue']",
       "suggested_testid": "chat-clarifying-question-continue-button",
@@ -537,7 +621,7 @@
     },
     "pages/chat_page.py::ChatPage.clarify_skip_button": {
       "file": "pages/chat_page.py",
-      "line": 7373,
+      "line": 7722,
       "kind": "role",
       "selector": "button[name='Skip']",
       "suggested_testid": "chat-clarifying-question-skip-button",
@@ -549,7 +633,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_menu_all_items": {
       "file": "pages/chat_page.py",
-      "line": 1334,
+      "line": 1396,
       "kind": "role",
       "selector": "menuitem",
       "suggested_testid": "chat-conversation-menu-item-{}",
@@ -561,7 +645,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_menu_duplicate_item": {
       "file": "pages/chat_page.py",
-      "line": 1340,
+      "line": 1402,
       "kind": "role",
       "selector": "menuitem[name='Duplicate']",
       "suggested_testid": "chat-conversation-menu-duplicate-menuitem",
@@ -573,7 +657,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_menu_item_icon": {
       "file": "pages/chat_page.py",
-      "line": 1324,
+      "line": 1386,
       "kind": "css",
       "selector": "svg",
       "suggested_testid": "chat-conversation-menu-item-icon",
@@ -583,9 +667,33 @@
       "updated": "2026-10-21",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.conversation_name_confirm_button": {
+      "file": "pages/chat_page.py",
+      "line": 1252,
+      "kind": "css",
+      "selector": "div:has(> svg[viewBox=\"0 0 14 10\"])",
+      "suggested_testid": "chat-conversation-name-confirm-button",
+      "description": "Check (save) icon wrapper Box onClick={onSave}; icon-only, no aria-label/role/testid, so the check svg's viewBox identifies it.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.conversation_name_input": {
+      "file": "pages/chat_page.py",
+      "line": 1242,
+      "kind": "css",
+      "selector": "input[type=\"text\"][autocomplete=\"off\"]",
+      "suggested_testid": "chat-conversation-name-input",
+      "description": "Inline conversation-name text input shown while renaming (Input.StyledInputEnhancer in ConversationItem.jsx). Unique on /chat while editing: the composer is not a type=text input.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.export_chat_modal_option_radio": {
       "file": "pages/chat_page.py",
-      "line": 1307,
+      "line": 1369,
       "kind": "css",
       "selector": "input[type=\"radio\"]",
       "suggested_testid": "export-chat-modal-option-radio",
@@ -597,7 +705,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_items": {
       "file": "pages/chat_page.py",
-      "line": 1523,
+      "line": 1620,
       "kind": "role",
       "selector": "menuitem",
       "suggested_testid": "chat-folder-menu-item-{}",
@@ -609,7 +717,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_new_chat_item": {
       "file": "pages/chat_page.py",
-      "line": 1529,
+      "line": 1626,
       "kind": "role",
       "selector": "menuitem[name='New chat']",
       "suggested_testid": "chat-folder-menu-new-chat-menuitem",
@@ -619,9 +727,45 @@
       "updated": "2026-10-22",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.folder_menu_pin_item": {
+      "file": "pages/chat_page.py",
+      "line": 1598,
+      "kind": "role",
+      "selector": "menuitem[name='Pin on top']",
+      "suggested_testid": "chat-folder-menu-pin-menuitem",
+      "description": "'Pin on top' item in the open folder dot-menu popper.",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.folder_menu_rename_item": {
+      "file": "pages/chat_page.py",
+      "line": 1589,
+      "kind": "role",
+      "selector": "menuitem[name='Rename']",
+      "suggested_testid": "chat-folder-menu-rename-menuitem",
+      "description": "'Rename' item in the open folder dot-menu popper.",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.folder_menu_unpin_item": {
+      "file": "pages/chat_page.py",
+      "line": 1607,
+      "kind": "role",
+      "selector": "menuitem[name='Unpin']",
+      "suggested_testid": "chat-folder-menu-unpin-menuitem",
+      "description": "'Unpin' item in the open folder dot-menu popper.",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.folder_own_menu_button": {
       "file": "pages/chat_page.py",
-      "line": 1540,
+      "line": 1637,
       "kind": "xpath",
       "selector": ".//*[@data-testid=\"conversation-menu-menu-button\"][not(ancestor::*[starts-with(@data-testid, \"chat-conversation-item-\")])]",
       "suggested_testid": "chat-folder-menu-button",
@@ -631,9 +775,21 @@
       "updated": "2026-10-22",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.model_selector_options": {
+      "file": "pages/chat_page.py",
+      "line": 7855,
+      "kind": "role",
+      "selector": "option",
+      "suggested_testid": "model-selector-option",
+      "description": "Option rows of the open model listbox (testids are model-specific, so rung 2).",
+      "state": "raw",
+      "added": "2026-12-03",
+      "updated": "2026-12-03",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.open_dialogs": {
       "file": "pages/chat_page.py",
-      "line": 7210,
+      "line": 7550,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "chat-open-dialog",
@@ -645,7 +801,7 @@
     },
     "pages/chat_page.py::ChatPage.platform_banner_got_it_button": {
       "file": "pages/chat_page.py",
-      "line": 7024,
+      "line": 7364,
       "kind": "role",
       "selector": "button[name='Got it']",
       "suggested_testid": "platform-banner-got-it-button",
@@ -657,7 +813,7 @@
     },
     "pages/chat_page.py::ChatPage.sidebar_artifacts_link": {
       "file": "pages/chat_page.py",
-      "line": 7412,
+      "line": 7761,
       "kind": "role",
       "selector": "link[name='Artifacts']",
       "suggested_testid": "sidebar-artifacts-link",
@@ -669,7 +825,7 @@
     },
     "pages/chat_page.py::ChatPage.skill_canvas_discard_button": {
       "file": "pages/chat_page.py",
-      "line": 6993,
+      "line": 7333,
       "kind": "role",
       "selector": "button[name='Discard']",
       "suggested_testid": "skill-canvas-discard-button",
@@ -681,7 +837,7 @@
     },
     "pages/chat_page.py::ChatPage.skill_canvas_save_button": {
       "file": "pages/chat_page.py",
-      "line": 6985,
+      "line": 7325,
       "kind": "role",
       "selector": "button[name='Save']",
       "suggested_testid": "skill-canvas-save-button",
@@ -693,7 +849,7 @@
     },
     "pages/chat_page.py::ChatPage.speaking_mode_button": {
       "file": "pages/chat_page.py",
-      "line": 1561,
+      "line": 1658,
       "kind": "role",
       "selector": "button[name='enter speaking mode']",
       "suggested_testid": "chat-speaking-mode-button",
@@ -703,9 +859,45 @@
       "updated": "2026-10-22",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.unsaved_changes_dialog": {
+      "file": "pages/chat_page.py",
+      "line": 8067,
+      "kind": "role",
+      "selector": "dialog",
+      "suggested_testid": "share-unsaved-dialog",
+      "description": "MUI dialogs; filter has_text='unsaved changes' for the warning shown over Share Chat on Cancel / x.",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.unsaved_changes_leave_button": {
+      "file": "pages/chat_page.py",
+      "line": 8060,
+      "kind": "role",
+      "selector": "button[name='Leave']",
+      "suggested_testid": "share-unsaved-leave-button",
+      "description": "'Leave' button of the 'There are unsaved changes' warning dialog (one dialog open at a time).",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
+    "pages/chat_page.py::ChatPage.users_mention_row_button": {
+      "file": "pages/chat_page.py",
+      "line": 8152,
+      "kind": "role",
+      "selector": "button",
+      "suggested_testid": "chat-users-mention-row-button",
+      "description": "Any button inside a users-dropdown person row (must be absent: only the '@' icon shows); resolve via .within(row).",
+      "state": "raw",
+      "added": "2026-12-04",
+      "updated": "2026-12-04",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.voice_input_button": {
       "file": "pages/chat_page.py",
-      "line": 1578,
+      "line": 1675,
       "kind": "role",
       "selector": "button[name='start voice input']",
       "suggested_testid": "chat-voice-input-button",
@@ -1862,23 +2054,23 @@
       "history": []
     }
   },
-  "last_sync": "2026-12-02",
+  "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1570,
-    "declared_testid": 1418,
-    "declared_non_testid": 152,
-    "non_testid_with_hint": 131,
+    "declared_total": 1618,
+    "declared_testid": 1450,
+    "declared_non_testid": 168,
+    "non_testid_with_hint": 147,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 37,
+      "css": 42,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 54,
-      "testid": 1418,
-      "xpath": 38
+      "role": 62,
+      "testid": 1450,
+      "xpath": 41
     },
-    "locator_debt": 0.0968,
+    "locator_debt": 0.1038,
     "unmanaged_handles": 309
   }
 }

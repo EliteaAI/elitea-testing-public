@@ -1,0 +1,88 @@
+{
+  "batch": "chat-2102",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2102",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      25.18,
+      25.16,
+      25.16
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2102",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case step 1 says to click 'Edit' in the three-dot menu; the live menu item is labelled 'Rename' (testid chat-conversation-menu-rename-menuitem). Case-text drift, not a product defect. Asserting the live label is correct.",
+          "ref": "ELITEA-2102"
+        },
+        {
+          "kind": "note",
+          "note": "Over-limit behaviour (a 51st character is silently dropped) was observed but is not part of this case. The AFS says not to assert it here.",
+          "ref": "ELITEA-2102"
+        },
+        {
+          "kind": "note",
+          "note": "I did not re-execute the case live in this dispatch. The AFS and digest were already committed on the trunk by an earlier pass, and I relied on that recorded live run. If a fresh live pass is required, redispatch."
+        },
+        {
+          "kind": "clarification",
+          "note": "The case says the menu item is 'Edit'; the live label is 'Rename'. This was already in the AFS.",
+          "ref": "ELITEA-2102"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff: all 4 case steps plus the precondition have real assertions at their own step. Step 1: input visible. Step 2: to_have_value(NAME_50) plus len==50. Step 3: PUT status 200, editor count 0, row text==NAME_50. Step 4: error toast count 0, plus API persistence check. Axis 2 additions (PUT 200, API name check) are grounded observables, not scope creep.",
+          "ref": "test_chat_rename_conversation_50_chars.py:42-70"
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical grep, run over `git diff main...tests/ELITEA-2102-rename-50-char -- automation/pages automation/tests` with the ladder pattern from role-overrides: 0 hits (no matches). The diff adds no page-object changes and no raw locators; all handles reuse existing class-level ChatPage declarations (conversation_name_input, conversation_name_confirm_button, get_conversation_item, get_toast_… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair: @pytest.mark.tms(\"ELITEA-2102\") and @allure.issue link both present at test scope. The link file name ELITEA-2102_chat-conversation-rename-save-with-50-characters-boundary.md exists in the TMS clone under chat/. The URL format matches the ELITEA-2099 neighbour. Markers p2/chat/regression/ui are present. Steps are wrapped in allure.step. Seed and cleanup are in try/finally, and cleanup fa… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "No masking: no skip/xfail, no weakened asserts. The input is asserted by exact value (to_have_value). The row check is to_have_text(NAME_50) (substring match by default), but the exact input value plus the API name equality make the boundary claim tight."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text says menu item 'Edit'; the live label is 'Rename'. This is correctly handled as case-text drift: the test asserts the live contract, and the testid is 'rename'. AFS and spec both carry the note.",
+          "ref": "AFS Clarification"
+        },
+        {
+          "kind": "note",
+          "note": "Coverage Map has no covered-by/extend rows: the ELITEA-2099 neighbour is correctly judged non-equivalent (14-char name), so there is no covered-by verification to fail. Status ready-for-automation is correct. Nit: the AFS says the helper rename_conversation_via_checkmark may be reused, but the spec inlines the steps. This is fine, since inlining allows the per-step assertions. Static review only; … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "AFS"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_rename-conversation-50-char-boundary_ELITEA-2102.md",
+      "branch": "tests/ELITEA-2102-rename-50-char",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          25.18,
+          25.16,
+          25.16
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

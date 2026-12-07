@@ -1,0 +1,69 @@
+{
+  "batch": "chat-2130",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2130",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      39.56,
+      37.89,
+      37.56
+    ],
+    "failures": [],
+    "note": "lead-run on STAGE2 (workflow gate agent failed on missing pytest-rerunfailures in venv; installed, gate run by lead)"
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2130",
+      "outcome": "automated",
+      "note": "gate never produced a verdict (interrupted or dropped) \u2014 merged on the trunk but unproven; re-run the gate",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text step 2 lists menu items Delete, Edit, Export, Unpin. The live product shows New chat, Rename, Unpin, Delete. Edit means Rename, and Export is not offered on folders. The spec asserts the live labels.",
+          "ref": "test-specs/chat-interface/l2_chat-pinned-folder-can-be-renamed_ELITEA-2130.md"
+        },
+        {
+          "kind": "note",
+          "note": "This dispatch resumed from a prior session's work. The AFS and trunk already existed, and the implementation commit 251a65dc was already on the feature branch. I re-verified it, pushed the branch and opened PR 3155 against the trunk. Local run was 1 passed in 37s, TMS links OK. ruff is clean on the new spec, and the page-object diff is additive only (FOLDER_PIN_BUTTON testid constant, pin_folder_v\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff holds. Steps 1-6 and the precondition each have an assertion at their own step. Step 1 asserts pin icon count 1 and visible. Step 2 asserts the exact menu labels. Step 3 asserts input value and confirm enabled. Step 4 asserts the editor closed and the row text contains the new name. Step 5 asserts the pin icon after rename and after reload, plus Unpin in the menu. S\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_pinned_folder_can_be_renamed.py"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text says the menu has Delete, Edit, Export and Unpin. Live STAGE2 shows New chat, Rename, Unpin, Delete. The test asserts the live contract and the AFS records the drift as a clarification (Edit is Rename, Export is not offered on folders). This is the correct reverse-masking handling. The TMS case text should be corrected.",
+          "ref": "ELITEA-2130 step 2"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on `git diff origin/main...origin/tests/ELITEA-2130-pinned-folder-rename` with the standard pattern matched only chat_page.py:+get_folder_pin_button `.locator(self.FOLDER_PIN_BUTTON)`. FOLDER_PIN_BUTTON is an UPPER_CASE class constant defined as a `[data-testid=\"chat-folder-pin-button\"]` string (one-hop COMPLIANT, rung 1). Two other lines matched only the word 'sleep' in AF\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/chat_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: `@pytest.mark.tms(\"ELITEA-2130\")` plus `@allure.issue` pointing at ELITEA-2130_chat-pinned-folder-can-be-renamed.md. That file exists in the TMS clone under chat/. Each step is wrapped in allure.step. Teardown deletes the dedicated folder via API without masking the result. Read-only-by-default does not apply here because the case needs a pinned folder, and seeding a dedicated\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: get_folder_pin_button chains `.locator(const)` off a method-returned locator in a method body. This is the same pattern the existing FOLDER_ICON usage follows and the one-hop rule allows it. A ScopedLocator would be tidier but is not required. Nit: Step 6 asserts error-toast count 0 immediately after the rename. It is weak as a negative check, but Step 4 and Step 5 already prove the rename su\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/chat_page.py"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_chat-pinned-folder-can-be-renamed_ELITEA-2130.md",
+      "branch": "tests/ELITEA-2130-pinned-folder-rename",
+      "pr": 3155
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

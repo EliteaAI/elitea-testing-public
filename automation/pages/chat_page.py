@@ -9,6 +9,7 @@ import logging
 import re
 import time
 from playwright.sync_api import Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from .base_page import BasePage
 from .locator_descriptor import LocatorDescriptor, OptionalLocatorDescriptor, ScopedLocator
 from components.mui import Dialog, Popper
@@ -250,6 +251,31 @@ class ChatPage(BasePage):
             "testid added, EliteaAI/EliteaUI@386245c9, Conversations.jsx "
             "~L686). Renders whenever the search bar is active, alongside "
             "search_conversations_input."
+        ),
+    )
+
+    # Search no-results empty state (ELITEA-2163). Rendered by ChatHistory.jsx inside the sidebar
+    # chats list when an active search matches nothing.
+    sidebar_chats_list = LocatorDescriptor(
+        testid="sidebar-chats-list",
+        description="Sidebar chats list container; holds the search empty-state texts.",
+    )
+
+    SEARCH_NO_RESULTS_TEXT = ScopedLocator(
+        xpath=".//span[normalize-space()='No chats found']",
+        suggested_testid="chat-search-no-results-text",
+        description=(
+            "Empty-state headline in the sidebar chats list for a non-matching search. Plain <span> "
+            "(non-interactive: no role/label), no testid, no stable css attribute, so rungs 1-4 fail."
+        ),
+    )
+
+    SEARCH_NO_RESULTS_HINT = ScopedLocator(
+        xpath=".//span[normalize-space()='Try adjusting your search terms']",
+        suggested_testid="chat-search-no-results-hint",
+        description=(
+            "Empty-state sub-line under the headline; plain <span>, no testid/role/label/stable css, "
+            "so rungs 1-4 fail."
         ),
     )
 
@@ -1207,6 +1233,42 @@ class ChatPage(BasePage):
     )
 
     # ------------------------------------------------------------------
+    # Inline conversation-rename editor (ELITEA-2099)
+    # ------------------------------------------------------------------
+    # While editing, ConversationItem.jsx swaps the row for an editor — it is
+    # NOT inside the chat-conversation-item-{id} container. No testids exist
+    # on the target env for any of the three controls (the folder editor has
+    # chat-folder-name-*, the conversation one does not).
+    conversation_name_input = LocatorDescriptor(
+        css='input[type="text"][autocomplete="off"]',
+        suggested_testid="chat-conversation-name-input",
+        description=(
+            "Inline conversation-name text input shown while renaming "
+            "(Input.StyledInputEnhancer in ConversationItem.jsx). Unique on /chat "
+            "while editing: the composer is not a type=text input."
+        ),
+    )
+
+    conversation_name_confirm_button = LocatorDescriptor(
+        css='div:has(> svg[viewBox="0 0 14 10"])',
+        suggested_testid="chat-conversation-name-confirm-button",
+        description=(
+            "Check (save) icon wrapper Box onClick={onSave}; icon-only, no "
+            "aria-label/role/testid, so the check svg's viewBox identifies it."
+        ),
+    )
+
+    CONVERSATION_NAME_CANCEL_BUTTON = ScopedLocator(
+        xpath="following-sibling::div",
+        suggested_testid="chat-conversation-name-cancel-button",
+        description=(
+            "X (cancel) icon wrapper: the only div sibling following the check "
+            "wrapper (resolve within conversation_name_confirm_button). xpath "
+            "because rungs 1-4 fail: icon-only, no attributes of any kind."
+        ),
+    )
+
+    # ------------------------------------------------------------------
     # "Move to" submenu (ELITEA-2135/ELITEA-2137) + pin state (ELITEA-2149)
     # ------------------------------------------------------------------
     # Testids added this pass, commit cf348d32 on EliteaUI's
@@ -1391,6 +1453,16 @@ class ChatPage(BasePage):
         description="Delete (confirm) button inside the delete-confirmation modal.",
     )
 
+    DELETE_CONFIRM_BACKDROP = ScopedLocator(
+        css=".MuiBackdrop-root",
+        suggested_testid="delete-confirm-backdrop",
+        description=(
+            "Dimming backdrop of the delete-confirmation modal (ELITEA-2116); resolve via "
+            ".within(delete_confirm_dialog). css= is MUI's public MuiBackdrop-root class (not a "
+            "generated css-* one); no testid is served on the target env."
+        ),
+    )
+
     # ------------------------------------------------------------------
     # Chat folders — creation via CHATS header icon (ELITEA-2132)
     # ------------------------------------------------------------------
@@ -1486,6 +1558,8 @@ class ChatPage(BasePage):
     # the header (icon/name/expand-arrow/dot-menu) AND the body (empty
     # state / conversation list) as descendants.
     FOLDER_ITEM = '[data-testid="chat-folder-item-{}"]'
+    # All folder rows (prefix match on the id-scoped testid) — for list snapshots (ELITEA-2120).
+    FOLDER_ITEMS = '[data-testid^="chat-folder-item-"]'
 
     # Scoped sub-selectors — non-unique across simultaneously-rendered
     # folders, ALWAYS resolved via .locator() on a FOLDER_ITEM-scoped
@@ -1493,6 +1567,9 @@ class ChatPage(BasePage):
     FOLDER_ICON = '[data-testid="chat-folder-icon"]'
     FOLDER_EXPAND_ICON = '[data-testid="chat-folder-expand-icon"]'
     FOLDER_EMPTY_STATE = '[data-testid="chat-folder-empty-state"]'
+    # Pin icon rendered inside a folder row only while the folder is pinned
+    # (FolderAccordion.jsx) — presence == pinned state (ELITEA-2130).
+    FOLDER_PIN_BUTTON = '[data-testid="chat-folder-pin-button"]'
 
     # Folder dot-menu "Delete" item — ADDED this implementation
     # (FolderItem.jsx's menuItems had no `key`, so DotMenu/BasicMenuItem
@@ -1505,14 +1582,34 @@ class ChatPage(BasePage):
     # a test actually touches).
     FOLDER_MENU_DELETE_ITEM = '[data-testid="chat-folder-menu-delete-menuitem"]'
 
-    # Folder dot-menu "Rename" item — ADDED ELITEA-2458 (had never carried a
-    # testid, unlike Delete above which was added-then-regressed-then-
-    # re-added — see #1309; Rename's history is clean, first testid ever).
-    # Same DotMenu/BasicMenuItem `key` -> `{key}-menuitem` mechanism as
-    # FOLDER_MENU_DELETE_ITEM and ConversationItem.jsx's own
-    # chat-conversation-menu-rename sibling. Only "rename" was keyed —
-    # Pin remains untouched (this case's test never opens Pin).
-    FOLDER_MENU_RENAME_ITEM = '[data-testid="chat-folder-menu-rename-menuitem"]'
+    # Folder dot-menu "Rename" item. The testid is NOT served on the target env
+    # (FolderItem.jsx menuItems carry no `key`), so it is declared on the ladder
+    # (role+name) with the hint — replaces the dead FOLDER_MENU_RENAME_ITEM
+    # constant (ELITEA-2131).
+    folder_menu_rename_item = LocatorDescriptor(
+        role="menuitem",
+        name="Rename",
+        suggested_testid="chat-folder-menu-rename-menuitem",
+        description="'Rename' item in the open folder dot-menu popper.",
+    )
+
+    # Folder dot-menu "Pin on top" item (ELITEA-2152). No testid served on the target env
+    # (FolderItem.jsx menuItems carry no `key`) — ladder rung 2 (role+name), unique in the open popper.
+    folder_menu_pin_item = LocatorDescriptor(
+        role="menuitem",
+        name="Pin on top",
+        suggested_testid="chat-folder-menu-pin-menuitem",
+        description="'Pin on top' item in the open folder dot-menu popper.",
+    )
+
+    # Folder dot-menu "Unpin" item (ELITEA-2153). Same menu as "Pin on top"; no testid served,
+    # ladder rung 2 (role+name), unique in the open popper.
+    folder_menu_unpin_item = LocatorDescriptor(
+        role="menuitem",
+        name="Unpin",
+        suggested_testid="chat-folder-menu-unpin-menuitem",
+        description="'Unpin' item in the open folder dot-menu popper.",
+    )
 
     # ------------------------------------------------------------------
     # Folder dot-menu "New chat" (ELITEA-2757)
@@ -3037,14 +3134,22 @@ class ChatPage(BasePage):
         """
         return self.page.locator(self.PLUS_MENU_ITEM_SUFFIX).count()
 
+    def get_open_plus_menu_item_testids(self) -> list[str]:
+        """Return the sorted ``data-testid`` of every top-level plus-menu item
+        currently rendered (ELITEA-2166 — enumerate the set, never hardcode a count)."""
+        ids = self.page.locator(self.PLUS_MENU_ITEM_SUFFIX).evaluate_all(
+            "els => els.map(e => e.getAttribute('data-testid'))"
+        )
+        return sorted(ids)
+
     @action("Open Create New Agent canvas")
     def open_create_new_agent_canvas(self, timeout: int = 10000):
         """Open the in-chat 'Create New Agent' canvas.
 
-        Flow: click plus_menu_button -> HOVER agents_menuitem (reveals the
-        Agents submenu via onMouseEnter, not onClick — same mechanism as
-        ``open_internal_tools_menu()``'s Internal Tools hover) -> click
-        agents_create_new_button.
+        Flow: click plus_menu_button -> CLICK agents_menuitem (the Agents
+        submenu opens on click on STAGE2 — hover did not reveal it, ELITEA-2166
+        re-analysis; same as ``test_new_conversation_add_participants``) ->
+        click agents_create_new_button.
 
         Args:
             timeout: Maximum wait time in milliseconds.
@@ -3053,7 +3158,7 @@ class ChatPage(BasePage):
         self.plus_menu_button.wait_for(state="visible", timeout=timeout)
         self.plus_menu_button.click()
         self.agents_menuitem.wait_for(state="visible", timeout=timeout)
-        self.agents_menuitem.hover()
+        self.agents_menuitem.click()
         self.agents_create_new_button.wait_for(state="visible", timeout=timeout)
         self.agents_create_new_button.click()
         logger.info("Create New Agent canvas opened")
@@ -3923,6 +4028,22 @@ class ChatPage(BasePage):
         )
         return {"download": download, "progress_seen": info["seen"], "modal_text": info["text"]}
 
+    @action("Rename conversation via inline editor (check icon)")
+    def rename_conversation_via_checkmark(self, new_name: str, timeout: int = 5000):
+        """Type *new_name* into the already-open inline rename editor and click the check icon.
+
+        Assumes the menu's Rename item was clicked (editor open). Waits for the
+        editor to close after the save click.
+        """
+        logger.info("Saving inline conversation rename: %r", new_name)
+        self.conversation_name_input.fill(new_name)
+        self.conversation_name_confirm_button.click()
+        self.conversation_name_input.wait_for(state="hidden", timeout=timeout)
+
+    def get_conversation_name_cancel_button(self):
+        """Return the X (cancel) icon Locator of the open inline rename editor."""
+        return self.CONVERSATION_NAME_CANCEL_BUTTON.within(self.conversation_name_confirm_button)
+
     @action("Click conversation context-menu item")
     def click_conversation_menu_item(self, item_key: str, timeout: int = 5000):
         """Click a context-menu item (e.g. ``"delete"``) by its stable key.
@@ -4290,6 +4411,19 @@ class ChatPage(BasePage):
         (e.g. "0 switches" once the panel is closed).
         """
         return self.page.locator(self.MODULES_TOGGLE_SWITCH_PREFIX)
+
+    def get_rendered_module_toggle_keys(self) -> list[str]:
+        """Return the tool keys of every rendered Modules-panel toggle, in DOM order.
+
+        The toggle set differs per env (ELITEA-2162), so callers enumerate it
+        at runtime instead of relying on MODULE_TOGGLE_ORDER. Reads the
+        testid attribute of the already-declared prefix locator.
+        """
+        prefix = "modules-toggle-"
+        ids = self.get_module_toggle_switches().evaluate_all(
+            "els => els.map(e => e.getAttribute('data-testid'))"
+        )
+        return [i[len(prefix):] for i in ids if i and i.startswith(prefix)]
 
     def verify_module_toggle_order(self, timeout: int = 5000):
         """Assert all MODULE_TOGGLE_ORDER switches are visible, each with
@@ -5539,6 +5673,19 @@ class ChatPage(BasePage):
         ),
     )
 
+    NEW_CONVERSATION_GREETING_LOGO = ScopedLocator(
+        css="img",
+        suggested_testid="chat-new-conversation-logo-image",
+        description=(
+            "Brand logo inside the blank-conversation greeting (ELITEA-2117); resolve via "
+            ".within(new_conversation_greeting). Only <img> in the greeting; alt text is env-specific, "
+            "no testid is served on the target env."
+        ),
+    )
+
+    # Prefix match for every date-group header (Today / This week / Older) — count assertions only.
+    CONVERSATION_GROUP_HEADER_PREFIX = '[data-testid^="chat-conversation-group-header-"]'
+
     def open_add_teammate_dialog(self, timeout: int = 5000) -> tuple[bool, str]:
         """Open the 'Invite Users' dialog via the plus menu.
 
@@ -6278,6 +6425,45 @@ class ChatPage(BasePage):
 
         return Dialog.wait_for(self.page, timeout=timeout)
 
+    @action("Open USERS participants dropdown of an unsent chat via avatar hover")
+    def open_unsent_users_participants_popper(self, timeout: int = 10000):
+        """Hover the USERS avatar group of an UNSENT team chat and open its dropdown (ELITEA-2170).
+
+        The badge trigger is hidden until the users section is hovered, and an "@" cover
+        overlay intercepts a normal hover, hence ``force=True``. Call after
+        :meth:`expand_participants_panel_via_toggle`. Returns the popper Locator.
+        """
+        self.participants_users_avatar.first.wait_for(state="visible", timeout=timeout)
+        self.participants_users_avatar.first.hover(force=True)
+        # UsersParticipantDropdown.jsx renders this button outside any badge wrapper (unsent chat).
+        badge_button = self.page.locator(self.PARTICIPANTS_BADGE_BUTTON)
+        badge_button.first.wait_for(state="visible", timeout=timeout)
+        badge_button.first.click()
+        self.participants_popper.wait_for(state="visible", timeout=timeout)
+        return self.participants_popper
+
+    @action("Open Remove-user dialog for a USERS dropdown row by name")
+    def open_remove_user_dialog_by_name(self, name: str, timeout: int = 10000):
+        """Hover the popper row containing *name*, click its trash icon, return the dialog (ELITEA-2170).
+
+        Row id is dynamic (``chat-participant-row-user_<id>_``) so it is resolved by prefix +
+        visible name; the remove button is always scoped inside that row. Does not confirm.
+        """
+        row = self.participants_popper.locator(self.PARTICIPANT_ROW_PREFIX).filter(has_text=name)
+        row.first.hover(timeout=timeout, force=True)
+        remove_btn = row.first.locator(self.PARTICIPANT_REMOVE_BUTTON)
+        remove_btn.wait_for(state="visible", timeout=timeout)
+        remove_btn.click(force=True)
+        return Dialog.wait_for(self.page, timeout=timeout)
+
+    def hover_remove_user_button(self, name: str, timeout: int = 10000):
+        """Hover the popper row for *name* and return its remove (trash) button Locator (ELITEA-2170)."""
+        row = self.participants_popper.locator(self.PARTICIPANT_ROW_PREFIX).filter(has_text=name)
+        row.first.hover(timeout=timeout, force=True)
+        btn = row.first.locator(self.PARTICIPANT_REMOVE_BUTTON)
+        btn.wait_for(state="visible", timeout=timeout)
+        return btn
+
     @action("Open Mention skill popper")
     def open_mention_skill_popper(self, timeout: int = 10000):
         """Clear the message input and type "~" to open the "Mention skill" popper.
@@ -6657,6 +6843,10 @@ class ChatPage(BasePage):
         """
         return self.page.locator(self.FOLDER_ITEM.format(folder_id))
 
+    def get_folder_items(self):
+        """Return the Locator matching every folder row in the sidebar (for count / text snapshots)."""
+        return self.page.locator(self.FOLDER_ITEMS)
+
     def is_folder_expanded(self, folder_id: str | int) -> bool:
         """Return True if *folder_id*'s row carries ``data-expanded="true"``."""
         value = self.get_folder_item(folder_id).get_attribute("data-expanded")
@@ -6702,6 +6892,23 @@ class ChatPage(BasePage):
         except Exception:
             return False
 
+    def is_conversation_removed_from_folder(
+        self, folder_id: str | int, conversation_id: str | int, timeout: int = 5000,
+    ) -> bool:
+        """Return True once *conversation_id* is no longer rendered inside folder *folder_id*.
+
+        Waits for the id-scoped ``CONVERSATION_ITEM`` under ``FOLDER_ITEM`` to detach
+        (ELITEA-2139) — unlike ``is_conversation_in_folder`` this polls for absence, so a
+        not-yet-re-rendered folder right after a move is not read as "gone".
+        """
+        folder_container = self.get_folder_item(folder_id)
+        item = folder_container.locator(self.CONVERSATION_ITEM.format(conversation_id))
+        try:
+            item.first.wait_for(state="detached", timeout=timeout)
+            return True
+        except Exception:
+            return False
+
     def get_folder_empty_state_text(self, folder_id: str | int) -> str:
         """Return the empty-state text scoped inside *folder_id*'s row.
 
@@ -6710,6 +6917,21 @@ class ChatPage(BasePage):
         """
         item = self.get_folder_item(folder_id)
         return item.locator(self.FOLDER_EMPTY_STATE).text_content() or ""
+
+    def get_folder_empty_state(self, folder_id: str | int):
+        """Return the ``FOLDER_EMPTY_STATE`` locator scoped inside *folder_id*'s row (ELITEA-2148).
+
+        The node is mounted while the folder is collapsed (MUI Collapse), so assert
+        visibility, not count.
+        """
+        return self.get_folder_item(folder_id).locator(self.FOLDER_EMPTY_STATE)
+
+    def get_folder_conversation_item(self, folder_id: str | int, conversation_id: str | int):
+        """Return the id-scoped ``CONVERSATION_ITEM`` locator inside *folder_id*'s row (ELITEA-2148).
+
+        Children stay DOM-mounted while collapsed; assert ``not_to_be_visible``, not count 0.
+        """
+        return self.get_folder_item(folder_id).locator(self.CONVERSATION_ITEM.format(conversation_id))
 
     @action("Delete folder via menu")
     def delete_folder_via_menu(self, folder_id: str | int, timeout: int = 5000):
@@ -6872,6 +7094,125 @@ class ChatPage(BasePage):
             raise RuntimeError(f"API create of folder {name!r} failed: {response.status} {response.text()}")
         return response.json()["id"]
 
+    @action("Pin folder via API")
+    def pin_folder_via_api(
+        self, folder_id: str | int, project_id: str | int | None = None, timeout: int = 10000,
+    ):
+        """Pin a folder via ``PATCH /elitea_core/folder/prompt_lib/{project}/{id}`` ``{"is_pinned": true}``.
+
+        Same call the UI's pin action issues (``folderPinUpdate``); same auth fallback as
+        ``create_folder_via_api``. Reload the page afterwards to see it in the sidebar.
+
+        Raises:
+            RuntimeError: on a non-2xx response or if the response does not report ``is_pinned``.
+        """
+        project = project_id if project_id is not None else settings.elitea_project_id
+        url = f"{settings.elitea_api_base.rstrip('/')}/elitea_core/folder/prompt_lib/{project}/{folder_id}"
+        headers = {}
+        if not self.page.context.cookies() and settings.elitea_api_token:
+            headers["Authorization"] = f"Bearer {settings.elitea_api_token}"
+        response = self.page.request.patch(url, data={"is_pinned": True}, headers=headers, timeout=timeout)
+        if not response.ok:
+            raise RuntimeError(f"API pin of folder {folder_id} failed: {response.status} {response.text()}")
+
+    def get_folder_pin_button(self, folder_id: str | int):
+        """Return the ``FOLDER_PIN_BUTTON`` Locator scoped inside *folder_id*'s row (count 1 == pinned)."""
+        return self.get_folder_item(folder_id).locator(self.FOLDER_PIN_BUTTON)
+
+    @action("Move conversation into folder via API")
+    def move_conversation_to_folder_via_api(
+        self, conversation_id: str | int, folder_id: str | int,
+        project_id: str | int | None = None, timeout: int = 10000,
+    ) -> None:
+        """Move a conversation into a folder via ``PUT /elitea_core/conversation/prompt_lib/{pid}/{id}``.
+
+        The same conversation-edit call the UI's move-to-folder hook issues
+        (``useMoveToFolderConversation.hooks.js``); same auth fallback as
+        ``create_folder_via_api``.
+
+        Raises:
+            RuntimeError: on a non-2xx response.
+        """
+        project = project_id if project_id is not None else settings.elitea_project_id
+        url = (
+            f"{settings.elitea_api_base.rstrip('/')}"
+            f"/elitea_core/conversation/prompt_lib/{project}/{conversation_id}"
+        )
+        headers = {}
+        if not self.page.context.cookies() and settings.elitea_api_token:
+            headers["Authorization"] = f"Bearer {settings.elitea_api_token}"
+        response = self.page.request.put(url, data={"folder_id": int(folder_id)}, headers=headers, timeout=timeout)
+        if not response.ok:
+            raise RuntimeError(
+                f"API move of conversation {conversation_id} to folder {folder_id} failed: "
+                f"{response.status} {response.text()}"
+            )
+
+    @action("Delete conversation via API")
+    def delete_conversation_via_api(
+        self, conversation_id: str | int, project_id: str | int | None = None, timeout: int = 10000,
+    ) -> None:
+        """Delete a conversation in *project_id* (default: private project) via the REST API.
+
+        Raises:
+            RuntimeError: on a non-2xx response.
+        """
+        project = project_id if project_id is not None else settings.elitea_project_id
+        url = (
+            f"{settings.elitea_api_base.rstrip('/')}"
+            f"/elitea_core/conversation/prompt_lib/{project}/{conversation_id}"
+        )
+        headers = {}
+        if not self.page.context.cookies() and settings.elitea_api_token:
+            headers["Authorization"] = f"Bearer {settings.elitea_api_token}"
+        response = self.page.request.delete(url, headers=headers, timeout=timeout)
+        if not response.ok:
+            raise RuntimeError(
+                f"API delete of conversation {conversation_id} failed: {response.status} {response.text()}"
+            )
+
+    @action("Click conversation inside folder")
+    def click_folder_conversation(self, folder_id: str | int, conversation_id: str | int, timeout: int = 10000):
+        """Click a conversation row scoped inside *folder_id*'s accordion row."""
+        row = self.get_folder_conversation_items(folder_id, conversation_id)
+        row.wait_for(state="visible", timeout=timeout)
+        row.click()
+
+    users_access_label = LocatorDescriptor(
+        testid="chat-users-access-label",
+        description="'Users' heading of the USERS section in the expanded PARTICIPANTS panel.",
+    )
+
+    users_access_card = LocatorDescriptor(
+        testid="chat-users-access-card",
+        description="USERS section card in the expanded PARTICIPANTS panel (Team project conversations).",
+    )
+
+    # Context Budget ring + popover (ELITEA-2095): the always-visible panel was replaced by a composer ring
+    # that opens a "Context management" popover holding the Messages/Summaries counters.
+    context_budget_ring = LocatorDescriptor(
+        testid="context-budget-ring",
+        description="Context Budget ring button in the composer bottom-right (aria-label 'Context N% used').",
+    )
+
+    context_budget_popover = LocatorDescriptor(
+        testid="context-budget-popover",
+        description="'Context management' popover opened by the Context Budget ring (tokens, Messages, Summaries).",
+    )
+
+    CONVERSATION_GROUP_TOGGLE = ScopedLocator(
+        css='[role="button"][aria-expanded]',
+        suggested_testid="chat-conversation-group-toggle-button",
+        description=(
+            "Expand/collapse header button of a date group, resolved within the group's "
+            "chat-conversation-group-header-{group} container; state is aria-expanded."
+        ),
+    )
+
+    def get_conversation_group_toggle(self, group: str = "today"):
+        """Return the aria-expanded header button of date-group *group* (scoped to its container)."""
+        return self.CONVERSATION_GROUP_TOGGLE.within(self.get_conversation_group_header(group))
+
     @action("Open folder dot-menu")
     def open_folder_menu(self, folder_id: str | int, timeout: int = 5000):
         """Hover the folder icon and open the folder's scoped 3-dot menu."""
@@ -6914,7 +7255,7 @@ class ChatPage(BasePage):
         the row lands inside the body once expanded, see that method's
         docstring), scope the shared, non-unique ``CONVERSATION_MENU_BUTTON``
         testid to ``.first`` within the folder's row, click it — but targets
-        the NEW ``FOLDER_MENU_RENAME_ITEM`` testid instead of Delete.
+        the ``folder_menu_rename_item`` (role+name) handle instead of Delete.
         Unlike ``FOLDER_MENU_DELETE_ITEM`` (currently dead — regressed,
         tracked in #1309, NOT this case's scope), the Rename testid is
         fresh and functional. Waits for ``folder_name_input`` to become
@@ -6933,9 +7274,8 @@ class ChatPage(BasePage):
         menu_button.wait_for(state="visible", timeout=timeout)
         menu_button.click(force=True)
 
-        rename_item = self.page.locator(self.FOLDER_MENU_RENAME_ITEM)
-        rename_item.wait_for(state="visible", timeout=timeout)
-        rename_item.click()
+        self.folder_menu_rename_item.wait_for(state="visible", timeout=timeout)
+        self.folder_menu_rename_item.click()
 
         self.folder_name_input.wait_for(state="visible", timeout=timeout)
         logger.info("Rename editor opened for folder %s", folder_id)
@@ -7295,6 +7635,15 @@ class ChatPage(BasePage):
             [self.SEND_BUTTON_SELECTOR, self.CONVERSATION_ITEM.format(conversation_id)],
         )
 
+    def start_recording_write_requests(self) -> list[str]:
+        """Record every outgoing PUT/POST/PATCH request as ``"METHOD url"`` from now on; returns the live list."""
+        calls: list[str] = []
+        self.page.on(
+            "request",
+            lambda r: calls.append(f"{r.method} {r.url}") if r.method in ("PUT", "POST", "PATCH") else None,
+        )
+        return calls
+
     def start_recording_delete_requests(self) -> list[str]:
         """Record every outgoing DELETE request URL from now on; returns the live list."""
         urls: list[str] = []
@@ -7446,6 +7795,33 @@ class ChatPage(BasePage):
         self.new_chat_button.wait_for(state="visible", timeout=timeout)
         self.new_chat_button.click()
 
+    @action("Start a fresh conversation and confirm the empty new-chat state holds")
+    def start_new_chat(self, timeout: int = 10000, attempts: int = 3):
+        """Click New chat and require the empty-conversation state to hold.
+
+        After a project switch the app may restore/auto-open a recent conversation a moment *after*
+        the click, leaving the URL on ``/chat/<id>``. So: let the list load, click, then require URL
+        == ``/chat``, greeting and message input visible; if the URL moved off, click again.
+        """
+        new_chat_url = re.compile(r"/chat/?(\?.*)?$")
+        try:
+            self.wait_for_network(timeout=timeout)
+        except PlaywrightTimeoutError:  # socket.io polling keeps the network busy; the click wait covers it
+            pass
+        last_error = None
+        for _ in range(attempts):
+            self.click_new_chat(timeout=timeout)
+            try:
+                expect(self.new_conversation_greeting).to_be_visible(timeout=timeout)
+                expect(self.page).to_have_url(new_chat_url, timeout=timeout)
+                expect(self.message_input).to_be_visible(timeout=timeout)
+                # a late auto-open lands after the first match: require the state to hold
+                expect(self.page).to_have_url(new_chat_url, timeout=2000)
+                return
+            except AssertionError as exc:
+                last_error = exc
+        raise last_error
+
     @action("Expand the sidebar chat list in-app via the toggle")
     def expand_sidebar_list(self, timeout: int = 10000):
         """Make the conversation rows visible in-app (never goto/reload).
@@ -7460,3 +7836,359 @@ class ChatPage(BasePage):
             self.sidebar_toggle.wait_for(state="visible", timeout=timeout)
             self.sidebar_toggle.click()
         rows.first.wait_for(state="visible", timeout=timeout)
+
+    # ------------------------------------------------------------------
+    # Attach (picker + drop) and model switch with attachments (ELITEA-2091)
+    # ------------------------------------------------------------------
+
+    composer_drop_zone = LocatorDescriptor(
+        testid="chat-input",
+        description="Composer container (NewChatInput) — the drop target for dragged-in files.",
+    )
+
+    chat_artifact_file_card = LocatorDescriptor(
+        testid="chat-artifact-file-card",
+        description="File card rendered inside a sent user message for each attached file.",
+    )
+
+    # role=option rows of the open model listbox; the current one carries aria-selected="true".
+    model_selector_options = LocatorDescriptor(
+        role="option",
+        suggested_testid="model-selector-option",
+        description="Option rows of the open model listbox (testids are model-specific, so rung 2).",
+    )
+    MODEL_SELECTOR_OPTION = '[data-testid="{}"]'
+
+    @action("Drop files onto the composer")
+    def drop_files_on_composer(self, files: list[tuple[str, str]], timeout: int = 10000):
+        """Dispatch dragenter/dragover/drop on the composer with a DataTransfer holding *files*.
+
+        Args:
+            files: ``(file_name, text_content)`` pairs built in-page as ``File`` objects.
+        """
+        self.composer_drop_zone.wait_for(state="visible", timeout=timeout)
+        self.composer_drop_zone.evaluate(
+            """(el, files) => {
+                const dt = new DataTransfer();
+                for (const [name, content] of files) {
+                    dt.items.add(new File([content], name, {type: 'text/plain'}));
+                }
+                for (const type of ['dragenter', 'dragover', 'drop']) {
+                    el.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: dt}));
+                }
+            }""",
+            files,
+        )
+
+    @action("Drag a conversation onto a folder")
+    def drag_conversation_to_folder(self, conversation_id: str | int, folder_id: str | int, timeout: int = 10000):
+        """Drag a sidebar conversation onto a folder with real mouse events (dnd-kit PointerSensor).
+
+        dnd-kit activates a drag only after the pointer moves >= 8px, so the first move steps
+        15px away from the press point before heading to the folder. HTML5 ``drag_to`` /
+        synthetic DragEvents are not what dnd-kit listens to.
+
+        Args:
+            conversation_id: Id of the (unpinned) conversation to drag.
+            folder_id: Id of the target folder.
+        """
+        source = self.get_conversation_item(conversation_id)
+        target = self.get_folder_item(folder_id)
+        source.wait_for(state="visible", timeout=timeout)
+        target.wait_for(state="visible", timeout=timeout)
+        src_box = source.bounding_box()
+        mouse = self.page.mouse
+        sx = src_box["x"] + src_box["width"] / 2
+        sy = src_box["y"] + src_box["height"] / 2
+        mouse.move(sx, sy)
+        mouse.down()
+        mouse.move(sx + 15, sy + 15, steps=5)
+        tgt_box = target.bounding_box()
+        mouse.move(tgt_box["x"] + tgt_box["width"] / 2, tgt_box["y"] + tgt_box["height"] / 2, steps=15)
+        # dnd-kit resolves the droppable on the next animation frame after the last pointer move
+        self.page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        mouse.up()
+        logger.info("Dragged conversation %s onto folder %s", conversation_id, folder_id)
+
+    @action("Open the model selector")
+    def open_model_selector_listbox(self, timeout: int = 10000):
+        """Open the model listbox and wait for its options to render."""
+        self.model_selector.first.click()
+        self.model_selector_options.first.wait_for(state="visible", timeout=timeout)
+
+    @action("Wait for the model listbox to close")
+    def wait_for_model_listbox_closed(self, timeout: int = 10000):
+        """Wait until no model option is visible."""
+        self.model_selector_options.first.wait_for(state="hidden", timeout=timeout)
+
+    def get_model_option_states(self) -> list[tuple[str, str, bool]]:
+        """Return ``(testid, display name, selected)`` for every option of the OPEN model listbox."""
+        options = self.model_selector_options
+        return [
+            (
+                options.nth(i).get_attribute("data-testid") or "",
+                (options.nth(i).inner_text() or "").strip().splitlines()[0].strip(),
+                options.nth(i).get_attribute("aria-selected") == "true",
+            )
+            for i in range(options.count())
+        ]
+
+    @action("Select a model option by testid")
+    def click_model_option(self, option_testid: str, timeout: int = 10000):
+        """Click the option with *option_testid* in the open listbox and wait for the listbox to close."""
+        option = self.page.locator(self.MODEL_SELECTOR_OPTION.format(option_testid))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
+        option.wait_for(state="hidden", timeout=timeout)
+
+    def get_selected_model_name(self) -> str:
+        """Display name in the closed selector (``model-selector-name``)."""
+        return (self.model_selector_name.first.text_content() or "").strip()
+
+    # ------------------------------------------------------------------
+    # USERS mention dropdown + Share Chat invite flow (ELITEA-2174)
+    # ------------------------------------------------------------------
+
+    users_access_collapsed_button = LocatorDescriptor(
+        testid="chat-users-access-collapsed-button",
+        description="Users card count button (aria-label 'Users in this chat') that opens the users dropdown.",
+    )
+
+    users_access_collapsed_badge = LocatorDescriptor(
+        testid="chat-users-access-collapsed-badge",
+        description="Badge on the users card: participant count including the owner.",
+    )
+
+    users_mention_dropdown = LocatorDescriptor(
+        testid="chat-users-mention-dropdown",
+        description="USERS mention dropdown (UsersMentionDropdown.jsx).",
+    )
+
+    users_mention_user = LocatorDescriptor(
+        testid="chat-users-mention-user",
+        description="One row per participant in the users dropdown; filter by has_text=<name>.",
+    )
+
+    share_search_input = LocatorDescriptor(
+        testid="share-search",
+        description="Search input of the Share Chat (Invite Users) modal.",
+    )
+
+    share_dropdown_row = LocatorDescriptor(
+        testid="share-dropdown-row",
+        description="Search result row of the Share Chat modal; filter by has_text=<name>.",
+    )
+
+    share_add_button = LocatorDescriptor(
+        testid="share-add",
+        description="'Add' button of the Share Chat modal; commits the selected rows to the access list.",
+    )
+
+    share_selected_count = LocatorDescriptor(
+        testid="share-selected-count",
+        description="'N selected' footer of the Share Chat modal search results.",
+    )
+
+    share_done_button = LocatorDescriptor(
+        testid="share-done",
+        description="'Done' button of the Share Chat modal (disabled until users were added).",
+    )
+
+    @action("Invite users to the open chat via the Share Chat modal")
+    def invite_users_via_share_modal(self, first_names: list[str], timeout: int = 15000):
+        """Plus menu -> Invite Users -> search each first name, select the row, Add; then Done."""
+        # The plus menu can ignore a click that lands while the project switch is still settling: re-open on miss.
+        for attempt in range(3):
+            self.plus_menu_button.click()
+            try:
+                self.invite_users_menuitem.wait_for(state="visible", timeout=5000)
+                break
+            except PlaywrightTimeoutError:
+                if attempt == 2:
+                    raise
+                self.page.keyboard.press("Escape")
+        self.invite_users_menuitem.click()
+        self.share_search_input.wait_for(state="visible", timeout=timeout)
+        for name in first_names:
+            self.share_search_input.click()
+            self.share_search_input.press_sequentially(name, delay=40)
+            row = self.share_dropdown_row.filter(has_text=name)
+            row.first.wait_for(state="visible", timeout=timeout)
+            row.first.click()
+            self.share_selected_count.wait_for(state="visible", timeout=timeout)
+            self.share_add_button.click()
+            self.share_selected_count.wait_for(state="hidden", timeout=timeout)
+        self.share_done_button.wait_for(state="visible", timeout=timeout)
+        self.share_done_button.click()
+        self.share_done_button.wait_for(state="hidden", timeout=timeout)
+
+    # ------------------------------------------------------------------
+    # Share Chat modal on an EXISTING team conversation (ELITEA-2167) —
+    # opened from the Users card's Share icon; footer is Cancel + Save.
+    # ------------------------------------------------------------------
+
+    users_access_share_button = LocatorDescriptor(
+        testid="chat-users-access-share",
+        description="Share icon button on the USERS card of the expanded PARTICIPANTS panel (aria-label 'Share').",
+    )
+
+    share_modal = LocatorDescriptor(
+        testid="share-modal",
+        description="'Share Chat' modal container.",
+    )
+
+    share_tab_team = LocatorDescriptor(
+        testid="share-tab-team",
+        description="'Team' tab of the Share Chat modal (aria-selected when active).",
+    )
+
+    share_access_row = LocatorDescriptor(
+        testid="share-access-row",
+        description="One 'People with access' row of the Share Chat modal (owner first); filter by has_text=<name>.",
+    )
+
+    share_save_button = LocatorDescriptor(
+        testid="share-save",
+        description="'Save' button of the Share Chat modal on an existing conversation.",
+    )
+
+    share_cancel_button = LocatorDescriptor(
+        testid="share-cancel",
+        description="'Cancel' button of the Share Chat modal footer.",
+    )
+
+    unsaved_changes_leave_button = LocatorDescriptor(
+        role="button",
+        name="Leave",
+        suggested_testid="share-unsaved-leave-button",
+        description="'Leave' button of the 'There are unsaved changes' warning dialog (one dialog open at a time).",
+    )
+
+    unsaved_changes_dialog = LocatorDescriptor(
+        role="dialog",
+        suggested_testid="share-unsaved-dialog",
+        description="MUI dialogs; filter has_text='unsaved changes' for the warning shown over Share Chat on Cancel / x.",
+    )
+
+    @action("Open the Share Chat modal from the Users card")
+    def open_share_modal_from_users_card(self, timeout: int = 15000):
+        """Expand the PARTICIPANTS panel, click the Users card's Share icon, wait for the modal."""
+        self.expand_participants_panel_via_toggle(timeout=timeout)
+        # Share slot is width-collapsed at rest and expands on card hover / focus-within.
+        self.users_access_card.hover()
+        self.users_access_share_button.wait_for(state="visible", timeout=timeout)
+        self.users_access_share_button.click()
+        self.share_modal.wait_for(state="visible", timeout=timeout)
+
+    @action("Search, select and Add users in the open Share Chat modal")
+    def share_modal_add_user(self, query: str, name: str, timeout: int = 15000):
+        """Clear the search, type *query*, pick the row matching *name*, click Add."""
+        self.share_search_input.click()
+        self.share_search_input.press("Control+A")
+        self.share_search_input.press("Backspace")
+        self.share_search_input.press_sequentially(query, delay=40)
+        row = self.share_dropdown_row.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.click()
+        expect(self.share_selected_count).to_have_text("1 selected", timeout=timeout)
+        self.share_add_button.click()
+        self.share_selected_count.wait_for(state="hidden", timeout=timeout)
+
+    @action("Dismiss the Share Chat modal discarding changes")
+    def share_modal_dismiss_and_leave(self, via, timeout: int = 15000):
+        """Click *via* (cancel / close locator), confirm 'Leave' on the unsaved-changes dialog."""
+        via.click()
+        self.unsaved_changes_leave_button.wait_for(state="visible", timeout=timeout)
+        self.unsaved_changes_leave_button.click()
+        self.unsaved_changes_leave_button.wait_for(state="hidden", timeout=timeout)
+        self.share_modal.wait_for(state="hidden", timeout=timeout)
+
+    @action("Open the users dropdown")
+    def open_users_mention_dropdown(self, timeout: int = 10000):
+        self.users_access_collapsed_button.wait_for(state="visible", timeout=timeout)
+        self.users_access_collapsed_button.click()
+        self.users_mention_dropdown.wait_for(state="visible", timeout=timeout)
+
+    @action("Click a user row in the users dropdown")
+    def click_users_mention_user(self, name: str, timeout: int = 10000):
+        row = self.users_mention_user.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.click()
+        self.users_mention_dropdown.wait_for(state="hidden", timeout=timeout)
+
+    def get_composer_text(self) -> str:
+        """Composer is a contenteditable here — read via text_content, not input_value."""
+        return self.message_input.text_content() or ""
+
+    # ------------------------------------------------------------------
+    # Share Chat multi-select / remove + users dropdown rows (ELITEA-2168)
+    # ------------------------------------------------------------------
+
+    share_remove_row_button = ScopedLocator(
+        testid="share-remove-row",
+        description="x (remove) button of a Share Chat 'People with access' row; visible after row hover. Resolve via .within(row).",
+    )
+
+    users_mention_everyone = LocatorDescriptor(
+        testid="chat-users-mention-everyone",
+        description="'Everyone' row of the users dropdown.",
+    )
+
+    users_mention_me = LocatorDescriptor(
+        testid="chat-users-mention-me",
+        description="Owner's own '(You)' row of the users dropdown (not a clickable user row).",
+    )
+
+    users_mention_owner_badge = LocatorDescriptor(
+        testid="chat-users-mention-owner",
+        description="'Owner' badge inside the own row of the users dropdown.",
+    )
+
+    users_mention_name = ScopedLocator(
+        testid="chat-users-mention-name",
+        description="Name text of a users-dropdown person row; resolve via .within(row).",
+    )
+
+    users_mention_row_button = ScopedLocator(
+        role="button",
+        suggested_testid="chat-users-mention-row-button",
+        description="Any button inside a users-dropdown person row (must be absent: only the '@' icon shows); resolve via .within(row).",
+    )
+
+    @action("Select several users in the Share Chat search dropdown without clicking Add")
+    def share_modal_select_users(self, users: list[tuple[str, str]], timeout: int = 15000):
+        """For each (query, name): clear search, type query, click the matching row; count grows by one each."""
+        for i, (query, name) in enumerate(users, start=1):
+            self.share_search_input.click()
+            self.share_search_input.press("Control+A")
+            self.share_search_input.press("Backspace")
+            self.share_search_input.press_sequentially(query, delay=40)
+            row = self.share_dropdown_row.filter(has_text=name)
+            row.first.wait_for(state="visible", timeout=timeout)
+            row.first.click()
+            expect(self.share_selected_count).to_have_text(f"{i} selected", timeout=timeout)
+
+    @action("Toggle a selected user off in the Share Chat search dropdown")
+    def share_modal_toggle_user(self, query: str, name: str, timeout: int = 15000):
+        self.share_search_input.click()
+        self.share_search_input.press("Control+A")
+        self.share_search_input.press("Backspace")
+        self.share_search_input.press_sequentially(query, delay=40)
+        row = self.share_dropdown_row.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.click()
+
+    @action("Remove a user row in the Share Chat modal")
+    def share_modal_remove_user(self, name: str, timeout: int = 15000):
+        row = self.share_access_row.filter(has_text=name)
+        row.first.wait_for(state="visible", timeout=timeout)
+        row.first.hover()
+        btn = self.share_remove_row_button.within(row.first)
+        btn.wait_for(state="visible", timeout=timeout)
+        btn.click()
+
+    @action("Send a message with Enter and wait for the composer to clear")
+    def type_and_send_in_composer(self, text: str):
+        """Append *text* at the caret of the contenteditable composer (keeps mention chips) and press Enter."""
+        self.message_input.press_sequentially(text, delay=40)
+        self.message_input.press("Enter")
