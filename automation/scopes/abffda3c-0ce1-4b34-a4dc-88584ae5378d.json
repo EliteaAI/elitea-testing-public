@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "abffda3c-0ce1-4b34-a4dc-88584ae5378d",
+  "intent": "automation",
+  "batch": "agent-preview-edit-unsaved",
+  "cases": [
+    "ELITEA-4742"
+  ],
+  "declaredAt": "2026-12-07T16:56:42.304Z",
+  "updatedAt": "2026-12-07T17:31:32.259Z",
+  "outcomes": {
+    "ELITEA-4742": {
+      "outcome": "merged-sanctioned-red",
+      "at": "2026-12-07T17:31:17.930Z"
+    }
+  },
+  "closedAt": "2026-12-07T17:31:32.259Z"
+}
