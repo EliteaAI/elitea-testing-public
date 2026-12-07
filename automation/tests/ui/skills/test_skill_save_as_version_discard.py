@@ -176,7 +176,9 @@ class TestSkillSaveAsVersionDiscard:
                 assert detail.get_version_option_order() == ["base"]
                 page.locator(detail.VERSION_OPTION.format("base")).click()  # re-pick current version closes the menu
                 expect(page.locator(detail.VERSION_OPTION.format("base"))).to_have_count(0, timeout=UI_ELEMENT_TIMEOUT)
-                assert mutations == ["POST", "DELETE"], f"Only Save As Version POST and version DELETE expected: {mutations}"
+                assert mutations == ["POST", "DELETE"], (
+                    f"Only Save As Version POST and version DELETE expected: {mutations}"
+                )
                 page.remove_listener("request", _on_request)
                 if console_errors:  # not an AFS assertion: a 404 appears after the version delete (refetch)
                     logger.warning("Console errors observed: %r", console_errors)
