@@ -51,6 +51,11 @@ def _is_known_noise(msg) -> bool:
     url = (msg.location or {}).get("url", "")
     if "403" in text and "secrets/secrets/default" in (text + url):
         return True
+    # STAGE2 intermittently rate-limits (HTTP 429) unrelated resource loads; the browser logs them as
+    # "Failed to load resource: the server responded with a status of 429 ()". Environmental throttling,
+    # not an Instructions-editor / Markdown-render error. Narrow on purpose: every other console error fails.
+    if text.startswith("Failed to load resource") and "status of 429" in text:
+        return True
     return "Content Security Policy" in text or "Content-Security-Policy" in text
 
 
