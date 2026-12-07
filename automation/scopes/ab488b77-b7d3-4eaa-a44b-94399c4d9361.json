@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "ab488b77-b7d3-4eaa-a44b-94399c4d9361",
+  "intent": "automation",
+  "batch": "elitea-4747-skill-save-as-version-discard",
+  "cases": [
+    "ELITEA-4747"
+  ],
+  "declaredAt": "2026-12-07T20:24:29.543Z",
+  "updatedAt": "2026-12-07T20:45:23.346Z",
+  "outcomes": {
+    "ELITEA-4747": {
+      "outcome": "automated",
+      "at": "2026-12-07T20:45:23.301Z"
+    }
+  },
+  "closedAt": "2026-12-07T20:45:23.346Z"
+}
