@@ -1945,6 +1945,18 @@
       "updated": "2026-11-11",
       "history": []
     },
+    "pages/skill_detail_page.py::SkillDetailPage.discard_button": {
+      "file": "pages/skill_detail_page.py",
+      "line": 496,
+      "kind": "role",
+      "selector": "button[name='Discard']",
+      "suggested_testid": "skill-discard-button",
+      "description": "Tab-bar \"Discard\" changes button (no testid on STAGE2; unique on the saved-skill page)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
     "pages/skill_detail_page.py::SkillDetailPage.model_settings_max_tokens_custom_radio": {
       "file": "pages/skill_detail_page.py",
       "line": 157,
@@ -2029,6 +2041,30 @@
       "updated": "2026-11-11",
       "history": []
     },
+    "pages/skill_detail_page.py::SkillDetailPage.unsaved_modal": {
+      "file": "pages/skill_detail_page.py",
+      "line": 503,
+      "kind": "role",
+      "selector": "dialog",
+      "suggested_testid": "unsaved-modal",
+      "description": "Unsaved-changes warning dialog (only dialog open when a VERSION switch is attempted dirty)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.unsaved_modal_cancel_button": {
+      "file": "pages/skill_detail_page.py",
+      "line": 508,
+      "kind": "role",
+      "selector": "button[name='Cancel']",
+      "suggested_testid": "unsaved-modal-cancel-button",
+      "description": "Unsaved-changes warning - \"Cancel\" (stay) button; unique while the modal aria-hides the page",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
     "pages/skill_form_page.py::SkillFormPage.instructions_char_counter": {
       "file": "pages/skill_form_page.py",
       "line": 76,
@@ -2043,7 +2079,7 @@
     },
     "pages/skill_form_page.py::SkillFormPage.preview_bold": {
       "file": "pages/skill_form_page.py",
-      "line": 96,
+      "line": 100,
       "kind": "css",
       "selector": "strong",
       "suggested_testid": "skill-instructions-preview-bold",
@@ -2055,7 +2091,7 @@
     },
     "pages/skill_form_page.py::SkillFormPage.preview_bullet_item": {
       "file": "pages/skill_form_page.py",
-      "line": 92,
+      "line": 96,
       "kind": "css",
       "selector": "ul > li",
       "suggested_testid": "skill-instructions-preview-bullet-item",
@@ -2077,9 +2113,21 @@
       "updated": "2026-12-07",
       "history": []
     },
+    "pages/skill_form_page.py::SkillFormPage.preview_h2": {
+      "file": "pages/skill_form_page.py",
+      "line": 88,
+      "kind": "css",
+      "selector": "h2",
+      "suggested_testid": "skill-instructions-preview-h2",
+      "description": "Rendered h2 (react-markdown output under the preview testid)",
+      "state": "raw",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "history": []
+    },
     "pages/skill_form_page.py::SkillFormPage.preview_inline_code": {
       "file": "pages/skill_form_page.py",
-      "line": 100,
+      "line": 104,
       "kind": "css",
       "selector": "code",
       "suggested_testid": "skill-instructions-preview-inline-code",
@@ -2091,7 +2139,7 @@
     },
     "pages/skill_form_page.py::SkillFormPage.preview_ordered_item": {
       "file": "pages/skill_form_page.py",
-      "line": 88,
+      "line": 92,
       "kind": "css",
       "selector": "ol > li",
       "suggested_testid": "skill-instructions-preview-ordered-item",
@@ -2296,21 +2344,21 @@
   },
   "last_sync": "2026-12-07",
   "metric": {
-    "declared_total": 1649,
-    "declared_testid": 1461,
-    "declared_non_testid": 188,
-    "non_testid_with_hint": 167,
+    "declared_total": 1654,
+    "declared_testid": 1462,
+    "declared_non_testid": 192,
+    "non_testid_with_hint": 171,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 57,
+      "css": 58,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 65,
-      "testid": 1461,
+      "role": 68,
+      "testid": 1462,
       "xpath": 43
     },
-    "locator_debt": 0.114,
+    "locator_debt": 0.1161,
     "unmanaged_handles": 309
   }
 }

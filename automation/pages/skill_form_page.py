@@ -85,6 +85,10 @@ class SkillFormPage(BasePage):
         css="h1", suggested_testid="skill-instructions-preview-h1",
         description="Rendered h1 (react-markdown output under the preview testid)",
     )
+    preview_h2 = ScopedLocator(
+        css="h2", suggested_testid="skill-instructions-preview-h2",
+        description="Rendered h2 (react-markdown output under the preview testid)",
+    )
     preview_ordered_item = ScopedLocator(
         css="ol > li", suggested_testid="skill-instructions-preview-ordered-item",
         description="Rendered numbered list item (react-markdown output)",

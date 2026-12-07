@@ -978,3 +978,11 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Delete: `skill-controls-menu-button` -> `skill-delete-menu-item` -> type name -> `delete-confirm-button`.
 - STAGE2 announcement dialog `platform-banner-center` blocks clicks; dismiss `platform-banner-close`.
 - Playwright MCP Chrome missing on this host; scripted Python probes used.
+
+## Instructions draft: Preview/Edit, unsaved warnings, version switch (ELITEA-4746, STAGE2)
+
+- Saved skill opens in Preview; Edit toggle `markdown-edit-mode-toggle`; append via click editor + `Control+End` + `insert_text("\n\n## ...")` (blank line avoids CodeMirror list continuation). Counter via existing `instructions_char_counter` (49925 -> 49871 for the 54-char append).
+- Unsaved state: Save enabled + Discard (`role=button name=Discard`, no testid). Reload -> native `beforeunload`; version switch -> MUI dialog (Cancel no testid, Leave `alert-dialog-confirm-button`). Skill Cancel KEEPS the draft (agent #3198 does not apply).
+- After a version switch the form returns in Preview mode. Save: `PUT .../elitea_core/skill/prompt_lib/{project}/{versionId}` 200.
+- Save As Version (`skill-save-as-version-button` -> name field -> save) creates and switches to the new version.
+  Full details: `test-specs/skills/lcritical_switching-preview-and-edit-preserves-unsaved-skill-changes_ELITEA-4746.md`.
