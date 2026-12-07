@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "f972cd6a-1849-4107-a86f-4144b844de52",
+  "intent": "automation",
+  "batch": "adjust-1866",
+  "cases": [
+    "ELITEA-1866"
+  ],
+  "declaredAt": "2026-12-07T12:02:49.313Z",
+  "updatedAt": "2026-12-07T12:19:42.079Z",
+  "outcomes": {
+    "ELITEA-1866": {
+      "outcome": "automated",
+      "at": "2026-12-07T12:19:42.037Z"
+    }
+  },
+  "closedAt": "2026-12-07T12:19:42.079Z"
+}

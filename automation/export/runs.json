@@ -7349,6 +7349,40 @@
       "scenarios_automated": 1,
       "scenarios_executed": 1,
       "notes": "gate not-run; outcomes: automated 1. Telemetry cohort: reconstructed from .agents/automation/adjust-1901-import-button/cost.json (v1); batch slug 'adjust-1901-import-button'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
+    },
+    {
+      "work_item_ref": "T-adjust-1866",
+      "work_item_level": "feature",
+      "work_item_brief": "Test-automation batch: 1 TMS case(s) through analyse → implement → review → merge → gate; 1 delivered.",
+      "maturity": "pilot",
+      "sessions": 1,
+      "turns": 17,
+      "subagent_dispatches": 2,
+      "orchestrator_cost_pct": 32.8,
+      "tokens": {
+        "input": 34532,
+        "output": 40542,
+        "cache_read": 9651421,
+        "cache_create": 519624
+      },
+      "primary_model": "1_eu.anthropic.claude-sonnet-5-5",
+      "models_used": [
+        "1_eu.anthropic.claude-sonnet-5-5"
+      ],
+      "tokens_by_model": {
+        "1_eu.anthropic.claude-sonnet-5-5": {
+          "input": 34532,
+          "output": 40542,
+          "cache_read": 9651421,
+          "cache_create": 519624
+        }
+      },
+      "cost_api_equivalent_usd": 2.74,
+      "cache_read_share_pct": 52.1,
+      "scenarios_authored": 1,
+      "scenarios_automated": 1,
+      "scenarios_executed": 1,
+      "notes": "gate not-run; outcomes: automated 1. Telemetry cohort: reconstructed from .agents/automation/adjust-1866/cost.json (v1); batch slug 'adjust-1866'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
     }
   ]
 }
