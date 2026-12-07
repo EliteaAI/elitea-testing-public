@@ -858,3 +858,5 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - VERSION switch with dirty draft: warning shows, but editor draft is already wiped and Cancel does not restore it (#3198).
 - Save As Version creates AND switches to the new version; reselect `base` via trigger + `version-option-base`.
 - CodeMirror list auto-continuation: append after a list line continues the list; put a blank line before an appended heading.
+
+**Added during ELITEA-4742 implementation (implementer):** `AgentDetailPage.unsaved_modal` (role=dialog), `unsaved_modal_cancel_button` (role=button "Cancel", hint `unsaved-modal-cancel-button`), `unsaved_modal_leave_button` (`alert-dialog-confirm-button`), `pick_version_option(name)` (opens VERSION dropdown + clicks, no reload). `AgentFormPage.append_instructions(text)`. Preview `h2`/`li` ScopedLocators resolve ALL headings: use list `to_contain_text([...])`, not single-element. Reload dirty: register `page.on("dialog")` then `page.evaluate("location.reload()")`; `expect.poll` is not available in this Playwright version. Spec is RED by design on #3198 (step 7).
