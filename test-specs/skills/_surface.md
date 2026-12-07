@@ -969,3 +969,12 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Page object gap: SkillDetailPage lacks markdown icon / toast / tooltip descriptors (copy_text_button exists). Mirror AgentDetailPage:199,506,514-520,3091-3121.
 - Playwright MCP chrome missing in sandbox; scratch pytest probe via page objects worked (create skill via UI, `skill_api.delete_skill` cleanup).
 - Full: `test-specs/skills/l1_skill-test-panel-copy-markdown-and-copy-text-icons-toast_ELITEA-4757.md`.
+
+## Instructions default mode (ELITEA-4745, STAGE2 release/2.0.9 - live 2026-12-07)
+
+- Create form `/skills/create`: toggles `markdown-edit-mode-toggle`/`markdown-preview-mode-toggle` (`aria-pressed`); Edit default; frontmatter prefilled (`name:`/`description:`/`metadata: elitea-model, elitea-reasoning-effort`); counter text `50000 characters left` (no testid found).
+- Preview containers: create form `create-skill-instructions-preview`; saved skill `skill-instructions-preview` (inside `skill-instructions-pane`). `skill-instructions-preview-content` (page-object field) has 0 matches on STAGE2.
+- Saved skill opens in Preview (immediately after Save, after reload, after revisit). Fields `skill-name-input-field` / `skill-description-input-field`; frontmatter not live-synced from the fields before Save.
+- Delete: `skill-controls-menu-button` -> `skill-delete-menu-item` -> type name -> `delete-confirm-button`.
+- STAGE2 announcement dialog `platform-banner-center` blocks clicks; dismiss `platform-banner-close`.
+- Playwright MCP Chrome missing on this host; scripted Python probes used.
