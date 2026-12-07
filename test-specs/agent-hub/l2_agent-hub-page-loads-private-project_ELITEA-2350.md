@@ -108,3 +108,27 @@ None — all 5 case steps were reached and observed live.
 - **Category chip list assertion**: assert all 11 labels as a **set**, not a fixed order/index — `Featured` (Trending, My Liked) and `Categories` (the other 9) are two visually distinct rail sections; assert set-membership within each section rather than a single flat ordered list, so a future reorder within a section doesn't false-fail.
 - Selector policy: testid-only, no fallback (`.agents/testing.md` § Locator policy). The one `testid needed` row above (category filter chips) is implementer work via `add-data-testid` in the SHARED `CategoryRail.jsx` — follow the shared-component prop-threading discipline (`.agents/testing.md` § Locator policy "Shared components never hardcode feature-scoped testids"), not a hardcoded testid in the shared file itself.
 - Marker suggestion: `@pytest.mark.p1` (high priority), `@pytest.mark.regression`, feature marker (new — this is the first `agents_hub`/`agent_hub` area test beyond ELITEA-2075's chat-focused one; consider adding a dedicated marker if the project wants one, or reuse an existing `agents`/`chat` marker — implementer's call, flag to lead if a new marker is warranted).
+
+---
+
+## Adjustment (Explore > Agents > Discover, card #3193, analyst pass 2026-12-07)
+
+- **Status:** ready-for-automation (adjust existing merged spec `tests/ui/agent_hub/test_agent_hub_page_loads_private_project.py`; no new file). Triage class A (UI drift). Target STAGE2. Anything above that says `/elitea-catalog`, "Welcome to ELITEA Catalog!", `catalog-page-heading` or a visible 11-chip rail is superseded.
+- **Executed live (STAGE2, Private project):** Explore hover -> Agents -> `/agents/all` (header "Agents", tab title `Agents: all - Private`); Discover click -> `/agents/discover` (title `Agents: discover - Private`). Direct URL `/agents/discover` also loads.
+- **Steps (new):** 1a hover Explore, select Agents; 1b click Discover; 2 header "Agents" + Yours/Discover tabs visible; 3 search bar visible (placeholder `Search agents`) + filter icon visible inside it; 4 click filter icon -> category rail shown: FEATURED (Trending, My Liked, New) + CATEGORIES; 5 agent cards displayed, sections `Trending (N)` etc.
+- **Handles:**
+
+| rung | handle | suggested_testid | provenance |
+|---|---|---|---|
+| 1 | `sidebar-explore` (hover) / `sidebar-explore-agents` | - | testid on STAGE2 ✓ |
+| 1 | `agents-page-header` (h1, text "Agents") | - | testid on STAGE2 ✓ |
+| 1 | `agents-mode-project` ("Yours"), `agents-mode-discover` | - | testid on STAGE2 ✓ (`aria-pressed="true"` on active) |
+| 1 | `catalog-search-input` (placeholder "Search agents") | - | testid on STAGE2 ✓ |
+| 1 | `agents-filters-button` (aria-label "Show filters" / "Hide filters" when open) | - | testid on STAGE2 ✓; NOT in AgentHubPage yet - add field |
+| 1 | `catalog-agent-category-filter-chip-{slug}` (appear only after filter icon click) | - | testid on STAGE2 ✓ (existing prefix constant) |
+| 1 | `catalog-category-heading-{slug}` (section title incl. count, e.g. "Trending  (9)"), `catalog-agent-card-{id}` | - | testid on STAGE2 ✓ |
+
+- **Drift vs old test:** `EXPECTED_PAGE_HEADING`, `EXPECTED_PAGE_TITLE`, `EXPECTED_SEARCH_PLACEHOLDER ("Search for agents")`, `/elitea-catalog` URL assert all stale. Rail is now collapsed by default: Step 4 must click `agents-filters-button` first. Chip set on STAGE2: Featured Trending / My Liked / New + Business Analyst, DevOps, Development, Elitea, Epam, Knowledge & Documentation, Project Management, Quality Assurance, Test_category, Test_category2, Other - data-driven (admin categories change) so assert the 3 Featured + "Other" + the categories named by the case that exist, or derive from the categories response (existing `expected_category_filter_labels`). Do NOT hardcode a total.
+- **Console:** CSP image errors (`default_entity_icons/image_N.png` violates CSP) fire on load: known defect #3197 (open) - keep console assertion strict, `# Known defect: #3197`, sanctioned RED.
+- **Environment note:** a NPS survey toast and the platform release-banner dialog (`platform-banner-close`) can overlay; dismiss the dialog before hovering Explore (existing `dismiss_banner_if_present`).
+- **TMS case update (proposed, lead applies):** Title -> "Agents Discover — page loads successfully for Private project". Steps: 1 "Hover over Explore in the left sidebar and select Agents" / Agents page opens with Yours / Discover tabs; 2 "Click the Discover tab" / Discover page shown with search bar and filter icon; 3 "Verify the page header is 'Agents' with Yours and Discover tabs"; 4 "Verify the search bar is visible at the top right with a visible filter icon"; 5 "Click the filter icon and verify category filters are displayed: Trending, My Liked, New, Business Analyst, DevOps, Development, Elitea, Epam, Knowledge & Documentation, Project Management, Quality Assurance, Other"; 6 "Verify agent cards are displayed in sections (e.g. Trending (N))". Objective/Expected Final State -> "Agent cards are displayed in the Agents Discover page".

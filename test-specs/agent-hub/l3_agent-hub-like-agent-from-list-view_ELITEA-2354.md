@@ -104,3 +104,15 @@ None — all 6 case steps were reached and observed live.
 - Selector policy: testid-only + `data-*` state attribute, no fallback (`.agents/testing.md` § Locator policy). The `data-liked` addition follows the exact same precedent as ELITEA-2352's `data-selected` chip attribute.
 - Cleanup is MANDATORY (see § Cleanup) — the test must unlike the agent it liked before ending, verified via the same `is_agent_liked()`/`get_like_count()` helpers returning to the pre-test baseline.
 - Marker suggestion: `@pytest.mark.p2` (medium priority → l3), `@pytest.mark.regression`, `@pytest.mark.agents` (matches ELITEA-2350/2352's marker set for this same page).
+
+---
+
+## Adjustment (Explore > Agents > Discover, card #3193, analyst pass 2026-12-07)
+
+- **Status:** ready-for-automation (adjust merged spec `test_agent_hub_like_agent_list_view.py`). Class A, STAGE2. `/elitea-catalog` / Agents-tab wording above is superseded.
+- **Executed live:** Explore > Agents > Discover; located a 0-like unliked card dynamically (`catalog-agent-like-button-209`, `data-liked="false"`, text "0"); click -> `data-liked="true"`, count "1"; `page.reload()` -> URL stays `https://stage2.elitea.ai/app/agents/discover`, header "Agents", `agents-mode-discover` `aria-pressed="true"`, like still `true`/`1`; cleanup unlike -> `false`/`0`.
+- **New assertion (case brief):** after refresh, user is still on Explore > Agents > Discover: URL ends `/agents/discover`, `agents-page-header` has text "Agents", `agents-mode-discover` has `aria-pressed="true"`.
+- **Handles:** same as 2350 table; like button `[data-testid="catalog-agent-like-button-{id}"]` + `data-liked`; cards `catalog-agent-card-{id}`. Note the SAME application id can render in more than one section (id 10 appears twice, in Trending and another) -> keep `first=True` handling already in the page object.
+- **Drift:** example agent "AI Platform Design Advisor" not guaranteed on STAGE2 - keep dynamic discovery (existing `find_zero_like_application`); the `Agents tab selected` assertion (`expect_agents_tab_active`, `catalog-agents-tab`) no longer exists in the new UI - replace with the Discover-pressed check.
+- **Console:** #3197 CSP errors present -> console assertions strict, known defect, sanctioned RED.
+- **TMS case update (proposed):** Title -> "Agents Discover — like an agent from the Agents Discover page". Step 1 -> (a) "Hover over Explore in the left sidebar and select Agents" / Agents page with Yours/Discover tabs; (b) "Click the Discover tab" / Discover page with search bar and filter icon. Step 2 -> "Locate an agent card showing 0 likes (any unliked agent)". Step 6 -> "Refresh the page; verify the updated like count persists and the user is still on Explore > Agents > Discover". Objective/Expected Final State: "...like count persists and the user remains on Agents Discover."
