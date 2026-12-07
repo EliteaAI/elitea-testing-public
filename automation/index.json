@@ -331,13 +331,27 @@
       ]
     },
     {
-      "automation_test_id": "tests.ui.agent_hub.test_empty_state.TestCatalogEmptyState.test_empty_state_when_search_matches_no_agents",
+      "automation_test_id": "tests.ui.agent_hub.test_empty_state.TestCatalogEmptyState.test_empty_state_when_search_matches_no_agents[filter]",
       "markers": [
         "agent_hub",
         "allure_description",
         "p2",
-        "regression",
-        "tryfirst"
+        "regression"
+      ],
+      "tms_case_ids": [
+        "ELITEA-2367"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/agent_hub/ELITEA-2367_agent-hub-empty-state-when-no-agents-match-filter-or-search.md"
+      ]
+    },
+    {
+      "automation_test_id": "tests.ui.agent_hub.test_empty_state.TestCatalogEmptyState.test_empty_state_when_search_matches_no_agents[search]",
+      "markers": [
+        "agent_hub",
+        "allure_description",
+        "p2",
+        "regression"
       ],
       "tms_case_ids": [
         "ELITEA-2367"
