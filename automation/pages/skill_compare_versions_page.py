@@ -30,18 +30,23 @@ class SkillCompareVersionsPage(BasePage):
         name="{}",
         exact=True,
         suggested_testid="compare-dialog-button-{}",
-        description="Dialog footer button by exact name (Compare / Next / Previous / Finish); resolve within compare_dialog",
+        description="Dialog footer button by exact name (Compare / Next / Previous / Finish); "
+        "resolve within compare_dialog",
     )
 
     step_instructions = LocatorDescriptor(testid="compare-step-instructions", description="Step bar 1")
     step_files = LocatorDescriptor(testid="compare-step-files", description="Step bar 'Files'")
-    step_run_settings = LocatorDescriptor(testid="compare-step-run-settings", description="Step bar 'Run settings'")
+    step_run_settings = LocatorDescriptor(
+        testid="compare-step-run-settings", description="Step bar 'Run settings'"
+    )
     select_versions_button = LocatorDescriptor(
         testid="compare-select-versions", description="'Select versions' bottom-bar button (left)"
     )
 
     files_step = LocatorDescriptor(testid="skill-compare-files-step", description="Files step container")
-    files_summary = LocatorDescriptor(testid="skill-compare-files-summary", description="'N changed · N new · …' line")
+    files_summary = LocatorDescriptor(
+        testid="skill-compare-files-summary", description="'N changed · N new · …' line"
+    )
     file_tree = LocatorDescriptor(testid="skill-compare-file-tree", description="Files step tree")
     only_changed_switch = LocatorDescriptor(
         role="switch",
@@ -54,12 +59,13 @@ class SkillCompareVersionsPage(BasePage):
     FILE_STATUS = ScopedLocator(
         testid="skill-compare-file-status-{}", description="Status chip (changed/new/removed/replaced) inside a row"
     )
-    FILE_ROW_ANY = '[data-testid^="skill-compare-file-row-"]'
     FILE_TEXT = ScopedLocator(testid="skill-compare-file-text-{}", description="Text viewer of a side (left/right)")
     FILE_ABSENT = ScopedLocator(testid="skill-compare-file-absent-{}", description="'Not in <version>' side")
     FILE_CARD = ScopedLocator(testid="skill-compare-file-card-{}", description="Binary file card of a side")
     FILE_DOWNLOAD = ScopedLocator(testid="skill-compare-file-download-{}", description="Download button of a card")
-    FILE_HIGHLIGHTS = ScopedLocator(testid="skill-compare-file-highlights", description="Highlight overlay of a text side")
+    FILE_HIGHLIGHTS = ScopedLocator(
+        testid="skill-compare-file-highlights", description="Highlight overlay of a text side"
+    )
     DIFFERING = ScopedLocator(
         css='[data-differing="true"]',
         suggested_testid="skill-compare-file-highlight-differing",
@@ -83,10 +89,6 @@ class SkillCompareVersionsPage(BasePage):
 
     def chip(self, path: str, status: str):
         return self.FILE_STATUS.within(self.row(path), status)
-
-    def row_paths(self) -> list[str]:
-        ids = self.page.locator(self.FILE_ROW_ANY).evaluate_all("els => els.map(e => e.dataset.testid)")
-        return [i[len("skill-compare-file-row-"):] for i in ids]
 
     def side(self, kind: str, side: str):
         """Locator of ``kind`` (text/absent/card/download) for ``side`` (left/right)."""

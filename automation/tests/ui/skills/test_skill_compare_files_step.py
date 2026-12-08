@@ -119,7 +119,9 @@ class TestSkillCompareFilesStep:
         ids = []
 
         try:
-            with allure.step("Precondition — Skill A (files, versions base + v2 with differences) and Skill B (no files)"):
+            with allure.step(
+                "Precondition — Skill A (files, versions base + v2 with differences) and Skill B (no files)"
+            ):
                 id_b = _import(list_page, detail, md_b)
                 ids.append(id_b)
                 id_a = _import(list_page, detail, zip_a)
