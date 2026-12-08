@@ -5004,6 +5004,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.skills.test_skill_zip_package.TestSkillZipPackage.test_skill_zip_package_round_trip",
+      "markers": [
+        "p0",
+        "regression",
+        "skills",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4922"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/skills/ELITEA-4922_skill-zip-package-import-export-reimport-invalid-zip-refused-files-kept-on-version-and-fork.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.smoke.test_ui_smoke.TestHomePage.test_main_content_visible",
       "markers": [
         "smoke",
