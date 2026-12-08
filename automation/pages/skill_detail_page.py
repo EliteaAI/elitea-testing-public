@@ -1311,6 +1311,16 @@ class SkillDetailPage(SkillFormPage):
     SKILL_FILE_MENU_BUTTON = '[data-testid="skill-file-menu-{}-button"]'
     SKILL_FILE_MENU_ITEM = '[data-testid="{}-menuitem"]'
 
+    def wait_instructions_decorated(self, file_name: str, timeout: int = 10000):
+        """Wait until the Instructions editor carries the file-link mark for ``file_name``.
+
+        The CodeMirror mention/file-link decorations are built once per plugin instance and only rebuilt on a
+        doc change, so right after the pane mounts (or ``openPath`` moves) they may not exist yet. Asserting
+        the mark first makes the mention-line checks that follow wait on a real signal, not on luck.
+        """
+        marks = self.FILE_LINK.within(self.instructions_pane).filter(has_text=file_name)
+        expect(marks).not_to_have_count(0, timeout=timeout)
+
     def file_tree_row_paths(self) -> list[str]:
         """Package paths of every tree row, in DOM order (row testid minus its prefix)."""
         ids = self.page.locator(self.SKILL_FILE_ROW_ANY).evaluate_all("els => els.map(e => e.dataset.testid)")

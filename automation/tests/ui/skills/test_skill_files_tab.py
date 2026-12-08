@@ -169,6 +169,7 @@ class TestSkillFilesTab:
                 expect(detail.instructions_copy_button).to_be_visible()
                 expect(detail.skill_instructions_close).to_be_visible()
                 expect(detail.instructions_editor_content).to_contain_text("Files skill", timeout=UI_ELEMENT_TIMEOUT)
+                detail.wait_instructions_decorated(GUIDE, timeout=UI_ELEMENT_TIMEOUT)
                 mentions = detail.MENTION_LINE.within(detail.instructions_pane)
                 expect(mentions.filter(has_text="See references/guide.md for details.")).to_have_count(
                     1, timeout=UI_ELEMENT_TIMEOUT
@@ -181,6 +182,7 @@ class TestSkillFilesTab:
                 expect(detail.skill_file_header).to_contain_text("run.py", timeout=UI_ELEMENT_TIMEOUT)
                 expect(detail.skill_open_instructions).to_have_count(0)
                 assert _query(page).get("file") == [RUN], f"URL lacks file=run.py: {page.url}"
+                detail.wait_instructions_decorated(RUN, timeout=UI_ELEMENT_TIMEOUT)
                 mentions = detail.MENTION_LINE.within(detail.instructions_pane)
                 expect(mentions.filter(has_text="Run scripts/run.py when needed.")).to_have_count(
                     1, timeout=UI_ELEMENT_TIMEOUT
