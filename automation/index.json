@@ -4927,6 +4927,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.skills.test_skill_page_layout.TestSkillPageLayout.test_skill_page_layout",
+      "markers": [
+        "p0",
+        "regression",
+        "skills",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4893"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/skills/ELITEA-4893_skill-page-settings-layout-instructions-code-mode-and-test-column.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.skills.test_skill_pin_unpin.TestSkillPinUnpin.test_skill_pin_moves_to_top_and_unpin_reverts",
       "markers": [
         "new_verified",
