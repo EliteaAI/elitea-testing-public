@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "de450ab5-b149-4dfb-a097-edfb2e7d5d03",
+  "intent": "automation",
+  "batch": "elitea-5210-builder-create-all",
+  "cases": [
+    "ELITEA-5210"
+  ],
+  "declaredAt": "2026-12-08T11:47:14.244Z",
+  "updatedAt": "2026-12-08T12:43:07.921Z",
+  "outcomes": {
+    "ELITEA-5210": {
+      "outcome": "automated",
+      "at": "2026-12-08T12:42:45.472Z"
+    }
+  },
+  "closedAt": "2026-12-08T12:43:07.921Z"
+}
