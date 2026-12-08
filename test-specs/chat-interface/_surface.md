@@ -1873,3 +1873,10 @@ on DEV.** Three load-bearing findings this pass:
 - Persisted chat with 1 invited user: badge `chat-users-access-collapsed-badge` = "2"; dropdown text `2 users | owner (You)/Owner | <name> | Share`. Click `chat-users-mention-user` -> composer plain text `@Hrach Sargsyan ` (no chip element; "highlight" unassertable). Typing "hi" then Enter -> `@Hrach Sargsyan hi`, message count +1, no assistant reply (stable 10s). Reuses ChatPage methods from 2174; no new declarations. Detail: `l2_mention-single-user-via-users-dropdown-click_ELITEA-2173.md`.
 
 **Added during ELITEA-2170 implementation:** on the unsent chat the `chat-participants-badge-button` is NOT nested under `chat-participants-badge-users` (UsersParticipantDropdown.jsx renders it standalone), so `open_participants_popover(section="users")` times out there; use `ChatPage.open_unsent_users_participants_popper()` (force-hover avatar, then page-wide badge button). Row-scoped helpers: `open_remove_user_dialog_by_name`, `hover_remove_user_button`.
+
+
+## Elitea Builder module (ELITEA-5209, verified 2026-12-08 DEV)
+- Chat Modules panel rows: `modules-row-<key>` (role menuitemcheckbox, aria-checked) with `modules-toggle-<key>`; keys: image_generation, data_analysis, elitea_builder, ask_user, planner, pyodide, swarm, lazy_tools_mode, web_search. Description inline, no (i) icon.
+- Toggle -> PUT /elitea_core/conversation/prompt_lib/<pid>/<id>; GET meta.internal_tools == ["elitea_builder"]; off -> []. New conversations have no internal_tools key.
+- Agent editor Modules dropdown: 11 rows incl. attachments, code_mode; (i) `[data-info-tooltip]` + `[role=tooltip]` text on hover.
+- Stale: pages/internal_tools.py enums ("Agent & Pipeline Builder").
