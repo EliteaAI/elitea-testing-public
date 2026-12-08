@@ -1,0 +1,40 @@
+{
+ "batch": "elitea-5210-builder-create-all",
+ "base": "origin/main",
+ "cases": [
+  {
+   "id": "ELITEA-5210",
+   "outcome": "automated",
+   "review": "APPROVED",
+   "spec": "tests/ui/chat/test_chat_builder_create_all_entities_one_request.py",
+   "afs": "test-specs/chat-interface/l1_elitea-builder-create-all-entities-one-request-chips-result-format_ELITEA-5210.md",
+   "findings": [
+    {
+     "kind": "question",
+     "note": "Multi-entity reply format (#7383 6.3 / ELITEA-5203) not observed live; spec asserts only entity names + no URL."
+    },
+    {
+     "kind": "note",
+     "note": "Canvas open-entity switch quirk: reload before each chip."
+    },
+    {
+     "kind": "note",
+     "note": "ChatPage.MODULE_TOGGLE_ORDER drift not addressed (separate hygiene task)."
+    }
+   ]
+  }
+ ],
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "seconds": [
+   98,
+   96,
+   97
+  ],
+  "failures": []
+ },
+ "totals": {
+  "automated": 1
+ }
+}
