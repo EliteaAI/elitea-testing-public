@@ -1969,6 +1969,42 @@
       "updated": "2026-11-18",
       "history": []
     },
+    "pages/skill_detail_page.py::SkillDetailPage.FILE_CODE_CONTENT": {
+      "file": "pages/skill_detail_page.py",
+      "line": 1294,
+      "kind": "css",
+      "selector": ".cm-content",
+      "suggested_testid": "skill-file-editor-content",
+      "description": "CodeMirror content of the file viewer (third-party internal, terminal css rung)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.FILE_LINK": {
+      "file": "pages/skill_detail_page.py",
+      "line": 1304,
+      "kind": "css",
+      "selector": ".cm-skill-file-link",
+      "suggested_testid": "skill-instructions-file-link",
+      "description": "Ctrl-clickable file path in the Instructions editor (app CodeMirror extension class)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.MENTION_LINE": {
+      "file": "pages/skill_detail_page.py",
+      "line": 1299,
+      "kind": "css",
+      "selector": ".cm-line.cm-skill-mention-line",
+      "suggested_testid": "skill-instructions-mention-line",
+      "description": "Instructions line mentioning the open file (app CodeMirror extension class; terminal css rung)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
     "pages/skill_detail_page.py::SkillDetailPage.TEST_PANEL_ALERT": {
       "file": "pages/skill_detail_page.py",
       "line": 105,
@@ -2060,6 +2096,18 @@
       "selector": ".cm-lineNumbers",
       "suggested_testid": "skill-instructions-editor-line-numbers",
       "description": "CodeMirror line-number gutter inside the editor wrapper (third-party internal, terminal css rung - testing.md exception)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.instructions_preview_link": {
+      "file": "pages/skill_detail_page.py",
+      "line": 1287,
+      "kind": "role",
+      "selector": "link[name='{}']",
+      "suggested_testid": "skill-instructions-preview-link-{}",
+      "description": "Link in the rendered Instructions Markdown (react-markdown output, no testid on DEV); resolve within instructions_preview_saved",
       "state": "raw",
       "added": "2026-12-08",
       "updated": "2026-12-08",
@@ -2476,21 +2524,21 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1682,
-    "declared_testid": 1479,
-    "declared_non_testid": 203,
-    "non_testid_with_hint": 182,
+    "declared_total": 1698,
+    "declared_testid": 1491,
+    "declared_non_testid": 207,
+    "non_testid_with_hint": 186,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 61,
+      "css": 64,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 75,
-      "testid": 1479,
+      "role": 76,
+      "testid": 1491,
       "xpath": 44
     },
-    "locator_debt": 0.1207,
+    "locator_debt": 0.1219,
     "unmanaged_handles": 309
   }
 }

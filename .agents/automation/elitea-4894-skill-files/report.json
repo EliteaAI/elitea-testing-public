@@ -1,0 +1,128 @@
+{
+  "batch": "elitea-4894-skill-files",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-4894-skill-files",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      42,
+      43,
+      43
+    ],
+    "failures": [],
+    "note": "initial gate 1 of 4 runs red (Step 5 mention-line decoration timing); stabilized in 205d158f, re-gate 3/3 green on trunk"
+  },
+  "cases": [
+    {
+      "id": "ELITEA-4894",
+      "outcome": "automated",
+      "note": "reviewed APPROVED; gate 3/3 green after stabilize 205d158f",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Step 5 of the case says one line is highlighted. Live DEV highlights every line that mentions the open file: both 'See references/guide.md for details.' and 'Open [the guide](references/guide.md).'. The Run scripts/run.py line is not highlighted. Assert 'at least these lines'.",
+          "ref": "ELITEA-4894"
+        },
+        {
+          "kind": "clarification",
+          "note": "Step 8 of the case: clicking the preview link opens the Files tab with guide.md, and the URL then has file and view but no panel param (the Instructions panel is closed). The binary size text depends on the fixture PNG (70 Bytes for a 1x1 PNG). The divider between Copy and X has no handle and is not asserted.",
+          "ref": "ELITEA-4894"
+        },
+        {
+          "kind": "note",
+          "note": "The platform banner dialog (platform-banner-center) can intercept clicks after deep-link loads and reloads. Call dismiss_banner_if_present() after every goto or reload."
+        },
+        {
+          "kind": "note",
+          "note": "MCP Chrome is not installed on this host, so analysis used scripted Playwright probes instead of the MCP browser. This is a substitution."
+        },
+        {
+          "kind": "note",
+          "note": "The Files bar reads 'Files: None yet Add files' for a moment after a ZIP import, before the files index. Assert it with an auto-waiting regex `to_have_text`, not a one-shot `inner_text`."
+        },
+        {
+          "kind": "note",
+          "note": "The file menu '...' buttons are only revealed on row hover, so hover the row before clicking the button."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text drift, as the AFS records. Step 5 highlights two lines, not one. Step 8 drops `panel` on the preview-link click. The binary size text depends on the fixture PNG.",
+          "ref": "ELITEA-4894"
+        },
+        {
+          "kind": "note",
+          "note": "The case file name on TMS main is `ELITEA-4894_skill-files-tab-tree-viewer-links-and-url-state.md`. The `@allure.issue` link must use that name, or `tms_backwrite.py check` fails."
+        },
+        {
+          "kind": "note",
+          "note": "The Instructions-panel divider between Copy and X has no handle on the target env, so it is not asserted; the AFS already notes this."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation: all 9 case steps and the Coverage Map rows map to real assertions at their own step. Step 1 asserts bar counts and the Open Files text. Step 2 asserts Files-4, aria-pressed, view=files, exact DOM row order and folder aria-expanded. Step 3 asserts read-only (aria-readonly), the line-number gutter, the Instructions and Test buttons, the binary notice text and Download, and that the ed\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/skills/test_skill_files_tab.py"
+        },
+        {
+          "kind": "note",
+          "note": "Declared case-text drift is grounded and not masked: two highlighted lines in step 5, the binary size asserted by prefix only, and panel dropped by the preview link. The divider in step 5 is not asserted because it has no handle, and the AFS says so openly. This is an Axis-1 gap but a declared one, so I am not blocking on it."
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical grep over the diff, command: git diff main...HEAD -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. Result: 3 hits, all in the page object, none in the spec. (1) skill_detail_page.py `self.page.locator(se\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Declaration check: the new testid-rung fields are fine. FILE_CODE_CONTENT, MENTION_LINE and FILE_LINK are css rungs on CodeMirror or app-extension classes under testid-bearing scopes, each with a well-formed suggested_testid. instructions_preview_link is role=link with name={} and a hint (the 'the guide' link has no testid on DEV, per the AFS). No MUI css-* or Mui*-root classes. tms_backwrite.py c\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "The surface digest was updated by the analyst (+6 lines). I did not audit it in detail.",
+          "ref": "test-specs/skills/_surface.md"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the new ELITEA-4894 block was inserted between the 'Fork wizard (ELITEA-2602)' section header and the methods that belong to it, so the fork-wizard header now sits above unrelated fields. Move the block above that header. Cosmetic only.",
+          "ref": "automation/pages/skill_detail_page.py:1253"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: step 9 builds the URL with page.goto(f\"{page.url.split('/skills/')[0]}/skills/all/{id_b}\"). This works but the string-splitting is brittle. The page object's existing navigate-by-id helper would be cleaner, if one exists.",
+          "ref": "automation/tests/ui/skills/test_skill_files_tab.py:171"
+        },
+        {
+          "kind": "note",
+          "note": "Review was static (no spec execution). Not exercised: the transit reuse of SkillsListPage.import_skill and confirm_import, and the live behaviour of Escape closing the menu. The gate covers both."
+        },
+        {
+          "kind": "note",
+          "note": "Dispatch text was truncated after the lint finding; only the E501 item was addressed. ruff is absent from .venv, so the lint check was a manual line-length scan."
+        },
+        {
+          "kind": "note",
+          "note": "Re-review: the earlier blocker was E501 (lines over 120 columns). `git diff origin/main...tests/ELITEA-4894-skill-files-tab -- automation | awk 'substr($0,1,1)==\"+\" && length($0)>121'` returned no lines. The long LocatorDescriptor declarations and the aria-pressed assertions are now wrapped. I did not run ruff, because this is a static review.",
+          "ref": "automation/pages/skill_detail_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical grep, run over the added lines of automation/pages and automation/tests. Every raw call is compliant. The hits are `self.page.locator(self.SKILL_FILE_ROW_ANY)`, `self.page.locator(self.SKILL_FILE_MENU_BUTTON.format(key))` and `self.page.locator(self.SKILL_FILE_MENU_ITEM.format(key))`. All three go through UPPER_CASE class constants whose definitions are `[data-testid=` strings. \u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Every step from 1 to 9 has an assertion at that step. Steps 1, 2 and 3 assert the counts, the tree order, `aria-expanded`, the read-only attribute and the binary notice. Step 4 asserts the menu items and that each menu closes. Steps 5 and 6 assert the mention-line highlight moving from guide.md to run.py. Step 7 asserts view, file and panel after reload. Steps 8 and 9 assert the preview-link navig\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/skills/test_skill_files_tab.py"
+        }
+      ],
+      "afs": "test-specs/skills/lcritical_skill-files-tab-tree-viewer-menus-instructions-panel-and-url-state_ELITEA-4894.md",
+      "branch": "tests/ELITEA-4894-skill-files-tab"
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
