@@ -103,8 +103,7 @@ def test_elitea_builder_module_single_row_tooltip_persistence(page, conversation
         assert row_titles.count(BUILDER_TITLE) == 1, row_titles
         for legacy in LEGACY_TITLES:
             assert legacy not in row_titles, f"Legacy title '{legacy}' in agent Modules: {row_titles}"
-        row = page.locator(detail.MODULES_MENU_ITEM.format(BUILDER_KEY))
-        detail.modules_menu_item_info_icon.within(row).hover()
+        detail.hover_module_info_icon(BUILDER_KEY, timeout=TIMEOUT)
         expect(detail.open_tooltips.filter(has_text=TOOLTIP_TEXT)).to_be_visible(timeout=TIMEOUT)
 
     with allure.step("Step 3 — Settings > General > Default Modules: one Elitea Builder entry, no legacy"):
