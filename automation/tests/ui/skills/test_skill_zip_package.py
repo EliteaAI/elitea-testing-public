@@ -101,7 +101,7 @@ class TestSkillZipPackage:
         "onetest-ai Test Case link",
     )
     @pytest.mark.p0
-    def test_skill_zip_package_round_trip(self, page, skill_api, created_skills, tmp_path):
+    def test_skill_zip_package_round_trip(self, page, skill_api, created_skills, _browser_cookies, tmp_path):
         skill_name = f"pkg-{uuid.uuid4().hex[:8]}"
         target_project_id = int(settings.elitea_team_project_id)
         source_project_id = int(settings.elitea_project_id)
@@ -172,7 +172,7 @@ class TestSkillZipPackage:
             second_id = int(detail_page.get_skill_id())
             created_skills.append((source_project_id, second_id))
             assert second_id != first_id, "Re-import must create a new skill"
-            expect(page.get_by_text(INSTRUCTIONS_MARKER).first).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
+            expect(detail_page.instructions_preview_saved).to_contain_text(INSTRUCTIONS_MARKER, timeout=UI_ELEMENT_TIMEOUT)
             _assert_files_kept(detail_page)
 
         with allure.step("Step 6 — Save As Version v2 on the first skill: v2 opens with Files – 2"):
@@ -190,6 +190,13 @@ class TestSkillZipPackage:
             fork_id = detail_page.confirm_fork_complete(timeout=NAVIGATION_TIMEOUT)
             created_skills.append((target_project_id, fork_id))
             assert fork_id != first_id, "Fork must be a new skill"
+            target_api = SkillAPI(browser_cookies=_browser_cookies, project_id=str(target_project_id))
+            try:
+                forked = target_api.get_skill(fork_id)
+            finally:
+                target_api.close()
+            assert forked["name"] == skill_name, f"Fork must exist in target project {target_project_id}: {forked}"
+            assert fork_id not in _skill_ids(skill_api), "Fork must not land in the source project"
             expect(detail_page.skill_view_files_tab).to_have_text(
                 re.compile(r"Files\s*[–-]\s*2"), timeout=NAVIGATION_TIMEOUT
             )
