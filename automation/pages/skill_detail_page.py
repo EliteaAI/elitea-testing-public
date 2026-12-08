@@ -83,6 +83,20 @@ class SkillDetailPage(SkillFormPage):
         description="Files tab of the left tab bar; label carries the file count ('Files – N')",
     )
 
+    skill_files_bar = LocatorDescriptor(
+        testid="skill-files-bar",
+        description="Files summary bar under the Instructions pane (SkillFilesBar.jsx); text 'Files: References 1 · Scripts 1'",
+    )
+
+    skill_files_card = LocatorDescriptor(
+        testid="skill-files-card",
+        description="Clickable Files card inside the files bar (opens the Files tab when the skill has files)",
+    )
+
+    # Dynamic testid keyed by the file's package-relative path (SkillFileTreeRow.jsx),
+    # e.g. skill-file-row-references/format.md
+    SKILL_FILE_ROW = '[data-testid="skill-file-row-{}"]'
+
     edit_with_ai_button = LocatorDescriptor(
         testid="edit-skill-with-ai-button",
         description="'Edit with AI' button at the right end of the Settings / Files tab bar (ELITEA-4635, EL-7573)",
@@ -1151,6 +1165,15 @@ class SkillDetailPage(SkillFormPage):
     # ------------------------------------------------------------------
     # Fork wizard (ELITEA-2602)
     # ------------------------------------------------------------------
+
+    def skill_file_row(self, path: str):
+        """Locator of the Files-tab tree row for a package-relative file path."""
+        return self.page.locator(self.SKILL_FILE_ROW.format(path))
+
+    @action("Open the Files tab")
+    def open_files_tab(self):
+        """Click the 'Files – N' tab of the skill view (callers assert the rows with web-first expects)."""
+        self.skill_view_files_tab.click()
 
     @action("Open Fork wizard")
     def open_fork_wizard(self, timeout: int = 10000):

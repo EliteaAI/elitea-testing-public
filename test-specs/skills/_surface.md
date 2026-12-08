@@ -993,3 +993,11 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Discard dialog: `role=dialog` "Warning / Are you sure you want to discard changes? / Cancel / Discard", no testids on buttons. Confirm Discard keeps Edit mode, reverts text, disables Save/Discard.
 - Delete version: `skill-controls-menu-button` -> `delete-version-menuitem` -> dialog (`delete-confirm-*` testids) -> URL moves to base version, trigger `base`. Open the selector before listing options.
 - Full AFS: `test-specs/skills/lcritical_skill-save-as-version-switch-and-discard-with-instructions-editor_ELITEA-4747.md`.
+
+## ZIP package import/export/fork (ELITEA-4922, DEV, 2026-12-08)
+
+- Import accepts `.zip` through the same Add -> `skills-import-button` file chooser. Preview dialog adds a `FILES (N):` block (no testid) listing relative paths. Imported skill shows `skill-view-files` = `Files – N`, `skill-files-card`/`skill-files-bar` = `References 1 · Scripts 1`, and `?view=files` renders `skill-file-row-{path}` rows.
+- Invalid ZIP (no SKILL.md): `toast-message` "Not supported file [x.zip]: A skill ZIP must hold exactly one SKILL.md, at the root or inside one top-level folder; found 0"; no dialog.
+- Export (`export-version-menuitem`) on a skill with files downloads `<skill>.zip`, entries nested under `<skill>/`.
+- Save As Version and Fork both preserve `Files – 2`. Fork wizard project dropdown on DEV listed ids 821 and 470; fork opens at `/skills/all/{id}?viewMode=owner&name=...`.
+- Announcement dialog (`platform-banner-close`) and tooltips can intercept clicks on `skills-add-button`; dismiss banner / move mouse away.

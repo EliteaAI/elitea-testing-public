@@ -1,0 +1,89 @@
+{
+  "batch": "elitea-4922-skill-zip-package",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-4922-skill-zip-package",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      55.3,
+      55.4,
+      56
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-4922",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "Case step 4 says the export ZIP contains SKILL.md, references/format.md, scripts/count.py. Live, the entries sit under one top-level folder named after the skill. Assert after stripping that folder. This is case-text imprecision, not a defect.",
+          "ref": "ELITEA-4922"
+        },
+        {
+          "kind": "note",
+          "note": "Re-importing the exported ZIP creates a second skill with the same name on DEV, with no uniqueness error. This matches the case's 'second skill regression-skill-pkg'. The implementer must use unique names (uuid suffix) and clean up all copies, including the fork in the target project.",
+          "ref": "ELITEA-4922"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case text says the exported ZIP holds SKILL.md, references/ and scripts/ at its root. The live export nests everything under a `<skill-name>/` folder, so the spec asserts a single top-level folder and then the stripped paths.",
+          "ref": "ELITEA-4922"
+        },
+        {
+          "kind": "note",
+          "note": "ruff is not installed in .venv, so `../.venv/bin/ruff check .` could not be run. The reviewer may want to lint."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff holds for all 7 steps. Each step has its own assertion in the spec. Step 1: preview name, 'Type: Skill | Version: base', and 'Files (2)' plus both paths. Step 2: 'Files – 2', 'References 1 · Scripts 1', and the file rows. Step 3: exact refusal toast, no dialog, URL stays on the list, and the API skill-id set is unchanged. Step 4: download name is <name>.zip and the… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical grep over the full diff of automation/pages and automation/tests. Command: git diff main...tests/elitea-4922-skill-zip-package -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|...|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. One hit, skill_detail_page.py:32 of the diff: `self.page.locator(self.SKILL_FILE_ROW.format(path))`. It is compliant. SKILL_FI… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/skill_detail_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "The new testid-rung declarations (skill-files-bar, skill-files-card, skill-import-preview-files, skill-file-row-*) are all present in EliteaUI origin/main, which I fetched. The only non-testid declaration is import_dialog (role=dialog). It has a well-formed suggested_testid. The ladder is respected, and the dialog is scoped by the heading text assertion, not by position.",
+          "ref": "automation/pages/skills_list_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "The TMS pair is present. It has @pytest.mark.tms(\"ELITEA-4922\") and an @allure.issue link whose filename starts with ELITEA-4922_ and matches the case file in the TMS clone. Steps are wrapped in allure.step. Cleanup runs via API in the fixture teardown, in both projects. There is no skip, soft-fail or weakened assertion. I did not run the pasted `tms_backwrite.py check` line, since the review is s… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text drift, which the AFS notes correctly: export ZIP entries sit under a top-level <skill-name>/ folder, and the spec asserts the entries after stripping that folder. The case also does not say that fork lands as version 'base'. The spec checks the fork's presence, its target project and Files – 2, and does not check 'base'. This is a nit, not a blocker.",
+          "ref": "test-specs/skills/lcritical_skill-zip-package-import-export-reimport-save-as-version-fork_ELITEA-4922.md"
+        },
+        {
+          "kind": "note",
+          "note": "Gate watch item: the spec depends on settings.elitea_team_project_id being distinct from elitea_project_id. It asserts this up front with a clear message. Step 7 forks from the v2 version page, because Step 6 leaves the session there. The AFS says this path was observed live and gave Files – 2."
+        }
+      ],
+      "afs": "test-specs/skills/lcritical_skill-zip-package-import-export-reimport-save-as-version-fork_ELITEA-4922.md",
+      "branch": "tests/elitea-4922-skill-zip-package",
+      "pr": 3213,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          55.3,
+          55.4,
+          56
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
