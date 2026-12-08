@@ -483,7 +483,7 @@
     },
     "pages/chat_page.py::ChatPage.AGENT_RUNNING_INDICATOR": {
       "file": "pages/chat_page.py",
-      "line": 7536,
+      "line": 7560,
       "kind": "xpath",
       "selector": "//*[contains(normalize-space(text()), 'Agent is running')]",
       "suggested_testid": "chat-agent-running-indicator",
@@ -507,7 +507,7 @@
     },
     "pages/chat_page.py::ChatPage.CLARIFY_TEXT": {
       "file": "pages/chat_page.py",
-      "line": 7718,
+      "line": 7742,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='{}']",
       "suggested_testid": "chat-clarifying-question-text-{}",
@@ -531,7 +531,7 @@
     },
     "pages/chat_page.py::ChatPage.CONVERSATION_GROUP_TOGGLE": {
       "file": "pages/chat_page.py",
-      "line": 7216,
+      "line": 7240,
       "kind": "css",
       "selector": "[role=\"button\"][aria-expanded]",
       "suggested_testid": "chat-conversation-group-toggle-button",
@@ -543,7 +543,7 @@
     },
     "pages/chat_page.py::ChatPage.CONVERSATION_NAME_CANCEL_BUTTON": {
       "file": "pages/chat_page.py",
-      "line": 1262,
+      "line": 1286,
       "kind": "xpath",
       "selector": "following-sibling::div",
       "suggested_testid": "chat-conversation-name-cancel-button",
@@ -555,7 +555,7 @@
     },
     "pages/chat_page.py::ChatPage.DELETE_CONFIRM_BACKDROP": {
       "file": "pages/chat_page.py",
-      "line": 1457,
+      "line": 1481,
       "kind": "css",
       "selector": ".MuiBackdrop-root",
       "suggested_testid": "delete-confirm-backdrop",
@@ -567,7 +567,7 @@
     },
     "pages/chat_page.py::ChatPage.FORBIDDEN_LEAVE_TEXT_STILL_GENERATING": {
       "file": "pages/chat_page.py",
-      "line": 7788,
+      "line": 7812,
       "kind": "xpath",
       "selector": "//*[contains(normalize-space(text()), 'Output is still generating')]",
       "suggested_testid": "chat-leave-guard-generating-text",
@@ -579,7 +579,7 @@
     },
     "pages/chat_page.py::ChatPage.FORBIDDEN_LEAVE_TEXT_STILL_IN_PROGRESS": {
       "file": "pages/chat_page.py",
-      "line": 7782,
+      "line": 7806,
       "kind": "xpath",
       "selector": "//*[contains(normalize-space(text()), 'Response generation is still in progress')]",
       "suggested_testid": "chat-leave-guard-in-progress-text",
@@ -633,7 +633,7 @@
     },
     "pages/chat_page.py::ChatPage.HASH_SEARCH_RESULT_BY_NAME": {
       "file": "pages/chat_page.py",
-      "line": 7602,
+      "line": 7626,
       "kind": "xpath",
       "selector": "//*[normalize-space(text())='{}']",
       "suggested_testid": "chat-hash-search-result-item-{}",
@@ -643,9 +643,21 @@
       "updated": "2026-11-27",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.LAST_MESSAGE_LINK": {
+      "file": "pages/chat_page.py",
+      "line": 941,
+      "kind": "css",
+      "selector": "a[href]",
+      "suggested_testid": "chat-message-link",
+      "description": "Any anchor rendered inside a message body; resolve via .within(message). ELITEA-5210.",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.NEW_CONVERSATION_GREETING_LOGO": {
       "file": "pages/chat_page.py",
-      "line": 5689,
+      "line": 5713,
       "kind": "css",
       "selector": "img",
       "suggested_testid": "chat-new-conversation-logo-image",
@@ -657,7 +669,7 @@
     },
     "pages/chat_page.py::ChatPage.PARTICIPANT_ATTENTION_CARD": {
       "file": "pages/chat_page.py",
-      "line": 7440,
+      "line": 7464,
       "kind": "xpath",
       "selector": "//div[@data-testid='chat-participant-warning-icon']/parent::*[contains(., '{}')]",
       "suggested_testid": "chat-participant-attention-card-{}",
@@ -669,7 +681,7 @@
     },
     "pages/chat_page.py::ChatPage.PARTICIPANT_ICON_PATHS": {
       "file": "pages/chat_page.py",
-      "line": 7429,
+      "line": 7453,
       "kind": "css",
       "selector": "svg path",
       "suggested_testid": "chat-participant-icon-path",
@@ -693,7 +705,7 @@
     },
     "pages/chat_page.py::ChatPage.PARTICIPANT_SECTION_TITLE": {
       "file": "pages/chat_page.py",
-      "line": 7418,
+      "line": 7442,
       "kind": "xpath",
       "selector": "//span[normalize-space(.)='{}' and not(ancestor::li) and ../preceding-sibling::*[local-name()='svg']]",
       "suggested_testid": "chat-participants-section-title-{}",
@@ -741,7 +753,7 @@
     },
     "pages/chat_page.py::ChatPage.THOUGHT_ACCORDION_TOGGLE": {
       "file": "pages/chat_page.py",
-      "line": 7545,
+      "line": 7569,
       "kind": "css",
       "selector": "button[aria-expanded]",
       "suggested_testid": "chat-answer-thought-accordion-toggle",
@@ -753,7 +765,7 @@
     },
     "pages/chat_page.py::ChatPage.TOOL_CHIP_SPINNER": {
       "file": "pages/chat_page.py",
-      "line": 7554,
+      "line": 7578,
       "kind": "role",
       "selector": "progressbar",
       "suggested_testid": "chat-answer-tool-chip-progress",
@@ -765,7 +777,7 @@
     },
     "pages/chat_page.py::ChatPage.TOOL_OUTPUT_TEXT": {
       "file": "pages/chat_page.py",
-      "line": 8218,
+      "line": 8242,
       "kind": "xpath",
       "selector": ".//*[contains(normalize-space(text()), '{}')]",
       "suggested_testid": "chat-tool-output-panel-text-{}",
@@ -777,7 +789,7 @@
     },
     "pages/chat_page.py::ChatPage.USER_MESSAGE_AVATAR": {
       "file": "pages/chat_page.py",
-      "line": 1666,
+      "line": 1690,
       "kind": "xpath",
       "selector": ".//*[contains(@class, 'MuiAvatar-root')]",
       "suggested_testid": "chat-message-user-avatar",
@@ -789,7 +801,7 @@
     },
     "pages/chat_page.py::ChatPage.clarify_continue_button": {
       "file": "pages/chat_page.py",
-      "line": 7727,
+      "line": 7751,
       "kind": "role",
       "selector": "button[name='Continue']",
       "suggested_testid": "chat-clarifying-question-continue-button",
@@ -801,7 +813,7 @@
     },
     "pages/chat_page.py::ChatPage.clarify_skip_button": {
       "file": "pages/chat_page.py",
-      "line": 7735,
+      "line": 7759,
       "kind": "role",
       "selector": "button[name='Skip']",
       "suggested_testid": "chat-clarifying-question-skip-button",
@@ -813,7 +825,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_menu_all_items": {
       "file": "pages/chat_page.py",
-      "line": 1397,
+      "line": 1421,
       "kind": "role",
       "selector": "menuitem",
       "suggested_testid": "chat-conversation-menu-item-{}",
@@ -825,7 +837,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_menu_duplicate_item": {
       "file": "pages/chat_page.py",
-      "line": 1403,
+      "line": 1427,
       "kind": "role",
       "selector": "menuitem[name='Duplicate']",
       "suggested_testid": "chat-conversation-menu-duplicate-menuitem",
@@ -837,7 +849,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_menu_item_icon": {
       "file": "pages/chat_page.py",
-      "line": 1387,
+      "line": 1411,
       "kind": "css",
       "selector": "svg",
       "suggested_testid": "chat-conversation-menu-item-icon",
@@ -849,7 +861,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_name_confirm_button": {
       "file": "pages/chat_page.py",
-      "line": 1253,
+      "line": 1277,
       "kind": "css",
       "selector": "div:has(> svg[viewBox=\"0 0 14 10\"])",
       "suggested_testid": "chat-conversation-name-confirm-button",
@@ -861,7 +873,7 @@
     },
     "pages/chat_page.py::ChatPage.conversation_name_input": {
       "file": "pages/chat_page.py",
-      "line": 1243,
+      "line": 1267,
       "kind": "css",
       "selector": "input[type=\"text\"][autocomplete=\"off\"]",
       "suggested_testid": "chat-conversation-name-input",
@@ -873,7 +885,7 @@
     },
     "pages/chat_page.py::ChatPage.export_chat_modal_option_radio": {
       "file": "pages/chat_page.py",
-      "line": 1370,
+      "line": 1394,
       "kind": "css",
       "selector": "input[type=\"radio\"]",
       "suggested_testid": "export-chat-modal-option-radio",
@@ -885,7 +897,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_items": {
       "file": "pages/chat_page.py",
-      "line": 1621,
+      "line": 1645,
       "kind": "role",
       "selector": "menuitem",
       "suggested_testid": "chat-folder-menu-item-{}",
@@ -897,7 +909,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_new_chat_item": {
       "file": "pages/chat_page.py",
-      "line": 1627,
+      "line": 1651,
       "kind": "role",
       "selector": "menuitem[name='New chat']",
       "suggested_testid": "chat-folder-menu-new-chat-menuitem",
@@ -909,7 +921,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_pin_item": {
       "file": "pages/chat_page.py",
-      "line": 1599,
+      "line": 1623,
       "kind": "role",
       "selector": "menuitem[name='Pin on top']",
       "suggested_testid": "chat-folder-menu-pin-menuitem",
@@ -921,7 +933,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_rename_item": {
       "file": "pages/chat_page.py",
-      "line": 1590,
+      "line": 1614,
       "kind": "role",
       "selector": "menuitem[name='Rename']",
       "suggested_testid": "chat-folder-menu-rename-menuitem",
@@ -933,7 +945,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_menu_unpin_item": {
       "file": "pages/chat_page.py",
-      "line": 1608,
+      "line": 1632,
       "kind": "role",
       "selector": "menuitem[name='Unpin']",
       "suggested_testid": "chat-folder-menu-unpin-menuitem",
@@ -945,7 +957,7 @@
     },
     "pages/chat_page.py::ChatPage.folder_own_menu_button": {
       "file": "pages/chat_page.py",
-      "line": 1638,
+      "line": 1662,
       "kind": "xpath",
       "selector": ".//*[@data-testid=\"conversation-menu-menu-button\"][not(ancestor::*[starts-with(@data-testid, \"chat-conversation-item-\")])]",
       "suggested_testid": "chat-folder-menu-button",
@@ -957,7 +969,7 @@
     },
     "pages/chat_page.py::ChatPage.model_selector_options": {
       "file": "pages/chat_page.py",
-      "line": 7868,
+      "line": 7892,
       "kind": "role",
       "selector": "option",
       "suggested_testid": "model-selector-option",
@@ -969,7 +981,7 @@
     },
     "pages/chat_page.py::ChatPage.open_dialogs": {
       "file": "pages/chat_page.py",
-      "line": 7563,
+      "line": 7587,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "chat-open-dialog",
@@ -981,7 +993,7 @@
     },
     "pages/chat_page.py::ChatPage.platform_banner_got_it_button": {
       "file": "pages/chat_page.py",
-      "line": 7377,
+      "line": 7401,
       "kind": "role",
       "selector": "button[name='Got it']",
       "suggested_testid": "platform-banner-got-it-button",
@@ -993,7 +1005,7 @@
     },
     "pages/chat_page.py::ChatPage.sidebar_artifacts_link": {
       "file": "pages/chat_page.py",
-      "line": 7774,
+      "line": 7798,
       "kind": "role",
       "selector": "link[name='Artifacts']",
       "suggested_testid": "sidebar-artifacts-link",
@@ -1005,7 +1017,7 @@
     },
     "pages/chat_page.py::ChatPage.skill_canvas_discard_button": {
       "file": "pages/chat_page.py",
-      "line": 7346,
+      "line": 7370,
       "kind": "role",
       "selector": "button[name='Discard']",
       "suggested_testid": "skill-canvas-discard-button",
@@ -1017,7 +1029,7 @@
     },
     "pages/chat_page.py::ChatPage.skill_canvas_save_button": {
       "file": "pages/chat_page.py",
-      "line": 7338,
+      "line": 7362,
       "kind": "role",
       "selector": "button[name='Save']",
       "suggested_testid": "skill-canvas-save-button",
@@ -1029,7 +1041,7 @@
     },
     "pages/chat_page.py::ChatPage.speaking_mode_button": {
       "file": "pages/chat_page.py",
-      "line": 1659,
+      "line": 1683,
       "kind": "role",
       "selector": "button[name='enter speaking mode']",
       "suggested_testid": "chat-speaking-mode-button",
@@ -1041,7 +1053,7 @@
     },
     "pages/chat_page.py::ChatPage.unsaved_changes_dialog": {
       "file": "pages/chat_page.py",
-      "line": 8080,
+      "line": 8104,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "share-unsaved-dialog",
@@ -1053,7 +1065,7 @@
     },
     "pages/chat_page.py::ChatPage.unsaved_changes_leave_button": {
       "file": "pages/chat_page.py",
-      "line": 8073,
+      "line": 8097,
       "kind": "role",
       "selector": "button[name='Leave']",
       "suggested_testid": "share-unsaved-leave-button",
@@ -1065,7 +1077,7 @@
     },
     "pages/chat_page.py::ChatPage.users_mention_row_button": {
       "file": "pages/chat_page.py",
-      "line": 8165,
+      "line": 8189,
       "kind": "role",
       "selector": "button",
       "suggested_testid": "chat-users-mention-row-button",
@@ -1077,7 +1089,7 @@
     },
     "pages/chat_page.py::ChatPage.voice_input_button": {
       "file": "pages/chat_page.py",
-      "line": 1676,
+      "line": 1700,
       "kind": "role",
       "selector": "button[name='start voice input']",
       "suggested_testid": "chat-voice-input-button",
@@ -2392,13 +2404,13 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1668,
+    "declared_total": 1669,
     "declared_testid": 1472,
-    "declared_non_testid": 196,
-    "non_testid_with_hint": 175,
+    "declared_non_testid": 197,
+    "non_testid_with_hint": 176,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 59,
+      "css": 60,
       "fallback": 20,
       "label": 2,
       "locator": 1,
@@ -2406,7 +2418,7 @@
       "testid": 1472,
       "xpath": 44
     },
-    "locator_debt": 0.1175,
+    "locator_debt": 0.118,
     "unmanaged_handles": 309
   }
 }
