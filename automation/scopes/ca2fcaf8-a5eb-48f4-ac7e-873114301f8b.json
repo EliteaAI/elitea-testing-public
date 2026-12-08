@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "session": "ca2fcaf8-a5eb-48f4-ac7e-873114301f8b",
+  "intent": "automation",
+  "cases": [
+    "ELITEA-5211"
+  ],
+  "declaredAt": "2026-12-08T13:17:25.862Z",
+  "outcomes": {
+    "ELITEA-5211": {
+      "outcome": "automated",
+      "at": "2026-12-08T13:17:25.862Z"
+    }
+  },
+  "updatedAt": "2026-12-08T13:17:25.921Z",
+  "closedAt": "2026-12-08T13:17:25.921Z"
+}
