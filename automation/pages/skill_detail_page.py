@@ -1253,6 +1253,75 @@ class SkillDetailPage(SkillFormPage):
     # Fork wizard (ELITEA-2602)
     # ------------------------------------------------------------------
 
+    # ------------------------------------------------------------------
+    # ELITEA-4894: Files tab - tree, viewers, menus, Instructions beside the file (EL-7573)
+    # ------------------------------------------------------------------
+    skill_files_bar_action = LocatorDescriptor(
+        testid="skill-files-bar-action",
+        description="'Open Files' button inside the Files summary bar",
+    )
+    skill_file_tree = LocatorDescriptor(testid="skill-file-tree", description="Files tab tree container")
+    skill_file_header = LocatorDescriptor(
+        testid="skill-file-header",
+        description="Header of the open file: name + Instructions + Test (Instructions hidden while the panel is open)",
+    )
+    skill_file_editor = LocatorDescriptor(testid="skill-file-editor", description="Read-only text viewer of the open file")
+    skill_file_binary = LocatorDescriptor(
+        testid="skill-file-binary", description="Binary-file notice with the Download button"
+    )
+    skill_open_instructions = LocatorDescriptor(
+        testid="skill-open-instructions",
+        description="'Instructions' button in the file header (aria-label 'Open the instructions beside the file')",
+    )
+    skill_instructions_close = LocatorDescriptor(
+        testid="skill-instructions-close", description="X button closing the Instructions pane beside the file"
+    )
+    skill_files_empty = LocatorDescriptor(testid="skill-files-empty", description="Empty state of a skill with no files")
+    skill_files_upload = LocatorDescriptor(
+        testid="skill-files-upload", description="'Upload files' button of the empty state"
+    )
+    instructions_preview_link = ScopedLocator(
+        role="link",
+        name="{}",
+        suggested_testid="skill-instructions-preview-link-{}",
+        description="Link in the rendered Instructions Markdown (react-markdown output, no testid on DEV); "
+        "resolve within instructions_preview_saved",
+    )
+    FILE_CODE_CONTENT = ScopedLocator(
+        css=".cm-content",
+        suggested_testid="skill-file-editor-content",
+        description="CodeMirror content of the file viewer (third-party internal, terminal css rung)",
+    )
+    MENTION_LINE = ScopedLocator(
+        css=".cm-line.cm-skill-mention-line",
+        suggested_testid="skill-instructions-mention-line",
+        description="Instructions line mentioning the open file (app CodeMirror extension class; terminal css rung)",
+    )
+    FILE_LINK = ScopedLocator(
+        css=".cm-skill-file-link",
+        suggested_testid="skill-instructions-file-link",
+        description="Ctrl-clickable file path in the Instructions editor (app CodeMirror extension class)",
+    )
+    # Every tree row (enumeration only, never a positional pick) and the per-row menu handles
+    SKILL_FILE_ROW_ANY = '[data-testid^="skill-file-row-"]'
+    SKILL_FILE_MENU_BUTTON = '[data-testid="skill-file-menu-{}-button"]'
+    SKILL_FILE_MENU_ITEM = '[data-testid="{}-menuitem"]'
+
+    def file_tree_row_paths(self) -> list[str]:
+        """Package paths of every tree row, in DOM order (row testid minus its prefix)."""
+        ids = self.page.locator(self.SKILL_FILE_ROW_ANY).evaluate_all("els => els.map(e => e.dataset.testid)")
+        return [i[len("skill-file-row-"):] for i in ids]
+
+    def open_file_menu(self, path: str):
+        """Hover the tree row (the '...' button is hidden until hover) and open its menu."""
+        key = path.replace("/", "_").replace(".", "_")
+        self.skill_file_row(path).hover()
+        self.page.locator(self.SKILL_FILE_MENU_BUTTON.format(key)).click()
+
+    def file_menu_item(self, key: str):
+        """Menu item locator by its DotMenu key (rename, replace, download, copyPath, delete, ...)."""
+        return self.page.locator(self.SKILL_FILE_MENU_ITEM.format(key))
+
     def skill_file_row(self, path: str):
         """Locator of the Files-tab tree row for a package-relative file path."""
         return self.page.locator(self.SKILL_FILE_ROW.format(path))
