@@ -1019,3 +1019,9 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Test column: `skill-test-panel` + `skill-test-unsaved-banner` + `skill-test-panel-close`; "Fullscreen mode"/"Exit fullscreen mode" buttons have no testid and hide Settings+Instructions panes. Test opening sends nothing. Discard button has no testid; its confirm dialog ("Are you sure you want to discard changes?") has Cancel/Discard, no testids.
 - Skill overflow menu item for delete is NOT `delete-skill-menuitem` on DEV (not resolved; delete via API).
 - MCP Chrome absent on this host (`/opt/google/chrome`); scripted Playwright chromium with `.playwright-mcp/target-storage-state.json` works.
+
+## Files tab (ELITEA-4894, verified DEV 2026-12-08)
+- `Open Files` = `skill-files-bar-action`; Files tab URL `?view=files`, selected file `&file=<enc path>`, panel `&panel=instructions`. Rows `skill-file-row-{path}` (folders end `/`, `aria-expanded`), row menu buttons `skill-file-menu-{path with / . -> _}-button` visible only on row hover; menuitems `{key}-menuitem` (rename, replace, download, copyPath, delete, renameFolder, uploadHere, deleteFolder).
+- File column: `skill-file-header` (title + `skill-open-instructions` + `skill-test-button`), text file `skill-file-editor` (CodeMirror, `aria-readonly=true`), binary `skill-file-binary`, empty `skill-files-empty` / `skill-files-upload`.
+- Instructions panel: `skill-instructions-pane` with `skill-instructions-copy` + `skill-instructions-close`; link spans `.cm-skill-file-link` (Ctrl-click opens), mention highlight class `.cm-skill-mention-line`. Preview-mode links are plain `<a href="references/guide.md">`.
+- Deep-link loads may show `platform-banner-center` dialog that blocks clicks: `dismiss_banner_if_present()`.
