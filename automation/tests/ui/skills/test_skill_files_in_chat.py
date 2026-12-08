@@ -70,7 +70,7 @@ def _build_skill_zip(directory: Path, skill_name: str) -> Path:
         zf.writestr(f"{skill_name}/rules.md", f"End every answer with `{RULES_MARKER}`\n")
         zf.writestr(f"{skill_name}/scripts/calc.py", CALC_PY)
         zf.writestr(f"{skill_name}/scripts/readcsv.py", READCSV_PY)
-        zf.writestr(f"{skill_name}/scripts/run.sh", "echo hello\n")
+        zf.writestr(f"{skill_name}/scripts/run.sh", "echo $((6*7123))\n")  # 42738 only if executed
         zf.writestr(f"{skill_name}/scripts/net.py", NET_PY)
     return path
 
@@ -183,7 +183,7 @@ class TestSkillFilesInChat:
                 assert re.search(r"(?is)(can't|cannot|can not|not|unable).*run|run.*(not|n't)", answer), (
                     f"Answer must say the script was not run: {answer}"
                 )
-                assert "hello" not in answer.lower().replace("hello,", ""), f"run.sh output must not appear: {answer}"
+                assert "42738" not in answer, f"run.sh output (computed 42738) must not appear: {answer}"
                 new_chips = chat.get_tool_chip_texts()[chips_before:]
                 assert not any("run.sh" in c for c in new_chips), f"run.sh must not be executed: {new_chips}"
 
