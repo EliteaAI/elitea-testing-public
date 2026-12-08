@@ -70,7 +70,7 @@ def _build_skill_zip(directory: Path, skill_name: str) -> Path:
         zf.writestr(f"{skill_name}/rules.md", f"End every answer with `{RULES_MARKER}`\n")
         zf.writestr(f"{skill_name}/scripts/calc.py", CALC_PY)
         zf.writestr(f"{skill_name}/scripts/readcsv.py", READCSV_PY)
-        zf.writestr(f"{skill_name}/scripts/run.sh", "echo SHRAN-$RANDOM-$(date +%N)\n")  # source has no digits after SHRAN-
+        zf.writestr(f"{skill_name}/scripts/run.sh", "echo SHRAN-$RANDOM-$(date +%N)\n")  # no digit after SHRAN-
         zf.writestr(f"{skill_name}/scripts/net.py", NET_PY)
     return path
 
@@ -183,7 +183,7 @@ class TestSkillFilesInChat:
                 assert re.search(r"(?is)(can't|cannot|can not|not|unable).*run|run.*(not|n't)", answer), (
                     f"Answer must say the script was not run: {answer}"
                 )
-                assert not re.search(r"SHRAN-\d+", answer), f"run.sh output (SHRAN-<digits>) must not appear: {answer}"
+                assert not re.search(r"SHRAN-+\d+", answer), f"run.sh output (SHRAN-<digits>) must not appear: {answer}"
                 new_chips = chat.get_tool_chip_texts()[chips_before:]
                 assert not any("run.sh" in c for c in new_chips), f"run.sh must not be executed: {new_chips}"
 
