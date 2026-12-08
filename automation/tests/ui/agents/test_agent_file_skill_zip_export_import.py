@@ -47,7 +47,9 @@ def _build_skill_zip(directory: Path, skill_name: str) -> Path:
         f"When asked to count words, read {FILE_REFERENCE} and run {FILE_SCRIPT} with the text as "
         "argument, then answer in the format of the reference file.\n"
     )
-    reference = f"Start every answer with `{START_MARKER}`, include the script output, and end with `{END_MARKER}`\n"
+    reference = (
+        f"Start every answer with `{START_MARKER}`, include the script output, and end with `{END_MARKER}`\n"
+    )
     script = "import sys\nprint('WORDS=', len(sys.argv[1].split()))\n"
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr(f"{skill_name}/SKILL.md", skill_md)
@@ -65,7 +67,8 @@ class TestAgentFileSkillZipExportImport:
     @allure.severity(allure.severity_level.CRITICAL)
     @allure.issue(
         "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/"
-        "skills/ELITEA-4924_agent-with-file-skill-exports-agent-zip-imports-into-another-project-with-files-skill-works.md",
+        "skills/ELITEA-4924_agent-with-file-skill-exports-agent-zip-imports-into-another-project-with-files-"
+        "skill-works.md",
         "onetest-ai Test Case link",
     )
     @pytest.mark.p0
@@ -89,7 +92,7 @@ class TestAgentFileSkillZipExportImport:
         target_skill_api = SkillAPI(browser_cookies=_browser_cookies, project_id=str(target_project_id))
         skill_id = agent_id = imported_agent_id = imported_skill_id = None
         try:
-            with allure.step("Precondition — skill via ZIP import (Files – 2), agent via API with the skill attached"):
+            with allure.step("Precondition — skill via ZIP import (Files – 2), agent via API with skill attached"):
                 skills_list.navigate()
                 skills_list.import_skill(str(package_zip), timeout=IMPORT_TIMEOUT)
                 skills_list.confirm_import(timeout=NAVIGATION_TIMEOUT)
@@ -168,7 +171,9 @@ class TestAgentFileSkillZipExportImport:
                 expect(skill_detail.skill_view_files_tab).to_have_text(
                     re.compile(r"Files\s*[–-]\s*2"), timeout=NAVIGATION_TIMEOUT
                 )
-                expect(skill_detail.skill_files_bar).to_contain_text("References 1 · Scripts 1", timeout=UI_ELEMENT_TIMEOUT)
+                expect(skill_detail.skill_files_bar).to_contain_text(
+                    "References 1 · Scripts 1", timeout=UI_ELEMENT_TIMEOUT
+                )
 
             with allure.step("Step 5 — Test Agent in the target project: answer follows the reference file"):
                 page.goto(imported_agent_url)
@@ -176,7 +181,8 @@ class TestAgentFileSkillZipExportImport:
                 agent_detail.open_test_agent_panel(timeout=UI_ELEMENT_TIMEOUT)
                 initial_count = 0
                 agent_detail.send_chat_message(
-                    f'Use the {skill_name} skill: count the words in "{PROMPT_TEXT}" and answer in its required format.',
+                    f'Use the {skill_name} skill: count the words in "{PROMPT_TEXT}" '
+                    "and answer in its required format.",
                     timeout=UI_ELEMENT_TIMEOUT,
                 )
                 agent_detail.wait_for_chat_response(initial_count=initial_count, timeout=AI_TIMEOUT)
