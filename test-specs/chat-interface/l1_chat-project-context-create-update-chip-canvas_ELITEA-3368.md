@@ -509,3 +509,15 @@ per this skill's Evidence paths convention; cite paths, not pixels):
   second chip, GraphQL-mentioning editor content).
 - API-level before/after `id` match: confirmed via direct `GET`
   request/response pairs (same `id`, content delta includes "GraphQL").
+
+## Adjustment — 2026-12-01 (#3080, EliteaAI/elitea_issues#7383 "Elitea Builder")
+
+**Triage class: A (UI/flow drift).** Verified on STAGE2 (release/2.0.9 UI ref). Handles Reference rows above are unchanged except the module toggle.
+
+| Was | Now (verified live on STAGE2) | Rung |
+|---|---|---|
+| Module toggle `modules-toggle-project_context_builder` ("Project Context Builder") | `modules-toggle-elitea_builder` ("Elitea Builder", one row replaces three) | testid ✓ |
+| Create evidence: chip `Elitea Project Context: generate_project_context_draft` / `put_project_context` | `Elitea Builder: post_elitea_core_builder_ref → _read → _propose → _apply`; assert chip with `_apply` | tool-chip text |
+| Update evidence: `Elitea Project Context: get_/put_project_context` | `Elitea Builder: post_elitea_core_builder_read` or `_apply` | tool-chip text |
+
+Messages unchanged (complete info; Builder proceeded without a question, `?` check still passes). **Expected-result changes: none.** All assertions kept (generated-entity chip label, Canvas content, not a participant, same API id after update, GraphQL in content and reopened Canvas, no console errors).

@@ -12,8 +12,9 @@ platform. Base branch: **`main`** — the lead **pushes each gated batch straigh
 ├── .env  .env.test              master secrets — NEVER commit, NEVER print
 ├── elitea-testing-public/       THIS repo · base branch main · .venv (Python 3.13)
 ├── onetest-ai-tm-Elitea/        TMS repo (test cases as markdown + GitHub issues)
-└── EliteaUI/                    frontend source — READ-ONLY reference, grepped on `main`
-                                 to answer "how is this control wired as DEV ships it".
+└── EliteaUI/                    frontend source — READ-ONLY reference, grepped at the target env's
+                                 ref (`${FACTORY_TARGET_UI_REF:-main}`) to answer "how is this
+                                 control wired as the target env ships it".
                                  Never edited, never built, never run.
 ```
 
@@ -29,26 +30,27 @@ cd automation
 HEADLESS=true ../.venv/bin/pytest -m smoke -v                   # smoke suite
 # Headed is the default (config.py: headless=False). HEADLESS=true for quiet runs.
 
-# Browser auth for Playwright MCP exploration of DEV — run at session start (sessions expire)
-../.venv/bin/python scripts/dev_storage_state.py
+# Browser auth for Playwright MCP exploration of the target env — run at session start (sessions expire)
+../.venv/bin/python scripts/storage_state.py
 # Locator-debt metric (non-testid declarations + unmanaged raw handles)
 ../.venv/bin/python scripts/locator_inventory.py scan
 ```
 
 ## Critical Conventions
 
-- **The DEV env as deployed is the only target** — `https://dev.elitea.ai`,
-  `APP_PREFIX=/app` (2026-10). Nothing is built or served locally.
-  `next.elitea.ai` / stage remain CI's job.
+- **One target env as deployed** — DEV (`https://dev.elitea.ai`) by default, STAGE2
+  (`https://stage2.elitea.ai`) when the factory is switched there; `APP_PREFIX=/app`.
+  `ELITEA_URL` / `$FACTORY_TARGET_ENV` name it — single source `.agents/testing.md`
+  § Target env. Nothing is built or served locally; never retarget a run yourself.
 - **One repo, one commit per batch.** A ticket's cases run as one batch in one session,
   and every artifact they produce — tests, page objects, AFS, memory — lands here as
   ONE squash commit on `main` (the gated batch trunk), pushed by the lead after review
-  + the 3× DEV gate. A single case is a batch of one.
+  + the 3× gate on the target env. A single case is a batch of one.
 - **No git worktrees for regular work** — plain branching, one thing at a time. Read
   another branch with `git show <branch>:<path>` / `git diff <branch>...HEAD`, never a
   checkout. Worktrees only on an explicit human ask (`.agents/workflow.md` § Branching).
 - **Locators follow the ladder** (`.claude/rules/page-objects.md`): existing testid on
-  DEV → `role`+`name` → `label` → stable `css` → declared `xpath`. Never positional.
+  the target env → `role`+`name` → `label` → stable `css` → declared `xpath`. Never positional.
   Every non-testid declaration carries `suggested_testid="{section}-{element}-{type}"`
   (enforced at import). `fallback`/`locator` params are forbidden. Locators live **only
   as page-object class fields** (`LocatorDescriptor` / `ScopedLocator` / UPPER_CASE
@@ -56,8 +58,9 @@ HEADLESS=true ../.venv/bin/pytest -m smoke -v                   # smoke suite
   Overrides: `.agents/role-overrides.md`.
 - **Test steps wrapped in `with allure.step("Step N — …"):`** so they reach reports.
 - **`.env.test` beats shell env vars** (`config.py` orders dotenv first). Edit the file,
-  don't export.
-- `APP_PREFIX` is `/app` on DEV and every other deployed env.
+  don't export. **Exception — factory sessions** (`FACTORY_TARGET_ENV` set): the loop's
+  exported target env wins over `.env.test`.
+- `APP_PREFIX` is `/app` on DEV, STAGE2 and every other deployed env.
 - Keycloak login field is `input[name="username"]`, NOT email. `auth_state` logs in via
   the API.
 - AI responses arrive over WebSocket with ~2s delay — use waits, never sleeps.

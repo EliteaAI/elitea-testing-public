@@ -148,7 +148,7 @@ def get_auth_cookies_forward(
     """Convenience function to get auth cookies via forward-auth login.
 
     Reads from environment variables if parameters not provided:
-    - ELITEA_URL (or defaults to https://dev.elitea.ai)
+    - ELITEA_URL (settings.elitea_url — the target env)
     - TEST_USER_EMAIL
     - TEST_USER_PASSWORD
 

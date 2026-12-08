@@ -962,3 +962,52 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Full details: `test-specs/skills/l1_test-skill-button-opens-panel-and-executes-skill_ELITEA-4635.md`.
 
 **Added during ELITEA-4635 implementation:** the `chat-send-button` is NOT rendered while the input is empty (a voice-input button occupies the slot); assert it only after typing. `SkillDetailPage` gained `edit_with_ai_button` (`edit-skill-with-ai-button`) and a panel-scoped `TEST_PANEL_ALERT` (role=alert, hint `skill-test-panel-alert`). Spec: `tests/ui/skills/test_skill_editor_test_button_execution.py`.
+
+## Test panel — Copy markdown / Copy text icons (ELITEA-4757, DEV 2026-11-20)
+- Replaces the single `chat-copy-button` (ELITEA-2442 note above is stale for copy): DEV renders `chat-copy-markdown-button` + `chat-copy-text-button` under the response (EL-5838), both visible+enabled once `wait_for_test_response` completes; exactly 1 each inside `skill-test-panel`.
+- Tooltips `Copy markdown` / `Copy text` (2 `[role=tooltip]` nodes in DOM on hover -> take `.last`); toasts `Markdown copied to clipboard.` / `Text copied to clipboard.`, `toast-alert` data-severity=info; wait toast count 0 before 2nd click.
+- Page object gap: SkillDetailPage lacks markdown icon / toast / tooltip descriptors (copy_text_button exists). Mirror AgentDetailPage:199,506,514-520,3091-3121.
+- Playwright MCP chrome missing in sandbox; scratch pytest probe via page objects worked (create skill via UI, `skill_api.delete_skill` cleanup).
+- Full: `test-specs/skills/l1_skill-test-panel-copy-markdown-and-copy-text-icons-toast_ELITEA-4757.md`.
+
+## Instructions default mode (ELITEA-4745, STAGE2 release/2.0.9 - live 2026-12-07)
+
+- Create form `/skills/create`: toggles `markdown-edit-mode-toggle`/`markdown-preview-mode-toggle` (`aria-pressed`); Edit default; frontmatter prefilled (`name:`/`description:`/`metadata: elitea-model, elitea-reasoning-effort`); counter text `50000 characters left` (no testid found).
+- Preview containers: create form `create-skill-instructions-preview`; saved skill `skill-instructions-preview` (inside `skill-instructions-pane`). `skill-instructions-preview-content` (page-object field) has 0 matches on STAGE2.
+- Saved skill opens in Preview (immediately after Save, after reload, after revisit). Fields `skill-name-input-field` / `skill-description-input-field`; frontmatter not live-synced from the fields before Save.
+- Delete: `skill-controls-menu-button` -> `skill-delete-menu-item` -> type name -> `delete-confirm-button`.
+- STAGE2 announcement dialog `platform-banner-center` blocks clicks; dismiss `platform-banner-close`.
+- Playwright MCP Chrome missing on this host; scripted Python probes used.
+
+## Instructions draft: Preview/Edit, unsaved warnings, version switch (ELITEA-4746, STAGE2)
+
+- Saved skill opens in Preview; Edit toggle `markdown-edit-mode-toggle`; append via click editor + `Control+End` + `insert_text("\n\n## ...")` (blank line avoids CodeMirror list continuation). Counter via existing `instructions_char_counter` (49925 -> 49871 for the 54-char append).
+- Unsaved state: Save enabled + Discard (`role=button name=Discard`, no testid). Reload -> native `beforeunload`; version switch -> MUI dialog (Cancel no testid, Leave `alert-dialog-confirm-button`). Skill Cancel KEEPS the draft (agent #3198 does not apply).
+- After a version switch the form returns in Preview mode. Save: `PUT .../elitea_core/skill/prompt_lib/{project}/{versionId}` 200.
+- Save As Version (`skill-save-as-version-button` -> name field -> save) creates and switches to the new version.
+  Full details: `test-specs/skills/lcritical_switching-preview-and-edit-preserves-unsaved-skill-changes_ELITEA-4746.md`.
+
+## Save As Version / switch / Discard with Instructions editor (ELITEA-4747, STAGE2 - live 2026-12-07)
+
+- After Save As Version (from a dirty Edit draft) Save+Discard are disabled and the section is in Preview; version switches also land in Preview. Non-base frontmatter has extra `metadata.elitea-version: <name>`.
+- Discard dialog: `role=dialog` "Warning / Are you sure you want to discard changes? / Cancel / Discard", no testids on buttons. Confirm Discard keeps Edit mode, reverts text, disables Save/Discard.
+- Delete version: `skill-controls-menu-button` -> `delete-version-menuitem` -> dialog (`delete-confirm-*` testids) -> URL moves to base version, trigger `base`. Open the selector before listing options.
+- Full AFS: `test-specs/skills/lcritical_skill-save-as-version-switch-and-discard-with-instructions-editor_ELITEA-4747.md`.
+
+## ZIP package import/export/fork (ELITEA-4922, DEV, 2026-12-08)
+
+- Import accepts `.zip` through the same Add -> `skills-import-button` file chooser. Preview dialog adds a `FILES (N):` block (no testid) listing relative paths. Imported skill shows `skill-view-files` = `Files – N`, `skill-files-card`/`skill-files-bar` = `References 1 · Scripts 1`, and `?view=files` renders `skill-file-row-{path}` rows.
+- Invalid ZIP (no SKILL.md): `toast-message` "Not supported file [x.zip]: A skill ZIP must hold exactly one SKILL.md, at the root or inside one top-level folder; found 0"; no dialog.
+- Export (`export-version-menuitem`) on a skill with files downloads `<skill>.zip`, entries nested under `<skill>/`.
+- Save As Version and Fork both preserve `Files – 2`. Fork wizard project dropdown on DEV listed ids 821 and 470; fork opens at `/skills/all/{id}?viewMode=owner&name=...`.
+- Announcement dialog (`platform-banner-close`) and tooltips can intercept clicks on `skills-add-button`; dismiss banner / move mouse away.
+
+## Skill files in chat (ELITEA-4923, DEV, 2026-12-08)
+
+- Skill ZIP with 5 files imports to `Files - 5`; attach to agent via API needs the skill VERSION id (`get_skill(id)["version_details"]["id"]`, differs from skill id).
+- Agent needs `meta.internal_tools=["attachments"]` or `chat-attach-menuitem-button` stays disabled (create_agent default does not set it).
+- Chat tool chips (`chat-answer-tool-chip`): `Attachments: read_multiple_files`, `Skill: <name>`, `Skills: read_skill_file`, `Skills: run_skill_script`; they sit inside the collapsed `chat-answer-thought-accordion` after reload.
+- Clicking the `Skill:` chip opens a panel with INPUT `{"skill": ...}` and OUTPUT containing `Skill "<name>" is now active`, the instructions, `<skill_files>` list; no testid on the panel.
+- Output files: `chat-artifact-file-card[data-name]` in `chat-artifact-file-list` (two `result.txt` cards observed); click does not download.
+- `.sh` refused ("only executes .py"); `net.py` prints `URLError <urlopen error unknown url type: https>`.
+- "What's New in ELITEA 2.0.8" modal ("Got it") can cover the chat and block clicks, including send.

@@ -1,0 +1,66 @@
+{
+  "batch": "chat-pinned-folder-3132",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-pinned-folder-3132",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      38.62,
+      38.7,
+      39.73
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2154",
+      "outcome": "automated",
+      "note": "lead 3x gate green on trunk; reviewer APPROVED",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "`ruff` is missing from `.venv/bin`, so lint could not be run locally."
+        },
+        {
+          "kind": "note",
+          "note": "The working tree has uncommitted changes that are not mine: `.agents/automation/chat-pin-order-3134/cost.json`, `.agents/telemetry`, and untracked `automation/.agents/`. I left them alone."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep over `git diff main...branch -- automation/pages automation/tests` for get_by_*/page.locator/.locator(/.nth(/locator=/fallback= gave 0 hits (no matches). The diff touches no page object, only the new spec, so there is no locator-debt delta.",
+          "ref": "automation/tests/ui/chat/test_chat_pinned_folder_retains_conversations.py"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is correct. @pytest.mark.tms(\"ELITEA-2154\") and @allure.issue both sit on the one test. The issue URL ends in ELITEA-2154_chat-pinned-folder-retains-all-conversations-after-pinning.md, and a file with that exact name exists in the TMS clone under tests/automated-full-regression-ui/chat/. I did not run tms_backwrite.py check (static review). No defect masking: no skip, xfail or soft-assert\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS, spec holds. Step 1: expand, assert each seeded id has count 1, assert names via to_contain_text, assert the row-id set equals the seeded set, and assert the pin icon is absent beforehand. Step 2: menu label 'Pin on top', click, pin icon count 1, no error toast. Step 3: all ids and names are asserted after the pin. Step 4: set equality, then a reload and the same checks. Ev\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case expects the folder to move to the pinned section. The AFS row claims 'pin icon count 1', and its Handles note mentions 'first in folder order'. The spec asserts only the pin icon and does not assert folder order. That is acceptable: the AFS records that no pinned-section handle exists, and ELITEA-2152 (on main) asserts ordering. The AFS should say the ordering observable is deferred to 21\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "AFS Coverage Map, Step 2"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: is_visible() does not wait. If the pin PATCH re-renders the list and the rows are momentarily absent while the folder is still expanded, the guard would toggle it closed and the next count==1 wait would then fail. The AFS says the folder stays expanded after the pin. If the hardening gate shows flake here, replace the guard with a condition wait on the folder's expanded state.",
+          "ref": "test_chat_pinned_folder_retains_conversations.py (Step 3 and Step 4 'if not ...is_visible(): toggle_folder')"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_chat-pinned-folder-retains-conversations_ELITEA-2154.md",
+      "branch": "tests/ELITEA-2154-pinned-folder-retains-conversations",
+      "pr": 3174
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

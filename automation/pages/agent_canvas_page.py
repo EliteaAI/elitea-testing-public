@@ -54,6 +54,16 @@ class AgentCanvasPage(BasePage):
         ),
     )
 
+    tags_field = LocatorDescriptor(
+        role="combobox",
+        name="Tags",
+        suggested_testid="agent-canvas-tags-input",
+        description=(
+            "Tags combobox in the GENERAL section of the create-agent canvas "
+            "(no testid on STAGE2 for the create form — ELITEA-2166)."
+        ),
+    )
+
     # Accordion section headers — dynamic per key. Templated class-level
     # constant per .agents/testing.md's dynamic-testid convention (never an
     # inline f-string in a method body).

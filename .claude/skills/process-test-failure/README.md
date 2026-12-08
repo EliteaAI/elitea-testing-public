@@ -126,10 +126,10 @@ env -u GITHUB_TOKEN gh release upload evidence <file>.png --clobber \
 
 ### DEV Verification Gate
 
-**Product bugs MUST be DEV-verified before escalation:**
+**Product bugs MUST be verified on the target env before escalation** (`.agents/testing.md` § Target env):
 - A CI log or a reporter's screenshot ≠ confirmed product bug — you must see it yourself
-- DEV = `https://dev.elitea.ai/` (`/app`) with real Keycloak login
-- Post Environment line: `DEV | CI-only | both`
+- Target env = `$ELITEA_URL` (`/app`) — `https://dev.elitea.ai/` (DEV) or `https://stage2.elitea.ai/` (STAGE2) — with real Keycloak login
+- Post Environment line: `DEV | STAGE2 | CI-only | both`
 
 ### Escalation to `elitea_issues`
 

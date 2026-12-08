@@ -43,16 +43,38 @@ if [ -n "$EXEC_LOOP" ]; then
     command -v npx >/dev/null && pass "npx installed" || fail "npx missing"
     [ -x .venv/bin/pytest ] && pass ".venv/bin/pytest present" || fail ".venv missing in $EXEC_DIR — pip install -e '.[reporting]'"
     [ -d "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}" ] && pass "Playwright browsers present" || fail "Playwright browsers missing"
-    # UI_SRC is the READ-ONLY frontend-source reference clone: grepped on main to
-    # answer "how is this control wired as DEV ships it" (the interaction-discovery
-    # ladder). Never edited, never built, never served.
+    # The target env (TARGET_ENV in the exec loop's env → factory/targets/<ENV>.env):
+    # exports the same test env run.sh gives every session, so the checks below
+    # test what the sessions will actually get.
+    EXEC_TARGET="$(. "$EXEC_LOOP"; echo "${TARGET_ENV:-}")"
+    want_ui_ref=main
+    if [ -n "$EXEC_TARGET" ]; then
+      . "$FACTORY/target.sh"
+      if factory_target "$EXEC_TARGET"; then
+        pass "target env $FACTORY_TARGET_ENV ($FACTORY_TARGET_APP_URL, project $ELITEA_PROJECT_ID)"
+      else
+        fail "target env \"$EXEC_TARGET\" not usable — run.sh will refuse to dispatch"
+      fi
+      want_ui_ref="${FACTORY_TARGET_UI_REF:-main}"
+      if [ -n "${ELITEA_API_TOKEN:-}" ] && command -v curl >/dev/null; then
+        who=$(curl -s -m 20 -H "Authorization: Bearer $ELITEA_API_TOKEN" "${ELITEA_API_BASE%/}/auth/user/" 2>/dev/null | jq -r '.email // empty' 2>/dev/null || true)
+        [ -n "$who" ] && pass "target API token valid on $FACTORY_TARGET_ENV (user $who)" \
+          || fail "target API token rejected by ${ELITEA_API_BASE%/}/auth/user/ — wrong env's token, or expired"
+      fi
+    else
+      warn "$(basename "$EXEC_LOOP") sets no TARGET_ENV — sessions use whatever ELITEA_URL the pod/.env.test carries"
+    fi
+    # UI_SRC is the READ-ONLY frontend-source reference clone: grepped at the
+    # target env's TARGET_UI_REF to answer "how is this control wired as the
+    # target env ships it" (the interaction-discovery ladder). Never edited,
+    # never built, never served.
     UI_SRC=../EliteaUI
     for s in "$UI_SRC" ../onetest-ai-tm-Elitea; do
       [ -d "$s/.git" ] && pass "sibling $s present" || fail "sibling $s missing — sibling topology incomplete"
     done
     ui_branch="$(git -C "$UI_SRC" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-    [ "$ui_branch" = main ] && pass "frontend-source reference on main" \
-      || warn "frontend-source reference on \"$ui_branch\", not main — it is read as DEV ships it, so main is the ref to read"
+    [ "$ui_branch" = "$want_ui_ref" ] && pass "frontend-source reference on $want_ui_ref" \
+      || warn "frontend-source reference on \"$ui_branch\", not $want_ui_ref — it is read as the target env ships it, so $want_ui_ref is the ref to read"
     # The work repo mirrors this factory/ as a backup — the two must match.
     if [ -d factory ] && [ "$(cd factory && pwd)" != "$FACTORY" ]; then
       diff -rq -x state "$FACTORY" factory >/dev/null 2>&1 \
@@ -113,6 +135,87 @@ for l in $CHILD_LABELS; do
   echo "$labels" | grep -qxF "$l" \
     && pass "label \"$l\" exists in $TRACKING_REPO" \
     || fail "label missing — run: gh label create $l -R $TRACKING_REPO"
+done
+
+# Per-loop facts the global checks above cannot see: a loop env may point at
+# ANOTHER repo/board (TRACKING_REPO / PROJECT_* — e.g. verify on the product
+# board), park by label (ESCALATE_LABEL), and need a bootstrapped workspace
+# (REQUIRES). Read-only; nothing is cached for foreign boards (run.sh keeps
+# their ids in their own state file, and a label-parking loop needs none).
+for f in "$FACTORY"/loops/*.env; do
+  name="$(basename "$f" .env)"
+  case "$name" in EXAMPLE-*) continue ;; esac
+  # one line of facts per loop, resolved the way run.sh resolves them
+  # (\037 delimiter: a whitespace IFS would collapse EMPTY fields and shift them)
+  facts="$( . "$f"; printf '%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s' \
+            "${TRACKING_REPO:-}" "${PROJECT_OWNER:-}" "${PROJECT_NUMBER:-}" \
+            "${STATUS_READY:-}" "${ESCALATE_LABEL:-}" "${WORKDIR:-}|${REQUIRES:-}" "${QUEUE_LABEL:-}" \
+            "${QUEUE_EXCLUDE_PREFIX:-}" "${QUEUE_MARKER_LABELS:-}" "${LOOP_MARKER_LABEL:-}" "${QUERY:-}" "${MILESTONE:-}" )"
+  IFS=$'\037' read -r l_repo l_owner l_num l_ready l_esc l_req l_queue l_prefix l_markers l_mark l_query l_ms <<<"$facts"
+  l_repo="${l_repo#/}"; l_repo="${l_repo%.git}"
+  if [ "$l_owner/$l_num" != "$PROJECT_OWNER/$PROJECT_NUMBER" ]; then
+    if st=$(gh project field-list "$l_num" --owner "$l_owner" --format json 2>/dev/null \
+              | jq -r '.fields[] | select(.name == "Status") | .options[].name'); then
+      echo "$st" | grep -qxF "$l_ready" \
+        && pass "loop \"$name\": board $l_owner #$l_num reachable, trigger column \"$l_ready\" exists" \
+        || fail "loop \"$name\": board $l_owner #$l_num has no status \"$l_ready\""
+    else
+      fail "loop \"$name\": cannot read board $l_owner #$l_num"
+    fi
+  fi
+  if [ "$l_repo" != "$TRACKING_REPO" ]; then
+    gh repo view "$l_repo" >/dev/null 2>&1 \
+      && pass "loop \"$name\": tracking repo $l_repo reachable" \
+      || fail "loop \"$name\": tracking repo $l_repo not reachable"
+  fi
+  for l_lbl in $l_queue $l_mark; do
+    gh api "repos/$l_repo/labels/$(printf '%s' "$l_lbl" | jq -sRr @uri)" --jq .name 2>/dev/null | grep -qxF "$l_lbl" \
+      && pass "loop \"$name\": label \"$l_lbl\" exists in $l_repo" \
+      || fail "loop \"$name\": label missing — run: gh label create '$l_lbl' -R $l_repo"
+  done
+  # Exclude-prefix queues: the board search (QUERY) cannot match a label
+  # prefix, so it must negate EVERY dequeuing label by name. A prefix label
+  # that exists in the repo and is neither a marker nor negated in QUERY would
+  # keep finished cards nominated (the issue-level check still drops them, but
+  # each pass then wastes reads on them) — or, if it is a new outcome label,
+  # signals the list is stale.
+  if [ -n "$l_prefix" ]; then
+    if [ -n "$l_mark" ]; then
+      case " $l_markers " in
+        *" $l_mark "*) pass "loop \"$name\": marker $l_mark never dequeues (in QUEUE_MARKER_LABELS)" ;;
+        *) fail "loop \"$name\": LOOP_MARKER_LABEL $l_mark is not in QUEUE_MARKER_LABELS — every dispatch would dequeue its own card" ;;
+      esac
+    fi
+    repo_lbls=$(gh label list -R "$l_repo" --limit 500 --json name -q '.[].name' 2>/dev/null | grep -E "^${l_prefix}" || true)
+    missing=""
+    for rl in $repo_lbls; do
+      case " $l_markers " in *" $rl "*) continue ;; esac
+      case " $l_query " in *" -label:$rl "*) ;; *) missing="$missing $rl" ;; esac
+    done
+    [ -z "$missing" ] \
+      && pass "loop \"$name\": QUERY negates every ${l_prefix}* outcome label in $l_repo" \
+      || fail "loop \"$name\": QUERY does not negate:$missing — add -label:<name> to QUERY in loops/$name.env"
+  fi
+  # MILESTONE: a typo (R-2.0.10 for R-2.1.0) would silently empty the queue —
+  # it must name an OPEN milestone of the tracking repo.
+  if [ -n "$l_ms" ]; then
+    gh api "repos/$l_repo/milestones?state=open&per_page=100" --jq '.[].title' 2>/dev/null | grep -qxF "$l_ms" \
+      && pass "loop \"$name\": milestone \"$l_ms\" is open in $l_repo" \
+      || fail "loop \"$name\": milestone \"$l_ms\" is not an open milestone of $l_repo — fix MILESTONE in loops/$name.env"
+  fi
+  if [ -n "$l_esc" ]; then
+    # exact REST lookup — the label SEARCH is index-backed and intermittently
+    # misses an existing label (seen live, 2026-11-23)
+    gh api "repos/$l_repo/labels/$(printf '%s' "$l_esc" | jq -sRr @uri)" --jq .name 2>/dev/null | grep -qxF "$l_esc" \
+      && pass "loop \"$name\": escalation label \"$l_esc\" exists in $l_repo" \
+      || fail "loop \"$name\": escalation label missing — run: gh label create '$l_esc' -R $l_repo"
+  fi
+  l_dir="${l_req%%|*}"; l_paths="${l_req#*|}"
+  for r in $l_paths; do
+    [ -e "$l_dir/$r" ] \
+      && pass "loop \"$name\": requires $r — present" \
+      || fail "loop \"$name\": requires $l_dir/$r — missing (workspace not bootstrapped; the loop will refuse to start)"
+  done
 done
 
 # Session-side config lives in the WORK REPO, not here: the harness ships no

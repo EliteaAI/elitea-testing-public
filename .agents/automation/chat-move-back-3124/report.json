@@ -1,0 +1,74 @@
+{
+  "batch": "chat-move-back-3124",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-move-back-3124",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      35.96,
+      36.09,
+      36.39
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2139",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case 2139 step 5 says a success toast appears but gives no text. Live text is 'Chat moved to ungrouped area successfully', and the spec asserts it. Step 2 says hover opens the Move to submenu, but live it needs a click (#1117 retry helper).",
+          "ref": "ELITEA-2139"
+        },
+        {
+          "kind": "note",
+          "note": "The locator_inventory scan delta (base vs branch) is not pasted. Ruff is missing from the venv, so lint was not run."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff holds. Steps 1-6 each have a real assertion at their own step, and the AFS Coverage Map rows map to them. Step 1: folder data-expanded=true and conversation in the folder. Step 2: Create folder, Back to the list and current-folder submenu items visible. Step 3: id-scoped detach from the folder. Step 4: is_conversation_in_group(today). Step 5: exact toast text. Step … [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_move_conversation_back_to_list.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep, run over `git diff main...tests/ELITEA-2139-move-back-to-list -- automation` with the role-overrides pattern. Result: 1 hit, chat_page.py diff line 19, `folder_container.locator(self.CONVERSATION_ITEM.format(conversation_id))` in the new is_conversation_removed_from_folder. It is COMPLIANT. CONVERSATION_ITEM is an UPPER_CASE class constant defined as '[data-testid=\"chat-co… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/chat_page.py:6813"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is correct. The spec has @pytest.mark.tms(\"ELITEA-2139\") plus @allure.issue pointing at the existing case file chat/ELITEA-2139_chat-move-conversation-back-to-the-list-via-move-to-menu.md, which I confirmed exists in the sibling TMS clone. The id matches the file name and the format follows ELITEA-2135. Implementer's pasted tms_backwrite check line was not re-run (static review)."
+        },
+        {
+          "kind": "clarification",
+          "note": "The toast text 'Chat moved to ungrouped area successfully' is an AFS-declared clarification. The case says only 'toast shown', so asserting the live exact text is the right call, not reverse-masking."
+        },
+        {
+          "kind": "note",
+          "note": "Minor timing risk, not blocking. Step 5 reads toast_message.first after the Step 3 detach wait and the Step 4 group check. If the toast auto-dismisses before Step 5 it would flake. The 3x gate will show this. The AFS optional aria-disabled assertion on the current folder item was not implemented, which is acceptable because the AFS marked it optional."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_move-conversation-back-to-list_ELITEA-2139.md",
+      "branch": "tests/ELITEA-2139-move-back-to-list",
+      "pr": 3161,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          35.96,
+          36.09,
+          36.39
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

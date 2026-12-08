@@ -9,11 +9,12 @@ Handles: /agents/create and /agents/all/{id} (edit mode)
 import logging
 import re
 
+from config import settings
 from playwright.sync_api import Locator, Page, expect
 from utils.actions import action
 
 from .base_page import BasePage
-from .locator_descriptor import LocatorDescriptor
+from .locator_descriptor import LocatorDescriptor, ScopedLocator
 
 logger = logging.getLogger("elitea.pages.agent_form")
 
@@ -55,6 +56,51 @@ class AgentFormPage(BasePage):
     instructions_preview_mode_button = LocatorDescriptor(
         testid="markdown-preview-mode-toggle",
         description="Instructions Edit/Preview toggle — Preview mode button"
+    )
+
+    # Rendered-Markdown output inside the Instructions preview (ELITEA-4741). Third-party
+    # react-markdown output can never carry a testid: permanent css rung scoped under the
+    # testid-bearing preview container (resolve with ``.within(self.instructions_preview)``).
+    instructions_preview_link = ScopedLocator(
+        css="a[href]",
+        suggested_testid="agent-instructions-preview-link",
+        description="Link in the rendered Instructions Markdown (react-markdown output)",
+    )
+    instructions_preview_h1 = ScopedLocator(
+        css="h1", suggested_testid="agent-instructions-preview-h1",
+        description="Rendered h1 (react-markdown output under the preview testid)",
+    )
+    instructions_preview_h2 = ScopedLocator(
+        css="h2", suggested_testid="agent-instructions-preview-h2",
+        description="Rendered h2 (react-markdown output under the preview testid)",
+    )
+    instructions_preview_ordered_item = ScopedLocator(
+        css="ol > li", suggested_testid="agent-instructions-preview-ordered-item",
+        description="Rendered numbered list item (react-markdown output)",
+    )
+    instructions_preview_bullet_item = ScopedLocator(
+        css="ul > li", suggested_testid="agent-instructions-preview-bullet-item",
+        description="Rendered bullet list item (react-markdown output)",
+    )
+    instructions_preview_bold = ScopedLocator(
+        css="strong", suggested_testid="agent-instructions-preview-bold",
+        description="Rendered bold text (react-markdown output)",
+    )
+    instructions_preview_inline_code = ScopedLocator(
+        css="p code, li code", suggested_testid="agent-instructions-preview-inline-code",
+        description="Rendered inline code span, not inside a fenced block (react-markdown output)",
+    )
+    instructions_preview_code_block = ScopedLocator(
+        css="pre", suggested_testid="agent-instructions-preview-code-block",
+        description="Rendered fenced code block (react-markdown output)",
+    )
+    instructions_preview_table_header = ScopedLocator(
+        css="table th", suggested_testid="agent-instructions-preview-table-header",
+        description="Rendered table header cell (react-markdown output)",
+    )
+    instructions_preview_table_cell = ScopedLocator(
+        css="table td", suggested_testid="agent-instructions-preview-table-cell",
+        description="Rendered table body cell (react-markdown output)",
     )
 
     welcome_message_input = LocatorDescriptor(
@@ -112,6 +158,40 @@ class AgentFormPage(BasePage):
         testid="agent-conversation-starter-add",
         fallback=lambda page: page.locator('div[data-tour="agent-conversation-starters"] button.MuiButton-iconLabel'),
         description="Add conversation starter button"
+    )
+
+    conversation_starters_limit_counter = LocatorDescriptor(
+        testid="agent-conversation-starters-limit-counter",
+        description="Section counter 'n/M starters added.' (ELITEA-4863)",
+    )
+
+    conversation_starter_add_tooltip_wrapper = LocatorDescriptor(
+        css='[aria-label="You have reached the limit of chat starters"]',
+        suggested_testid="agent-conversation-starter-add-tooltip-wrapper",
+        description="Wrapper div of the disabled add button carrying the at-limit tooltip; no testid on DEV",
+    )
+
+    at_limit_tooltip = LocatorDescriptor(
+        role="tooltip",
+        name="You have reached the limit of chat starters",
+        suggested_testid="agent-conversation-starter-limit-tooltip",
+        description="MUI tooltip shown on hovering the disabled add button",
+    )
+
+    create_cancel_button = LocatorDescriptor(
+        role="button",
+        name="Cancel",
+        exact=True,
+        suggested_testid="agent-create-cancel-button",
+        description="Cancel button on the create form (the tab-bar discard-button is absent on create)",
+    )
+
+    create_discard_dialog_confirm = LocatorDescriptor(
+        role="button",
+        name="Discard",
+        exact=True,
+        suggested_testid="agent-create-discard-confirm-button",
+        description="Discard button of the create-form confirmation dialog; no testid on DEV",
     )
 
     conversation_starter_inputs = LocatorDescriptor(
@@ -199,6 +279,13 @@ class AgentFormPage(BasePage):
     discard_confirm_button = LocatorDescriptor(
         testid="discard-confirm-button",
         description="Discard button inside the confirmation modal",
+    )
+
+    discard_confirm_cancel_button = ScopedLocator(
+        role="button",
+        name="Cancel",
+        suggested_testid="discard-confirm-cancel-button",
+        description="Cancel button inside the discard confirmation modal (resolve .within(discard_confirm_modal))",
     )
 
     save_as_version_button = LocatorDescriptor(
@@ -468,6 +555,40 @@ class AgentFormPage(BasePage):
         self.instructions_input.press("ControlOrMeta+a")
         self.instructions_input.press("Delete")
 
+    @action("Fill instructions editor with Markdown source (list-safe)")
+    def fill_instructions_markdown(self, text: str):
+        """Replace the Instructions editor content with raw multi-line Markdown.
+
+        Uses ``keyboard.insert_text`` (one atomic insert) because ``press_sequentially``
+        fires Enter keydowns that trigger CodeMirror list auto-continuation and corrupt
+        lists (same mechanism as ``SkillFormPage.fill_instructions_markdown``). Does not
+        switch modes: the editor must already be open (ELITEA-4741 asserts that default).
+        """
+        self.instructions_input.click()
+        self.instructions_input.press("ControlOrMeta+a")
+        self.instructions_input.press("Delete")
+        self.page.keyboard.insert_text(text)
+
+    @action("Append text at the end of the Instructions editor (list-safe)")
+    def append_instructions(self, text: str):
+        """Append raw text after the existing Instructions without replacing them.
+
+        Click the (open) editor, jump to the end, then one atomic ``insert_text`` so
+        CodeMirror list auto-continuation does not rewrite the appended lines.
+        """
+        self.instructions_input.click()
+        self.instructions_input.press("ControlOrMeta+End")
+        self.page.keyboard.insert_text(text)
+
+    def read_instructions_editor_text(self) -> str:
+        """Raw editor text WITHOUT switching modes (editor must be open).
+
+        CodeMirror renders each empty line as an extra line break in ``inner_text()``
+        (``a\\n\\nb`` reads back as ``a\\n\\n\\nb``), so every run of line breaks is
+        reduced by one to recover the source (sources with 3+ consecutive newlines are unsupported).
+        """
+        return re.sub(r"\n(\n+)", r"\1", self.instructions_input.inner_text())
+
     def get_instructions(self) -> str:
         """Read the raw text of the Instructions field.
 
@@ -578,6 +699,12 @@ class AgentFormPage(BasePage):
         logger.info("Clicking Discard")
         self.discard_button.click()
         self.discard_confirm_modal.wait_for(state="visible", timeout=timeout)
+
+    @action("Cancel discard")
+    def cancel_discard(self, timeout: int = 5000) -> None:
+        """Click Cancel inside the discard confirmation modal and wait for it to close."""
+        self.discard_confirm_cancel_button.within(self.discard_confirm_modal).click()
+        self.discard_confirm_modal.wait_for(state="detached", timeout=timeout)
 
     @action("Confirm discard")
     def confirm_discard(self, timeout: int = 5000) -> None:
@@ -1040,3 +1167,46 @@ class AgentFormPage(BasePage):
         # Use inner_text() instead of text_content() for more reliable extraction
         # from CodeMirror's contenteditable div - text_content() can miss chars
         return cm_content.inner_text() or ""
+
+    # ------------------------------------------------------------------
+    # Chat-starters admin limit (ELITEA-4863)
+    # ------------------------------------------------------------------
+
+    def _api_get_json(self, path: str, timeout: int = 15000) -> dict:
+        """GET ``<elitea_api_base><path>`` with the browser session cookies and return the JSON body."""
+        url = f"{settings.elitea_api_base.rstrip('/')}{path}"
+        response = self.page.request.get(url, timeout=timeout)
+        assert response.ok, f"GET {url} -> {response.status}"
+        return response.json()
+
+    @action("Read admin chat-starters limit")
+    def get_admin_conversation_starters_limit(self) -> int:
+        """Return ``max_conversation_starters`` from the admin guardrails settings."""
+        data = self._api_get_json("/admin/plugin_config_values/administration/guardrails")
+        return int(data["values"]["max_conversation_starters"])
+
+    @action("Read editor chat-starters limit")
+    def get_editor_conversation_starters_limit(self) -> int:
+        """Return ``conversation_starters_max`` delivered to the editor via platform settings."""
+        data = self._api_get_json("/elitea_core/platform_settings/prompt_lib")
+        return int(data["conversation_starters_max"])
+
+    @action("Add conversation starter and wait for count")
+    def add_conversation_starter_and_wait_count(self, text: str, expected_count: int, timeout: int = 5000):
+        """Click add, fill the new (last) field and wait until ``expected_count`` fields exist."""
+        self.conversation_starter_add_button.click()
+        expect(self.conversation_starter_inputs).to_have_count(expected_count, timeout=timeout)
+        self.conversation_starter_inputs.last.fill(text)
+
+    @action("Hover at-limit add button wrapper")
+    def hover_add_button_at_limit(self, timeout: int = 5000):
+        """Hover the wrapper of the disabled add button (the tooltip lives on the wrapper)."""
+        self.conversation_starter_add_tooltip_wrapper.hover(timeout=timeout)
+
+    @action("Cancel create form and confirm discard")
+    def cancel_create_and_confirm_discard(self, timeout: int = 10000):
+        """Click Cancel on the create form, confirm Discard in the dialog and wait for it to close."""
+        self.create_cancel_button.click()
+        expect(self.create_discard_dialog_confirm).to_be_visible(timeout=timeout)
+        self.create_discard_dialog_confirm.click()
+        expect(self.create_discard_dialog_confirm).to_be_hidden(timeout=timeout)

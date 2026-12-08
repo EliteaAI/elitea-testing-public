@@ -32,7 +32,8 @@ This file only records what those don't.
   `.agents/testing.md` § TMS case id in the test. Tests with no backing TMS case (framework
   unit tests, helper/smoke tests) carry no `tms` marker.
 - **Config:** everything through `from config import settings` (pydantic-settings);
-  no `os.environ` reads scattered in tests; `.env.test` is authoritative over shell env.
+  no `os.environ` reads scattered in tests; `.env.test` is authoritative over shell env
+  (except in a factory session — `FACTORY_TARGET_ENV` set — where the loop's exports win).
 - **Lint:** ruff — `E,F,I,W,UP`, line length 120, target py311. Run
   `../.venv/bin/ruff check .` before review.
 - **Types:** mypy configured (`warn_return_any`, `warn_unused_configs`).
@@ -46,7 +47,7 @@ This file only records what those don't.
   `automation/<case-id>-<slug>` branches exist historically — don't create new ones)
 - Commits: conventional-ish — `test: (5199) …`, `fix: …`, `refactor: …`, `docs(afs): …`
 - Landing: one squash commit per batch, pushed straight to `main` by the lead after review +
-  the 3× DEV gate (no PR, no human merge — `.agents/profile.md` § Automation PR policy)
+  the 3× gate on the target env (no PR, no human merge — `.agents/profile.md` § Automation PR policy)
   (squash recommended)
 - Every artifact a case produces lands in **this** repo — one branch, one commit on `main`, one repo
 

@@ -787,3 +787,81 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - **API call for empty results**: likely `GET /api/v2/elitea_core/applications/prompt_lib/{projectId}?query={searchTerm}&...` returning `{ total: 0, rows: [] }` or similar; implementer can use network capture to verify the backend's response structure
 - **Testid gaps (needs-adding)**: Search input itself has no `data-testid` (TBD); empty-state message container/heading may need a testid for reliable querying depending on implementation
 - **Known issue**: Category/tag filter variant mentioned in case text ("Apply a category filter that has no agents") is NOT yet explored — the Tags section on the right is currently non-interactive (shows "No tags to display."), so it's unclear whether tag filtering exists on this page or only on the Catalog. Filed as clarification in ELITEA-2367 AFS.
+
+## Agent test-chat response copy actions (ELITEA-4755 run, 2026-11-20)
+- After a completed response in the Test Agent panel the last AI message shows `chat-copy-markdown-button` (tooltip "Copy markdown") and `chat-copy-text-button` (tooltip "Copy text") without needing hover; both testids on DEV (EL-5838 split; old `chat-copy-button` gone).
+- Click -> `toast-alert` (data-severity=info) + `toast-message`: "Markdown copied to clipboard." / "Text copied to clipboard."; toast gone within ~6s. Tooltips are MUI `[role=tooltip]` (no testid).
+- Environment gotcha: with no `automation/.env.test`, `APP_PREFIX` defaults "" and `navigate()` 404s on DEV; run with `APP_PREFIX=/app`.
+
+## Agent test-chat USER message copy actions (ELITEA-4760 run, 2026-11-20)
+- After a response the user bubble shows `user-message-copy-markdown-button` / `user-message-copy-text-button` (UserMessage.jsx; visible+enabled w/o hover, count 1 each). Tooltips "Copy markdown"/"Copy text"; toasts "Markdown copied to clipboard." / "Text copied to clipboard." (info). Ancestor: `li[data-testid=chat-message-item]`. Distinct from AI-response `chat-copy-*-button`. Only `ChatPage.user_copy_markdown_action_button` is declared; no text descriptor.
+
+## Agent "+ Modules" dropdown (verified 2026-11-23, DEV, ELITEA-4789)
+- Tools row: `agent-add-{toolkit,mcp,agent,pipeline,modules}-button` all y=124 in that x order; `agent-add-skill-button` is a separate row below. No "MODULES" grid / Show all / Show less anymore.
+- Menu: `agent-modules-menu` (Paper) > `agent-modules-search-input` (placeholder "Search modules...") + `ul[aria-label=Modules]` (overflow auto; 11 rows on DEV). Rows `agent-module-menu-item-<key>` (li role=menuitemcheckbox), switch input `agent-canvas-tools-toggle-<key>`, `[data-info-tooltip]` (i). Escape closes.
+- Keys: attachments, image_generation, data_analysis, elitea_builder, ask_user, planner, pyodide, swarm, lazy_tools_mode, web_search, code_mode (differs from Settings Default Modules list).
+- Source: EliteaUI `features/agent/ui/agent-details/configurations/modules/AgentModulesMenu.jsx`.
+- **Toggle/persist (ELITEA-4790 run, 2026-11-23):** click row `agent-module-menu-item-<key>` toggles; menu stays open for pyodide/web_search; Save `agent-save-button` + Discard `discard-button` start disabled, enable on first toggle, disable after save. Discard opens `discard-confirm-modal` -> `discard-confirm-button`. After reload ON modules sort FIRST in the list. `code_mode` ON opens a warning dialog (`agent-code-mode-warning`, confirm `agent-code-mode-warning-confirm`) and closes the menu. Platform banner `platform-banner-close` blocks clicks. MCP chrome binary absent on host: use repo-venv Playwright + `.playwright-mcp/dev-storage-state.json` for probes.
+
+## Attachments module -> embedded chat attach icon (ELITEA-4791 run, 2026-11-23)
+- Agent detail chat = Test Agent panel (`agent-test-button` -> `chat-message-input`). Attach icon is toolbar `chat-attach-button` (aria-label "attach files"), NOT the plus-menu `chat-attach-menuitem-button` of /chat. Gate = saved `version_details.meta.internal_tools` includes `attachments` (`useAgentAttachments.js`): OFF -> `disabled`, pointer-events none; ON -> enabled, file chooser works, chip `chat-attachment-chip-0`, reply shows tool chip "Attachments: read_multiple_files".
+- OFF + synthetic drop (DragEvent with DataTransfer on `chat-message-input` and ancestors) -> toast `toast-message` "Attachments are not allowed.", no chip.
+- `agent-module-menu-item-attachments` centre click does not toggle (hits the (i) tooltip); click at `position={x:40,y:10}` or press Space. `toggle_module()` centre-click works for pyodide/web_search only.
+- `chat-answer-content` was not found in the embedded panel after a send; wait on 2nd `chat-message-item` / `chat-answer-tool-chip`.
+- Fresh `agent_id` agent: Attachments default OFF.
+
+## Agent chat attach gating vs Attachments module (ELITEA-4791 run, 2026-11-23)
+- Embedded chat = Test Agent side panel (`agent-test-button` -> `chat-message-input`). Attach icon is toolbar `chat-attach-button` (aria-label "attach files"); state = DOM `disabled`. NOT the plus-menu `chat-attach-menuitem-button` of standalone /chat.
+- Gating is on the SAVED version (`useAgentAttachments.js`: `meta.internal_tools` includes 'attachments'): Save + reload before checking the chat. Fresh agent default = OFF (icon disabled, pointer-events none).
+- OFF + attach attempt: only drag-and-drop yields the error (synthetic DragEvent+DataTransfer on `chat-message-input`) -> `toast-message` "Attachments are not allowed.", 0 `chat-attachment-chip-*`.
+- `agent-module-menu-item-attachments` centre click hits the (i) tooltip and does not toggle; click at left offset (x=40,y=10) or press Space. Existing `toggle_module` centre click needs extending.
+- `chat-answer-content` not present in embedded panel; wait on 2nd `chat-message-item` / `chat-answer-tool-chip` ("Attachments: read_multiple_files").
+
+**Added during ELITEA-4791 implementation (test-automation-engineer):** `AgentDetailPage.chat_attach_button` (`chat-attach-button`), `toggle_module_at_name` (left-offset click; centre click hits the (i) icon on Attachments), `drop_file_on_chat_input` (synthetic DragEvent), `wait_for_reply_with_tool_chip`. Sample file must be a natural sentence carrying the marker: a bare marker-only file made the model say "no file text came through". Env note: this host has no `.env.test`; run with `APP_PREFIX=/app` (only `APP_PREFIX_DEV` is exported), else DEV returns 404 and every spec fails at `agent-information-section`.
+
+## Modules x Save As Version (ELITEA-4792 run, 2026-11-23)
+- Unsaved module toggles + `save_as_version()` (no prior Save): new version carries them; base re-read after `select_version_by_name("base")` is unchanged; switching back to the new version shows them again. Save/Discard are disabled right after version creation. Fresh `agent_id` agents start with `elitea_builder` + `ask_user` ON. Pair `pyodide` + `web_search` toggles cleanly via `toggle_module`.
+
+
+## Tools row quick-add pickers x Modules (ELITEA-4793 run, 2026-11-23)
+- `+ Toolkit/+ MCP/+ Agent/+ Pipeline` each open a MUI popper (not a dialog) holding `toolkit-search-input` (+ `toolkit-menu-item` rows; Toolkit also "Create new"). **Escape does not close it; click outside (`mouse.click(5,5)`) does.** Clicking a picker button while the Modules menu is open closes the menu and opens the picker.
+- Attach/remove of a toolkit persists immediately: `agent-save-button` and `discard-button` stay disabled, card survives reload. Module states unchanged after attach. `artifact_toolkit` fixture works as "any toolkit". Shell lacked `APP_PREFIX`; export `APP_PREFIX=/app` for pytest probes (override addopts with `-o addopts=""` if rerun plugin is missing).
+
+
+## Chat starters limit (ELITEA-4863 run, 2026-11-25)
+- Create form: `agent-conversation-starters-limit-counter` reads `n/M starters added.`; add (`agent-conversation-starter-add`) is disabled while the last starter textarea is empty and at M. At-limit tooltip is on wrapper `div[aria-label="You have reached the limit of chat starters"]`.
+- M from `GET /api/v2/admin/plugin_config_values/administration/guardrails` (`values.max_conversation_starters`) and `/api/v2/elitea_core/platform_settings/prompt_lib` (`conversation_starters_max`); DEV = 6. Cookie-session (`context.request`) works; Bearer token got 401.
+- Create form has `Cancel` (no testid) -> dialog "discard changes?" with `Discard` (no testids); `discard-button` only exists on the edit page.
+- Playwright MCP Chrome missing on this host; probed with repo Python Playwright + storage state.
+
+## Chat starters limit on the Agent create form (ELITEA-4863 run, 2026-11-25)
+- Limit M: `GET /api/v2/admin/plugin_config_values/administration/guardrails` -> `values.max_conversation_starters`; `GET /api/v2/elitea_core/platform_settings/prompt_lib` -> `conversation_starters_max` (DEV M=6, both agree). Cookie auth (page `context.request`) works; Bearer `ELITEA_API_TOKEN` gave 401 on both.
+- Testids on DEV: `agent-conversation-starters-limit-counter` (text `n/M starters added.`), `agent-conversation-starter-add`, `agent-conversation-starter-input`, `agent-conversation-starters-section`.
+- Add button is disabled while the LAST starter field is empty: fill field n before the next add. At limit, button is wrapped by `div[aria-label="You have reached the limit of chat starters"]`; hover shows `role=tooltip`.
+- Create form: `Cancel` button (role+name, no testid) -> dialog "Are you sure you want to discard changes?" with `Cancel`/`Discard` (no testids). `discard-button` absent on create.
+
+**Resolved/added during ELITEA-4863 implementation:** the Agents list `+` is `agents-add-button` -> `agents-add-new` (the old `sidebar-create-button` no longer exists on DEV); added `AgentsListPage.open_new_agent_form_via_add_menu()`. Limit APIs read via `page.request` (cookie auth). Create-form discard dialog `role=dialog` has no accessible name; the confirm button `role=button name=Discard` is the handle. Local env lacked `APP_PREFIX`/`.env.test`, run with `APP_PREFIX=/app`.
+
+## Instructions Edit/Preview default mode (ELITEA-4741 run, 2026-12-07, STAGE2)
+- Toggle testids `markdown-edit-mode-toggle` / `markdown-preview-mode-toggle` carry `aria-pressed`; `agent-instructions-input` exists only in Edit, `agent-instructions-preview` only in Preview.
+- Defaults: `/agents/create` AND the in-chat "+ Create New Agent" canvas open in Edit; after Save (and after reload / return) Preview.
+- CodeMirror auto-continues lists on Enter: type markdown with `keyboard.insert_text`, never `press_sequentially`.
+- Preview render: fenced code = `pre` (no `code`), table has an extra "Download as xlsx" control, links are `target=_blank`.
+- STAGE2 `platform-banner-center` dialog intercepts clicks: dismiss `platform-banner-close` first.
+
+**Adjusted ELITEA-2356..2360 (issue #3195):** the Catalog is reached via Explore > Agents > Discover (`/agents/discover`); copy-link URL is `<app>/agents/discover?agentId={id}`. Supersedes the `/elitea-catalog` paths above.
+
+## Unsaved-changes guard / Preview-Edit draft (ELITEA-4742 run, 2026-12-07, STAGE2)
+- `UnsavedModal.jsx` (release/2.0.9) = route blocker (`useBlocker`) + `beforeunload`. Modal: title "Warning", text "There are unsaved changes. Are you sure you want to leave?", buttons Close/Cancel/Leave. Only `alert-dialog-confirm-button` (Leave) has a testid; Cancel = role button.
+- Preview<->Edit toggling keeps the Formik draft, fires no mutation, Save/Discard stay enabled.
+- F5 with a draft -> native `beforeunload` dialog (Playwright `page.reload()` hangs unless a dialog handler is registered).
+- VERSION switch with dirty draft: warning shows, but editor draft is already wiped and Cancel does not restore it (#3198).
+- Save As Version creates AND switches to the new version; reselect `base` via trigger + `version-option-base`.
+- CodeMirror list auto-continuation: append after a list line continues the list; put a blank line before an appended heading.
+
+**Added during ELITEA-4742 implementation (implementer):** `AgentDetailPage.unsaved_modal` (role=dialog), `unsaved_modal_cancel_button` (role=button "Cancel", hint `unsaved-modal-cancel-button`), `unsaved_modal_leave_button` (`alert-dialog-confirm-button`), `pick_version_option(name)` (opens VERSION dropdown + clicks, no reload). `AgentFormPage.append_instructions(text)`. Preview `h2`/`li` ScopedLocators resolve ALL headings: use list `to_contain_text([...])`, not single-element. Reload dirty: register `page.on("dialog")` then `page.evaluate("location.reload()")`; `expect.poll` is not available in this Playwright version. Spec is RED by design on #3198 (step 7).
+
+## Discard modal + Save As Version + Delete version with Instructions editor (ELITEA-4743 run, 2026-12-07, STAGE2)
+- Discard flow: `discard-button` -> `discard-confirm-modal` ("Are you sure you want to discard changes?") with Cancel (no testid; role=button name=Cancel inside the modal) and `discard-confirm-button`. Cancel keeps the draft and Save/Discard enabled; confirm reverts to saved text and keeps the INSTRUCTIONS section in Edit mode (aria-pressed true).
+- After Save As Version the section stays in the current mode; after a later version switch it may be in Preview - always set mode explicitly.
+- Delete version: `agent-actions-menu-button` -> `delete-version-menuitem` -> `delete-confirm-button` / `delete-confirm-cancel-button`; DELETE `v2/elitea_core/version/prompt_lib/{project}/{agent}/{version}`.

@@ -82,7 +82,7 @@ untouched. This makes the next paragraph more than a nicety:
 The lead lands each gated batch by pushing straight to the work repo's `main`
 (no PR — `.agents/role-overrides.md` § the working branch is `main`). So the
 guard on `main` is the loop-prompt rule itself — "land only after a fresh
-APPROVED review and the lead's own 3× DEV gate" — plus the `control` loop's
+APPROVED review and the lead's own 3× gate on the target env" — plus the `control` loop's
 independent audit of every landed commit. Do NOT add branch protection that
 requires a PR on `main`: it would reject every landing. If you want a platform
 guard, restrict pushes to `main` to the factory's identity and the humans who
@@ -247,6 +247,76 @@ a later Tal automation conversation on one issue never mix. Two loops sharing
 one agent share conversations per issue, which is exactly why their queues
 must not overlap.
 
+## A loop on another board — `verify`
+
+A loop env may point at a different repo and board than `config.env`
+(`TRACKING_REPO`, `PROJECT_OWNER`, `PROJECT_NUMBER`). `loops/verify.env` does:
+the `verify-issue` agent (EliteaAI/.claude qa-kit) AI-verifies every **Bug** in
+**In Testing** on the ELITEA product board (EliteaAI project 1,
+`EliteaAI/elitea_issues`) that has no AI-verification outcome yet, posts a
+report comment and sets exactly one outcome label. It is verdict-only — the product board is routed by
+humans, so nothing in this loop ever moves a card:
+
+| Concern | How the loop handles it |
+|---|---|
+| Selection | In Testing + issue type **Bug** + milestone **`MILESTONE`** (e.g. `R-2.0.9` — the one value to change per release, in `verify.env`; bugs without a milestone are excluded; `setup.sh` checks it is an open milestone) + no `ai-verify:*` label except the marker `ai-verify:by-loop`. `QUERY` nominates (it lists every dequeuing label — the search cannot match a prefix; `setup.sh` checks the list); `QUEUE_EXCLUDE_PREFIX="ai-verify:"` + `QUEUE_MARKER_LABELS="ai-verify:by-loop"` decide, reading the issue's own labels (the search index can lag a label change) |
+| Marker | `LOOP_MARKER_LABEL="ai-verify:by-loop"`: added by `run.sh` on every dispatch, whatever the outcome — `label:ai-verify:by-loop` lists everything the loop touched. Never dequeues; the publish script keeps it |
+| Outcomes | **verdict** (`passed` / `failed` / `passed-partially`) or **`blocked`** (ran to the end but could not verify: not deployed, no creds, login failed, …) — set by the agent's publish script. **Interrupted** (no publish: crash, pod restart, network, model-gateway error) — the card stays queued, retried |
+| Retry of interrupted runs | after `RETRY_DELAY="15m"`, in a **fresh conversation** (`FRESH_CONVERSATIONS=1` — never `--resume`: a conversation the gateway once rejected is rejected on every resume); after `MAX_ATTEMPTS` → `ESCALATE_LABEL="ai-verify:stopped"` + comment. Never a card move |
+| Opt out | a human adds **`ai-verify:skip`** (e.g. a bug that needs a real Microsoft sign-in); the loop never sets it |
+| Re-verify / retry | remove the outcome label (`passed` / `failed` / `blocked` / `stopped` / `skip`); `by-loop` may stay. A bug that failed, got fixed and returned to In Testing keeps its old verdict until a human removes it (automatic re-verification is out of scope) |
+| Run artifacts | `ARTIFACT_RUNS_DIR=".ai-verify/runs"`: an issue's run folder is removed once it left the queue (evidence + report are on GitHub); unfinished ones are pruned after `ARTIFACT_KEEP_DAYS` (7). Transcripts: `cleanupPeriodDays` = `VERIFY_TRANSCRIPT_DAYS` (14) |
+| Product-tracker noise | `INTRO_COMMENT=0` and tokenomics off — only the agent's report reaches the ticket |
+| Shared state | `state/board.json` and `state/claim-<n>` belong to the home board/repo; a foreign board/repo gets `board-<owner>-<n>.json` and `claim-<owner>_<repo>-<n>` (issue numbers repeat across repos) |
+| Spend | `MAX_SESSIONS_PER_DAY` caps dispatched sessions per UTC day; the queue waits at the cap |
+| Broken workspace | `REQUIRES` lists paths the sessions need; missing → the loop refuses to start instead of escalating every card |
+
+Its `WORKDIR` is a qa-kit workspace, `/opt/work_dir/verify-ws`, built on every
+container start by `docker/verify-ws.sh` (EliteaAI/.claude + EliteaSkills + its
+own elitea-testing-public clone on `main`, then `qa_kit.py setup`). It is
+deliberately not `/opt/work_dir` itself: Claude Code reads `CLAUDE.md` from
+parent folders, so a `.claude/` there would leak into every tal session.
+Credentials are per env (`ELITEA_URL_DEV`, `ELITEA_TOKEN_DEV`, … — chart
+`extraEnv`). Env rule (`verify.md` Delta 1): an env named in the issue comments wins, otherwise
+**DEV** — the loop never stops for "env not defined"; the deployment gates still run on the chosen env.
+
+Pilot or debug one card — `ONLY_ISSUE` pins the run (the queue rules still
+apply, so the card must be a Bug in the column with no outcome label):
+
+```bash
+ONLY_ISSUE=7327 VERIFY_WORKDIR=~/PycharmProjects/elitea_local ./factory/run.sh verify --once
+```
+
+## Target env — which ELITEA env tal tests against
+
+The tal loop builds and gates tests against ONE deployed env, chosen by a single
+line in `loops/tal.env`:
+
+```bash
+TARGET_ENV="STAGE2"     # or "DEV" — one of targets/*.env
+```
+
+| Piece | Role |
+|---|---|
+| `targets/<ENV>.env` | the env's facts: `TARGET_URL`, `TARGET_API_BASE`, `TARGET_APP_PREFIX`, private / team / users-team / public project ids, `TARGET_UI_REF` (the EliteaUI ref it is deployed from — `main` for DEV, the release branch for STAGE2), `TARGET_BUG_ENV` (the `bug-env:*` label), and the **names** of the pod env vars that hold its secrets (`TARGET_TOKEN_VAR` …) — never values |
+| `target.sh` | sourced by `run.sh` / `setup.sh`: loads the file and exports `ELITEA_URL`, `ELITEA_API_BASE`, `APP_PREFIX`, `ELITEA_PROJECT_ID`, `ELITEA_TEAM_PROJECT_ID`, `USERS_TEAM_PROJECT_ID`, `PUBLIC_PROJECT_ID`, `ELITEA_API_TOKEN`, `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` + `FACTORY_TARGET_*` for the loop's sessions. Unknown env or an empty secret → `run.sh` refuses to dispatch |
+| `loops/tal.md` | names the env through `{{TARGET_ENV}}`, `{{TARGET_APP_URL}}`, `{{TARGET_UI_REF}}`, `{{TARGET_BUG_ENV}}` (`{{TARGET_URL}}` too), filled in by `run.sh` |
+| `docker/docker-entrypoint.sh` | checks `../EliteaUI` out at the target's `TARGET_UI_REF` |
+| `setup.sh` | preflight: the target resolves, its API token is accepted by `<api>/auth/user/`, the UI clone is on the right ref |
+
+Only tal has a target. The verify loop chooses its env per ticket (`verify.md`
+Delta 1) from its own `<NAME>_<ENV>` keys and is unaffected by `TARGET_ENV`.
+
+**Switch** (either way): change `TARGET_ENV` → MR → image build → rollout (the
+pod restarts and re-clones). Before switching TO an env, its secret must be in
+the pod (STAGE2: GCP property `elitea_api_token_stage2`, chart
+`external_secrets_extra`) — otherwise the loop refuses to start, it does not
+fall back. With every release, bump STAGE2's `TARGET_UI_REF` to the release
+branch STAGE2 now serves.
+
+**Add an env**: copy `targets/DEV.env` to `targets/<ENV>.env`, fill in the
+facts, add its token property to the GCP secret and `external_secrets_extra`.
+
 ## Updating the scripts
 
 **Stop the fleet before copying a new `run.sh` over it.** Bash reads scripts
@@ -310,6 +380,7 @@ and skills it mentions. Each shows one pattern:
 | `sage` | the simplest card-driven loop on its own trigger column (`Reproduce`), with the `CHILD_LABELS` override a bug-working loop needs |
 | `reproduce` | dequeue by LABEL, not by card move: the agent stamps a verdict + terminal label, the loop's `QUERY` excludes it |
 | `control` | verdict-only audit of `Ready` deliveries: `STATUS_ACTIVE=""`, own `SID_SCOPE` so it never resumes the deliverer's conversation |
+| `verify` (active, not an example) | verdict-only loop on ANOTHER board: label dequeue + label escalation, own workspace, daily spend cap — see [A loop on another board](#a-loop-on-another-board--verify) |
 | `track-app-issues` | poll an upstream bug tracker and un-park `Blocked` cards when the fix ships (draft) |
 | `docs-compaction` | cardless + `EXCLUSIVE`, weekly: propose a dedup PR, never merge it |
 | `memory-guard` | cardless + `EXCLUSIVE`, nightly: archive per-role memory over the hook's context budget |
@@ -322,6 +393,7 @@ and skills it mentions. Each shows one pattern:
 | `SEED.md` | optional: board awareness for interactive sessions (→ profile.md); mirrors the loop prompts' conventions | — |
 | `loops/<name>.md` | the loop agent's full prompt: unattended deltas + mission + what Done means | — |
 | `loops/<name>.env` | the loop's mechanics: agent, filter, cadence, `CARDLESS`/`EXCLUSIVE` flags | — |
+| `targets/<ENV>.env` + `target.sh` | the target env facts + the loader that exports them for a loop's sessions (`TARGET_ENV`) | — |
 | `run.sh` | pick card → run the agent → read outcome | only to park an escalated card |
 | `setup.sh` | preflight checks + caches board ids | no |
 | `state/` | local runtime — pids, claims, attempt counters, last logs, the cached board ids (`board.json`, re-cached by `run.sh` at startup when older than a day). Gitignored; never share between machines. | — |
@@ -350,6 +422,28 @@ already commented):
 env -u GITHUB_TOKEN node factory/tokenomics/issue-tokenomics-backfill.mjs \
   --tracking-repo EliteaAI/elitea-testing-public --agent test-automation-lead \
   --issues 1-2500 [--post --gh "env -u GITHUB_TOKEN gh"]
+```
+
+**Daily spend ledger.** After the comment, the loop appends the same run delta
+to `automation/spent/<YYYY-MM-DD>.md` (UTC) on the work repo's
+`automation/maintenance` branch (`append_spent` in `run.sh`;
+`factory/tokenomics/spent-ledger.mjs`). One markdown table per day — `case |
+usd | tokens | issue | run` — a run's cost split evenly across its cases (scope
+→ card-title ids → transcript-mined ids of shape `SPENT_CASE_RE`, default
+`ELITEA-\d+`; none → one `—` row), Total row (distinct cases · Σ usd · Σ tokens)
+rebuilt on each write; `usd` `n/a` = unmetered, excluded from the total. Written
+with git plumbing (temp index + `commit-tree` + push of the sha), so the
+session's working tree is never touched; the `run` key
+(`<session-8>@<ledger endedAt>`) makes every write idempotent, and a rejected push
+re-fetches and rebuilds (3 tries, never `--force`). Same `GH_TOKEN` as every
+other push. Opt-out `SPENT_LEDGER=0`, branch `SPENT_BRANCH`; never fatal.
+Tests: `node --test factory/tokenomics/spent-ledger.test.mjs`. Backfill every
+run the ledger holds (dry run by default; `--push` writes; already-filed runs are
+skipped, so it is safe to repeat):
+
+```bash
+node factory/tokenomics/spent-ledger.mjs backfill \
+  --tracking-repo EliteaAI/elitea-testing-public --agent test-automation-lead [--push]
 ```
 
 After each session the loop also regenerates `reports/team.html` and

@@ -666,6 +666,50 @@ class PipelineDetailPage(PipelineFormPage):
         description="Test Pipeline side panel (TestPanel) hosting the embedded chat; hidden until opened"
     )
 
+    # Test panel controls (ELITEA-4720)
+    test_panel_controls = LocatorDescriptor(
+        testid="pipeline-test-panel-controls",
+        description="Control strip inside the Test Pipeline panel (history, clear, close)"
+    )
+    test_panel_close_button = LocatorDescriptor(
+        testid="pipeline-test-panel-close",
+        description="Close (X) button of the Test Pipeline panel"
+    )
+    test_panel_resize_handle = LocatorDescriptor(
+        testid="pipeline-test-panel-resize-handle",
+        description="Drag handle between the canvas and the Test Pipeline panel"
+    )
+    context_budget_pill = LocatorDescriptor(
+        testid="context-budget-pill",
+        description="Context percentage pill in the Test panel controls (present once a conversation exists)"
+    )
+    context_budget_popover = LocatorDescriptor(
+        testid="context-budget-popover",
+        description="Popover opened by the context pill"
+    )
+    context_budget_tokens = LocatorDescriptor(
+        testid="context-budget-tokens",
+        description="Tokens line of the context popover"
+    )
+    context_budget_messages_count = LocatorDescriptor(
+        testid="context-budget-messages-count",
+        description="Messages count in the context popover"
+    )
+    context_budget_summaries_count = LocatorDescriptor(
+        testid="context-budget-summaries-count",
+        description="Summaries count in the context popover"
+    )
+    context_budget_edit_button = LocatorDescriptor(
+        testid="context-budget-edit-button",
+        description="Icon-only 'Edit' action in the context popover"
+    )
+    chat_answer_model_chip = LocatorDescriptor(
+        testid="chat-answer-model-chip",
+        description="Model/duration chip on an answer message"
+    )
+    # Node card that currently carries the running state (NodeCard.jsx sets data-status="running" during a run)
+    NODE_CARD_RUNNING = '[data-testid="pipeline-node-card-{}"][data-status="running"]'
+
     # File attachments (ELITEA-2059). Bare icon-only `AttachmentButton`
     # instance rendered directly by `NewChatInput.jsx`'s
     # `!hideAttachments && !fromTheChat` branch — a DIFFERENT call site than
@@ -788,6 +832,12 @@ class PipelineDetailPage(PipelineFormPage):
     model_selector_button = LocatorDescriptor(testid="model-selector-button")
     model_selector_name = LocatorDescriptor(testid="model-selector-name")
     MODEL_SELECTOR_OPTION_ANY_SELECTOR = '[data-testid^="model-selector-option-"]'
+    # One menu row per model, in rendered order. The ANY selector above also
+    # matches each row's ``model-selector-option-description-{name}`` child;
+    # the ``role="option"`` filter keeps only the rows themselves
+    # (EliteaUI ``widgets/llm-model-selector/ui/ModelRow.jsx`` on main).
+    MODEL_SELECTOR_OPTION_ROW_SELECTOR = '[data-testid^="model-selector-option-"][role="option"]'
+    MODEL_SELECTOR_OPTION_TEMPLATE = '[data-testid="model-selector-option-{}"][role="option"]'
 
     # AI response's model-attribution chip (ELITEA-2058) — mirrors
     # ChatPage.answer_model_chip (chat_page.py:620) exactly; renders through
@@ -806,6 +856,11 @@ class PipelineDetailPage(PipelineFormPage):
     mcp_node_toolkit_select = LocatorDescriptor(
         testid="pipeline-mcp-node-toolkit-select",
         description="MCP node's Toolkit select (inline on the ReactFlow canvas card)"
+    )
+
+    mcp_node_toolkit_select_clear = LocatorDescriptor(
+        testid="pipeline-mcp-node-toolkit-select-clear",
+        description="MCP node's Toolkit select clear 'X' button (PickerTrigger, shown only when a value is set)"
     )
 
     mcp_node_tool_select = LocatorDescriptor(
@@ -855,7 +910,15 @@ class PipelineDetailPage(PipelineFormPage):
     # single Agent node on canvas.
     agent_node_agent_select = LocatorDescriptor(
         testid="pipeline-agent-node-agent-select",
-        description="Agent node's Agent select (inline on the ReactFlow canvas card)"
+        description="Agent node's Agent select (in the node config side panel, EL-7157)"
+    )
+    agent_node_not_found = LocatorDescriptor(
+        testid="pipeline-agent-node-not-found",
+        description="Agent node panel's 'Agent not found' marker (YAML tool: not resolved to an attached relation)"
+    )
+    agent_node_agent_select_clear = LocatorDescriptor(
+        testid="pipeline-agent-node-agent-select-clear",
+        description="Agent node panel's 'Clear Agents & Pipelines' button"
     )
     agent_node_input_select = LocatorDescriptor(
         testid="pipeline-agent-node-input-select",
@@ -1553,6 +1616,27 @@ class PipelineDetailPage(PipelineFormPage):
     # TODO: Once testids deployed, change to testid pattern: '[data-testid^="schedule-cron-"]'
     SCHEDULE_CRON_SELECT = ".MuiAutocomplete-root"  # MUI Autocomplete root class (fallback)
 
+    # SCHEDULES section (EL-7011 redesign: schedules live in their own section + New Schedule page)
+    schedules_add_button = LocatorDescriptor(
+        testid="pipeline-schedules-section-add",
+        description='"+ Schedule" button of the pipeline SCHEDULES section',
+    )
+    unsaved_leave_button = LocatorDescriptor(
+        role="button",
+        name="Leave",
+        suggested_testid="unsaved-changes-leave-button",
+        description='"Leave" button of the unsaved-changes warning shown when "+ Schedule" is clicked with a dirty canvas',
+    )
+    # Schedule card rule line (`At 09:30`) / state chip (`Active`); scope arg = the schedule id.
+    SCHEDULE_CARD_RULE = ScopedLocator(
+        testid="pipeline-schedule-card-rule-{}",
+        description="Schedule card rule line; {} = schedule id (EntityScheduleCard)",
+    )
+    SCHEDULE_CARD_STATE = ScopedLocator(
+        testid="pipeline-schedule-card-state-{}",
+        description="Schedule card state chip; {} = schedule id (EntityScheduleCard)",
+    )
+
     # TOOLS section (ELITEA-1955). ApplicationTools.jsx / ToolMenu.jsx is a
     # shared component reused by both Agent and Pipeline detail forms
     # (confirmed via PipelineConfigurationForm.jsx import) — same testids as
@@ -1742,6 +1826,37 @@ class PipelineDetailPage(PipelineFormPage):
     TOOLKIT_NODE_OPTIONAL_PARAMETER_OPTIONS = '[data-testid^="pipeline-toolkit-node-optional-parameter-"]'
     TOOLKIT_NODE_INPUT_MAPPING_TYPE = '[data-testid="pipeline-toolkit-node-input-mapping-type-{}"]'
 
+    NODE_PANEL_BASIC_SECTION = '[data-testid="pipeline-node-panel-basic-section"]'
+    CHAT_ANSWER_TOOL_CHIP = '[data-testid="chat-answer-tool-chip"]'
+    CHAT_ANSWER_THOUGHT_ACCORDION = '[data-testid="chat-answer-thought-accordion"]'
+
+    # MCP node Input-mapping row Type select / Variable-mode Value select (ELITEA-2037 ext).
+    # BaseToolNode.jsx gates typeTestIdPrefix to Toolkit nodes only, so DEV serves no testid
+    # here. Row = the smallest div holding the parameter's display label AND exactly one Type
+    # select; resolved inside the panel Basic section (see mcp_node_input_mapping_row_scope()).
+    MCP_NODE_INPUT_MAPPING_TYPE_SELECT = ScopedLocator(
+        xpath=(
+            ".//div[.//span[normalize-space(text())='{}'] and count(.//*[@id='simple-select-Type'])=1]"
+            "//*[@id='simple-select-Type']"
+        ),
+        suggested_testid="pipeline-mcp-node-input-mapping-type-{}",
+        description=(
+            "rungs 1-4 failed: MCP nodeType gets no typeTestIdPrefix on DEV and the MUI id "
+            "simple-select-Type is duplicated per row; row scoped by its parameter label"
+        ),
+    )
+    MCP_NODE_INPUT_MAPPING_VARIABLE_VALUE_SELECT = ScopedLocator(
+        xpath=(
+            ".//div[.//span[normalize-space(text())='{}'] and count(.//*[@id='simple-select-Type'])=1]"
+            "//*[@role='combobox' and @id!='simple-select-Type']"
+        ),
+        suggested_testid="pipeline-mcp-node-input-mapping-value-select-{}",
+        description=(
+            "rungs 1-4 failed: Variable-mode Value select has no testid on DEV (id is "
+            "'simple-select-[object Object]'); row scoped by its parameter label"
+        ),
+    )
+
     # Same mechanism, gated to nodeType==custom in DefaultNode.jsx (ELITEA-2036).
     CUSTOM_NODE_INPUT_MAPPING_VALUE = '[data-testid="pipeline-custom-node-input-mapping-value-{}"]'
     CUSTOM_NODE_INPUT_MAPPING_TYPE = '[data-testid="pipeline-custom-node-input-mapping-type-{}"]'
@@ -1751,6 +1866,8 @@ class PipelineDetailPage(PipelineFormPage):
     # consistency with every other node type's Input-mapping fields and to
     # stay greppable by the coverage tooling.
     AGENT_NODE_INPUT_MAPPING_VALUE = '[data-testid="pipeline-agent-node-input-mapping-value-{}"]'
+    # TASK text seeded by the parent/child state pipeline fixtures (data_fixtures.py, AGENT1 input_mapping).
+    AGENT_NODE_FIXTURE_TASK = "Run the child pipeline and share state."
     AGENT_NODE_INPUT_MAPPING_TYPE = '[data-testid="pipeline-agent-node-input-mapping-type-{}"]'
 
     # Select-dropdown option pattern shared by Toolkit/Tool/Input/Output
@@ -1775,6 +1892,128 @@ class PipelineDetailPage(PipelineFormPage):
     add_node_menu = LocatorDescriptor(
         testid="pipeline-add-node-menu",
         description="Add Node menu popup listing every node type"
+    )
+
+    # Empty-canvas state of a pipeline with no user node (FlowEmptyState.jsx) —
+    # ELITEA-4714. END also vanishes from the canvas while it is shown.
+    empty_state = LocatorDescriptor(
+        testid="pipeline-empty-state",
+        description="Empty-canvas card 'Start by adding your first node to the canvas!' (shown only while no node exists)"
+    )
+
+    empty_state_add_node_button = LocatorDescriptor(
+        testid="pipeline-empty-state-add-node-button",
+        description="'Add Node' button on the empty-canvas card — opens the node-type selector"
+    )
+
+    node_type_selector = LocatorDescriptor(
+        testid="pipeline-node-type-selector",
+        description="Node-type selector popup opened from the empty-state card's Add Node button"
+    )
+
+    connection_dropdown_menu = LocatorDescriptor(
+        testid="pipeline-connection-dropdown-menu",
+        description="Dropdown shown when an output-handle drag is released on empty canvas (ConnectionDropdown.jsx)"
+    )
+
+    connection_dropdown_create = LocatorDescriptor(
+        testid="pipeline-connection-dropdown-create",
+        description="'+ Create new node' entry of the connection dropdown"
+    )
+
+    # MUI Tooltip popper (no testid on DEV): `role=tooltip` is unique while a single hover is active.
+    tooltip = LocatorDescriptor(
+        role="tooltip",
+        suggested_testid="pipeline-test-button-tooltip",
+        description="Currently shown MUI tooltip (the Test Pipeline gate reason after hovering the disabled button)"
+    )
+
+    # Copy icons under an AI response in the embedded Test Pipeline chat (ELITEA-4756; same testids as
+    # AgentDetailPage / ChatPage). Several messages may carry them; callers use the last (= latest response).
+    chat_copy_markdown_button = LocatorDescriptor(
+        testid="chat-copy-markdown-button",
+        description="Copy-markdown icon under an AI response in the embedded chat.",
+    )
+    chat_copy_text_button = LocatorDescriptor(
+        testid="chat-copy-text-button",
+        description="Copy-text icon under an AI response in the embedded chat.",
+    )
+
+    # Per-node templated testid constants, scoped to one ReactFlow node wrapper (`rf__node-{id}`).
+    NODE_ENTRYPOINT_BADGE = '[data-testid="rf__node-{}"] [data-testid="pipeline-node-entrypoint-badge"]'
+    NODE_SUMMARY = '[data-testid="rf__node-{}"] [data-testid="pipeline-node-summary"]'
+    NODE_SUMMARY_PRIMARY = '[data-testid="rf__node-{}"] [data-testid="pipeline-node-summary-primary"]'
+    NODE_SUMMARY_SECONDARY = '[data-testid="rf__node-{}"] [data-testid="pipeline-node-summary-secondary"]'
+    NODE_OUTPUT_HANDLE = '[data-testid="pipeline-node-add-from-output-{}-source"]'
+
+    # View-only node cards (ELITEA-4715). Card testid is `pipeline-node-card-{id}`; END renders `pipeline-end-node`.
+    NODE_CARD = '[data-testid="pipeline-node-card-{}"]'
+    NODE_CARD_ANY = '[data-testid^="pipeline-node-card-"]'
+    END_NODE = '[data-testid="pipeline-end-node"]'
+    NODE_CARD_NAME = '[data-testid="rf__node-{}"] [data-testid="pipeline-node-name"]'
+    NODE_CARD_TYPE = '[data-testid="rf__node-{}"] [data-testid="pipeline-node-type"]'
+    NODE_PANEL = '[data-testid="pipeline-node-panel"]'
+    NODE_ENTRYPOINT_BADGE_ANY = '[data-testid="pipeline-node-entrypoint-badge"]'
+    NODE_PANEL_ENTRYPOINT_STATE = '[data-testid="pipeline-node-panel-entrypoint-state"]'
+
+    # Node-panel YAML tab (ELITEA-4716 / ELITEA-4717) — all testids served by DEV.
+    node_yaml_copied_message = LocatorDescriptor(
+        xpath="//*[normalize-space(text())='Copied']",
+        suggested_testid="pipeline-node-panel-yaml-copied-toast",
+        description="rungs 1-4 failed: the 'Copied' confirmation after the node YAML copy has no testid/role",
+    )
+    NODE_PANEL_VIEW_FLOW = '[data-testid="pipeline-node-panel-view-flow"]'
+    NODE_PANEL_VIEW_YAML = '[data-testid="pipeline-node-panel-view-yaml"]'
+    NODE_PANEL_YAML = '[data-testid="pipeline-node-panel-yaml"]'
+    NODE_PANEL_YAML_CONTENT = '[data-testid="pipeline-node-panel-yaml-content"]'
+    NODE_PANEL_YAML_ERROR = '[data-testid="pipeline-node-panel-yaml-error"]'
+    NODE_PANEL_YAML_COPY = '[data-testid="pipeline-node-panel-yaml-copy"]'
+    NODE_YAML_LEAVE_DIALOG = '[data-testid="pipeline-node-yaml-leave-dialog"]'
+    NODE_YAML_LEAVE_FIX = '[data-testid="pipeline-node-yaml-leave-fix"]'
+    NODE_YAML_LEAVE_DISCARD = '[data-testid="pipeline-node-yaml-leave-discard"]'
+    # Sanctioned #579 exception (third-party CodeMirror internals, scoped under the testid-bearing
+    # `pipeline-node-panel-yaml` parent): search panel, its match highlights and replace buttons.
+    CM_SEARCH_PANEL = ScopedLocator(
+        css=".cm-search",
+        suggested_testid="pipeline-node-yaml-search-panel",
+        description="CodeMirror search panel (third-party internals, #579 exception); scope = node YAML editor",
+    )
+    CM_SEARCH_MATCH = ScopedLocator(
+        css=".cm-searchMatch",
+        suggested_testid="pipeline-node-yaml-search-match",
+        description="CodeMirror match highlight (third-party internals, #579 exception); scope = node YAML editor",
+    )
+    CM_REPLACE_BUTTON = ScopedLocator(
+        css='.cm-search button[name="replace"]',
+        suggested_testid="pipeline-node-yaml-replace-button",
+        description="CodeMirror replace button (third-party internals, #579 exception); scope = node YAML editor",
+    )
+    CM_REPLACE_ALL_BUTTON = ScopedLocator(
+        css='.cm-search button[name="replaceAll"]',
+        suggested_testid="pipeline-node-yaml-replace-all-button",
+        description="CodeMirror replace-all button (third-party internals, #579 exception); scope = node YAML editor",
+    )
+    NODE_YAML_LINE_ITEM = ScopedLocator(
+        css=".cm-line",
+        suggested_testid="pipeline-node-yaml-line-item",
+        description="CodeMirror line (third-party internals, #579 exception); scope = node YAML content",
+    )
+    NODE_YAML_LINE = ScopedLocator(
+        css='.cm-line:has-text("{}")',
+        suggested_testid="pipeline-node-yaml-line-{}",
+        description="One CodeMirror line by text (has-text: lines are split into styled spans so text-is never matches; strict mode rejects ambiguity) — third-party internals, #579 exception; scope = YAML content",
+    )
+    # Any editable control inside one canvas node wrapper (scope = `rf__node-{id}` locator via .within()).
+    NODE_EDITABLE_CONTROL = ScopedLocator(
+        css='input, select, textarea, [contenteditable="true"]',
+        suggested_testid="pipeline-node-editable-control",
+        description="Any editable control; cards are view-only so the count inside a node wrapper must be 0",
+    )
+    # MUI FormHelperText of the panel Name field: no testid, generated id, MUI structural classes are banned.
+    NODE_PANEL_NAME_ERROR = ScopedLocator(
+        xpath=".//p[normalize-space(text())='Name is required']",
+        suggested_testid="pipeline-node-panel-name-error",
+        description="rungs 1-4 failed: MUI FormHelperText has no testid and only a generated id; scoped to the panel",
     )
 
     # Dynamic (runtime-parameterized) testid — one per node type rendered in
@@ -1810,6 +2049,14 @@ class PipelineDetailPage(PipelineFormPage):
         css="span.MuiTypography-bodyMedium",
         suggested_testid="pipeline-add-node-menu-item-label",
         description="Label span inside an Add Node menu item; sibling bodySmall span holds the description",
+    )
+
+    # ReactFlow edge groups — third-party library output (ELITEA-4714/4719). Declared at class level on the css
+    # rung; the hint is the closest honest name should DEV ever render a testid on the edge group.
+    canvas_edges = LocatorDescriptor(
+        css=".react-flow__edge",
+        suggested_testid="pipeline-canvas-edge",
+        description="ReactFlow edge group <g class=react-flow__edge>; carries its own data-testid rf__edge-...",
     )
 
     # Generic "any canvas popup menu" check — shared DOM shape across two
@@ -1913,6 +2160,18 @@ class PipelineDetailPage(PipelineFormPage):
     # constant per .agents/testing.md § Locator policy.
     RUN_DETAILS_TIMELINE_STEP = '[data-testid="pipeline-run-details-timeline-step-{}"]'
 
+    # Visible node-name label rendered next to each timeline dot (EliteaUI PR #1585,
+    # TimeLineStepName.jsx: Text.EllipsisTypography). Scoped to the dot; the label
+    # container is the dot's preceding sibling inside the same MUI Step.
+    RUN_DETAILS_TIMELINE_STEP_NAME = ScopedLocator(
+        xpath="./preceding-sibling::*//div[normalize-space(text())!='']",
+        suggested_testid="pipeline-run-details-timeline-step-name-{}",
+        description=(
+            "rungs 1-4 failed: step name text has no testid/role/label on DEV; "
+            "scoped from the per-index dot testid to its preceding-sibling name container"
+        ),
+    )
+
     # Dynamic (runtime-parameterized) testid — one accordion-row header per
     # state variable in the STATES section.
     RUN_DETAILS_STATE_ROW = '[data-testid="pipeline-run-details-state-row-{}"]'
@@ -1933,6 +2192,12 @@ class PipelineDetailPage(PipelineFormPage):
     # over the ALREADY-EXISTING per-index dot testid (same mechanism as the
     # pre-existing CHAT_ATTACHMENT_CHIP_PREFIX precedent).
     RUN_DETAILS_TIMELINE_STEP_PREFIX = '[data-testid^="pipeline-run-details-timeline-step-"]'
+
+    # Embedded-chat "Thought for N secs" trace: a nested child pipeline/agent renders as ONE
+    # collapsible accordion keyed by its exact name (existing testids, shared SubAgentAccordion.jsx
+    # -- same literals as AgentDetailPage, whose embedded chat is a distinct DOM scope).
+    NESTED_AGENT_ACCORDION_SUMMARY = '[data-testid="chat-answer-nested-agent-accordion-summary-{}"]'
+    NESTED_AGENT_ACCORDION_DETAILS = '[data-testid="chat-answer-nested-agent-accordion-details-{}"]'
 
     # Fullscreen value modal (PipelineStateViewModal.jsx) — feature-scoped
     # literal testids (single consumer, RunStateDialog.jsx).
@@ -4922,6 +5187,14 @@ class PipelineDetailPage(PipelineFormPage):
             timeout=timeout,
         )
 
+    def clear_mcp_node_toolkit(self, timeout: int = 10000) -> None:
+        """Clear the MCP node's toolkit selection via the select's clear 'X' button (EL-7159).
+
+        Opens the node config panel if needed; clearing detaches the MCP from the TOOLS section.
+        """
+        self.ensure_mcp_node_panel_open(timeout=timeout)
+        self.mcp_node_toolkit_select_clear.click(timeout=timeout)
+
     def open_mcp_node_picker(self, timeout: int = 10000) -> None:
         """Open the MCP node's project MCP picker and wait for its rows (EL-7159)."""
         self.ensure_mcp_node_panel_open(timeout=timeout)
@@ -5018,6 +5291,41 @@ class PipelineDetailPage(PipelineFormPage):
         if toggle.get_attribute("aria-expanded") != "true":
             toggle.click(timeout=timeout)
             expect(toggle).to_have_attribute("aria-expanded", "true", timeout=timeout)
+
+    def open_new_schedule_page(self, timeout: int = 15000) -> None:
+        """Click "+ Schedule" in the SCHEDULES section and wait for the create URL.
+
+        Dismisses the platform banners first (the corner banner intercepts clicks),
+        closes the node panel and, if the left column is collapsed, expands it.
+        """
+        while self.platform_banner_close.count() > 0:
+            self.platform_banner_close.first.click(timeout=timeout)
+        self.close_node_panel(timeout=timeout)
+        if self.schedules_add_button.count() == 0:
+            self.config_panel_collapse_button.click(timeout=timeout)
+        self.schedules_add_button.click(timeout=timeout)
+        # A dirty (unsaved) canvas raises "There are unsaved changes" - leaving discards them.
+        self._leave_if_prompted()
+        self.page.wait_for_url(re.compile(r"/schedules/create"), timeout=timeout)
+
+    def _leave_if_prompted(self, timeout: int = 3000) -> bool:
+        """Confirm the unsaved-changes warning if it appears; True when it did."""
+        try:
+            self.unsaved_leave_button.wait_for(state="visible", timeout=timeout)
+        except PlaywrightTimeoutError:
+            return False
+        self.unsaved_leave_button.click(timeout=timeout)
+        return True
+
+    def wait_for_schedule_card_rule(self, schedule_id, timeout: int = 20000) -> str:
+        """Wait for the schedule card to render (the section populates ~3-6s after load); return its rule line."""
+        rule = self.SCHEDULE_CARD_RULE.within(self.page, schedule_id)
+        expect(rule).to_have_count(1, timeout=timeout)
+        return (rule.text_content() or "").strip()
+
+    def expect_schedule_card_state(self, schedule_id, text: str, timeout: int = 10000) -> None:
+        """Assert the schedule card's state chip reads `text` (e.g. "Active")."""
+        expect(self.SCHEDULE_CARD_STATE.within(self.page, schedule_id)).to_have_text(text, timeout=timeout)
 
     def close_node_panel(self, timeout: int = 10000) -> None:
         """Close the node config side panel if open and wait until it is gone (restores the left TOOLS column)."""
@@ -5122,6 +5430,67 @@ class PipelineDetailPage(PipelineFormPage):
         field.press("Delete")
         field.press_sequentially(value, delay=20)
 
+    def _mcp_node_mapping_row_label(self, param_name: str) -> str:
+        """Display label the panel renders for a raw schema key (first letter capitalised)."""
+        return param_name[:1].upper() + param_name[1:]
+
+    def get_mcp_node_input_mapping_type(self, param_name: str, timeout: int = 5000) -> str:
+        """Read the Type select text (Fixed/F-String/Variable) of an MCP node Input-mapping row."""
+        scope = self.page.locator(self.NODE_PANEL_BASIC_SECTION)
+        select = self.MCP_NODE_INPUT_MAPPING_TYPE_SELECT.within(
+            scope, self._mcp_node_mapping_row_label(param_name)
+        )
+        select.wait_for(state="visible", timeout=timeout)
+        return (select.text_content() or "").replace("\u200b", "").strip()
+
+    def select_mcp_node_input_mapping_type(self, param_name: str, type_value: str, timeout: int = 5000) -> None:
+        """Open an MCP node Input-mapping row's Type select and choose *type_value*."""
+        scope = self.page.locator(self.NODE_PANEL_BASIC_SECTION)
+        select = self.MCP_NODE_INPUT_MAPPING_TYPE_SELECT.within(
+            scope, self._mcp_node_mapping_row_label(param_name)
+        )
+        self._wait_for_open_popovers_closed(timeout=timeout)
+        select.scroll_into_view_if_needed(timeout=timeout)
+        select.click(timeout=timeout)
+        option_value = self.TYPE_OPTION_VALUE_BY_LABEL.get(type_value, type_value)
+        option = self.page.locator(self.SELECT_OPTION.format(option_value))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click(timeout=timeout)
+
+    def _mcp_node_variable_value_select(self, param_name: str) -> Locator:
+        scope = self.page.locator(self.NODE_PANEL_BASIC_SECTION)
+        return self.MCP_NODE_INPUT_MAPPING_VARIABLE_VALUE_SELECT.within(
+            scope, self._mcp_node_mapping_row_label(param_name)
+        )
+
+    def select_mcp_node_input_mapping_variable_value(
+        self, param_name: str, variable_name: str, timeout: int = 5000
+    ) -> None:
+        """Pick a state variable in a Variable-mode Value select of an MCP node row."""
+        select = self._mcp_node_variable_value_select(param_name)
+        select.wait_for(state="visible", timeout=timeout)
+        self._wait_for_open_popovers_closed(timeout=timeout)
+        select.click(timeout=timeout)
+        self.select_open_listbox_option(variable_name, timeout=timeout)
+
+    def get_mcp_node_input_mapping_variable_value(self, param_name: str, timeout: int = 5000) -> str:
+        """Read the Variable-mode Value select text of an MCP node row."""
+        select = self._mcp_node_variable_value_select(param_name)
+        select.wait_for(state="visible", timeout=timeout)
+        return (select.text_content() or "").replace("\u200b", "").strip()
+
+    def is_mcp_node_input_mapping_value_input_absent(self, param_name: str, timeout: int = 5000) -> bool:
+        """True once the text Value input of *param_name* is gone (row switched to Variable mode)."""
+        from playwright.sync_api import expect
+
+        try:
+            expect(self.page.locator(self.MCP_NODE_INPUT_MAPPING_VALUE.format(param_name))).to_have_count(
+                0, timeout=timeout
+            )
+            return True
+        except Exception:
+            return False
+
     def is_mcp_node_input_mapping_value_visible(self, param_name: str, timeout: int = 5000) -> bool:
         """Check whether an Input-mapping "Value" field is visible for *param_name*.
 
@@ -5225,10 +5594,26 @@ class PipelineDetailPage(PipelineFormPage):
     # ------------------------------------------------------------------
 
     def get_agent_node_agent_value(self, timeout: int = 5000) -> str:
-        """Read the Agent node's currently-selected Agent display text."""
+        """Read the Agent node's currently-selected Agent display text.
+
+        Pipelines Editor 2.0 (EL-7157, class A UI drift): the Agent select no longer sits on the
+        canvas card (cards are view-only); it lives in the node's config side panel, so the panel
+        is opened first. Both the select and the card's ``pipeline-node-summary-primary`` echo the
+        YAML ``tool:`` name even while the relation is NOT attached; in that state DEV also shows
+        the panel's "Agent not found" marker. An unresolved reference reads as "" (the pre-EL-7157
+        select was empty in exactly that state), otherwise the select's text is returned.
+        """
+        opened_here = not self.agent_node_agent_select.is_visible()
+        self.ensure_agent_node_panel_open(timeout=max(timeout, 10000))
         self.agent_node_agent_select.wait_for(state="visible", timeout=timeout)
-        text = (self.agent_node_agent_select.text_content() or "").replace("​", "")
-        return text.strip()
+        if self.agent_node_not_found.count() > 0 and self.agent_node_not_found.is_visible():
+            text = ""
+        else:
+            text = (self.agent_node_agent_select.text_content() or "").replace("​", "").strip()
+        if opened_here:
+            # The open panel hides the left TOOLS column; restore it for the caller's next step.
+            self.close_node_panel(timeout=max(timeout, 10000))
+        return text
 
     def select_agent_node_agent(self, agent_name: str, timeout: int = 5000) -> None:
         """Open the Agent node's Agent dropdown and select *agent_name*.
@@ -6863,11 +7248,12 @@ class PipelineDetailPage(PipelineFormPage):
         Returns:
             Locator of the visible MUI popper (see ``components.mui.Popper``).
         """
-        logger.info("Opening TOOLS section '+ Pipeline' popper")
-        self.ensure_toolkits_section_visible(timeout=timeout)
-        self.add_pipeline_button.wait_for(state="visible", timeout=timeout)
-        self.add_pipeline_button.click(force=True)
-        return Popper.wait_for(self.page, timeout=timeout)
+        # EL-7157/EL-7159 (class A, UI drift): the TOOLS section is a read-only list now; a pipeline is
+        # attached from the Agent node's "Agents & Pipelines" picker in the node panel. The returned
+        # locator is the picker's option list (the equivalent of the old popper).
+        logger.info("Opening the Agent node's Agents & Pipelines picker")
+        self.open_agent_node_picker(timeout=timeout)
+        return self.page.locator(self.AGENT_NODE_PICKER_OPTION).first
 
     def select_pipeline_in_popper(
         self, popper: Locator, pipeline_name: str, project_id: str, timeout: int = 10000
@@ -6893,17 +7279,26 @@ class PipelineDetailPage(PipelineFormPage):
         Returns:
             Parsed JSON body of the ``201 Created`` attach PATCH response.
         """
-        logger.info("Selecting pipeline '%s' in popper", pipeline_name)
-        with self.page.expect_response(
-            lambda r: f"/application_relation/prompt_lib/{project_id}/" in r.url
-            and r.request.method == "PATCH"
-            and r.status == 201,
-            timeout=timeout,
-        ) as response_info:
-            Popper.select_menuitem_by_testid(popper, pipeline_name, self.page, timeout=timeout)
-
+        # EL-7157/EL-7159: pick in the node picker, then Save -- the relation is persisted by Save
+        # (PATCH application_relation 201 + pipeline PUT 201), no longer on pick.
+        logger.info("Selecting pipeline '%s' in the Agent node picker", pipeline_name)
+        if self.agent_node_not_found.count() > 0 and self.agent_node_not_found.is_visible():
+            # The YAML `tool:` already names this pipeline but the relation is unresolved
+            # ("Agent not found"): re-picking the same value does not dirty the form, so clear first.
+            self.page.keyboard.press("Escape")
+            self.agent_node_agent_select_clear.click(timeout=timeout)
+            self.open_agent_node_picker(timeout=timeout)
+        self.pick_agent_node_application(pipeline_name, timeout=timeout)
+        # DEV (EL-7157): picking an agent resets the node's required TASK mapping to empty (the old
+        # Tools-section attach left the YAML `input_mapping` untouched), which leaves the node
+        # "Not configured" and Test Pipeline disabled. Restore the task text the fixtures seed.
+        if not self.get_agent_node_input_mapping_value(timeout=timeout):
+            self.fill_agent_node_input_mapping_value(self.AGENT_NODE_FIXTURE_TASK, timeout=timeout)
+        attach = self.save_and_wait_for_attach(
+            "/application_relation/prompt_lib/", project_id, int(self.get_pipeline_id()), timeout=max(timeout, 15000)
+        )
         logger.info("Pipeline '%s' attached", pipeline_name)
-        return response_info.value.json()
+        return attach
 
     def is_toolkit_attached(self, toolkit_name: str, timeout: int = 5000) -> bool:
         """Check whether a toolkit/MCP card is attached in the TOOLS section.
@@ -7090,6 +7485,20 @@ class PipelineDetailPage(PipelineFormPage):
             self.save_button.evaluate("el => el.click()")
         return response_info.value.json()
 
+    def save_and_wait_for_saved(self, timeout: int = 20000) -> None:
+        """Click Save and wait for the save request's successful response (no ids needed).
+
+        Replaces the ``wait_for_network()`` (networkidle) wait after Save, which cannot settle
+        while the app's Socket.IO polling stays open (#1847).
+        """
+        with self.page.expect_response(
+            lambda r: "/application/prompt_lib/" in r.url
+            and r.request.method in ("PUT", "POST", "PATCH")
+            and r.ok,
+            timeout=timeout,
+        ):
+            self.save_button.click()
+
     def save_and_wait_for_error_response(
         self, project_id: str, pipeline_id: int, timeout: int = 15000
     ) -> dict:
@@ -7253,6 +7662,61 @@ class PipelineDetailPage(PipelineFormPage):
         """Read the current value of the EDITOR NOTES textarea."""
         return self.editor_notes_input.input_value()
 
+    # ReactFlow auto-pans while a connection is dragged near the pane edge: keep both handles at
+    # least this many px inside (Fit View leaves ~35px; the measured failure was 2px).
+    _CONNECT_PANE_EDGE_MARGIN_PX = 20
+
+    def _ensure_connection_handles_clear_of_pane_edges(
+        self, source_node_id: str, target_node_id: str, source_handle: str | None
+    ) -> None:
+        """Fit the view if the source or target handle sits in the pane's auto-pan edge zone.
+
+        ELITEA-2016 (issue #2835 reopened, 2026-11-18): intermittently the
+        ``feature_responder -> END`` drag created no edge. Measured on the failing
+        run: the source handle was at y=738.9 inside a flow pane ending at y=741, so
+        the drag started inside ReactFlow's connection auto-pan zone; the viewport
+        slid while the pointer moved and the End target handle left the drop point
+        (the handle itself was hittable, so the existing hit test passed). The layout
+        varies run to run, so this is checked (and cured with Fit View) before every
+        drag rather than assumed from Step 2. Geometry measurement only -- the drag
+        is still a real mouse gesture.
+
+        The mechanism (auto-pan shifting the viewport) is INFERRED from the
+        geometry; the viewport shift itself was not captured. Both the SOURCE
+        and the TARGET handle are measured. The 20 px margin targets the
+        observed edge case (2 px) only: xyflow's autoPanOnConnect band is
+        probably wider (~40 px, unverified), so handles 20-40 px from the pane
+        edge remain a known residual risk. The margin cannot simply be raised --
+        Fit View leaves ~35 px and a 56 px margin never settles.
+        """
+        measure = """([srcId, tgtId, handleSuffix, margin]) => {
+            const pane = document.querySelector('.react-flow');
+            const srcNode = document.querySelector(`[data-id="${srcId}"]`);
+            const tgtNode = document.querySelector(`[data-id="${tgtId}"]`);
+            if (!pane || !srcNode || !tgtNode) return true;
+            let sh = null;
+            if (handleSuffix) {
+                sh = srcNode.querySelector(`[data-handlepos="bottom"][data-handleid$="_${handleSuffix}"]`)
+                  || srcNode.querySelector(`[data-handlepos="bottom"][data-handleid="${handleSuffix}"]`);
+            }
+            sh = sh || srcNode.querySelector('[data-handlepos="bottom"]');
+            const th = tgtNode.querySelector('[data-handlepos="top"]');
+            if (!sh || !th) return true;
+            const p = pane.getBoundingClientRect();
+            return [sh, th].every((h) => {
+                const r = h.getBoundingClientRect();
+                return r.left >= p.left + margin && r.right <= p.right - margin
+                    && r.top >= p.top + margin && r.bottom <= p.bottom - margin;
+            });
+        }"""
+        args = [source_node_id, target_node_id, source_handle, self._CONNECT_PANE_EDGE_MARGIN_PX]
+        for _ in range(2):
+            if self.page.evaluate(measure, args):
+                return
+            logger.info("Handle(s) of %s -> %s inside the pane auto-pan edge zone; fitting the view",
+                        source_node_id, target_node_id)
+            self.fit_view()
+
     def connect_nodes(
         self,
         source_node_id: str,
@@ -7321,6 +7785,8 @@ class PipelineDetailPage(PipelineFormPage):
         """
         handle_desc = f" (handle={source_handle})" if source_handle else ""
         logger.info("Connecting %s%s -> %s", source_node_id, handle_desc, target_node_id)
+
+        self._ensure_connection_handles_clear_of_pane_edges(source_node_id, target_node_id, source_handle)
 
         # Geometry measurement only -- handle rects and hit-testing. The drag
         # itself is performed below with real mouse events.
@@ -8065,6 +8531,19 @@ class PipelineDetailPage(PipelineFormPage):
         self.chat_send_button.click()
         logger.info("Message sent in embedded chat")
 
+    def get_embedded_chat_tool_chip_texts(self) -> list[str]:
+        """Text of every ``chat-answer-tool-chip`` in the embedded chat (tool calls of the run)."""
+        chips = self.chat_message_list.locator(self.CHAT_ANSWER_TOOL_CHIP)
+        return [(chips.nth(i).text_content() or "").strip() for i in range(chips.count())]
+
+    def wait_for_embedded_chat_run_completion(self, timeout: int = 90000) -> None:
+        """Wait until the run produced a Thought accordion AND a settled final answer body."""
+        from playwright.sync_api import expect
+
+        accordion = self.chat_message_list.locator(self.CHAT_ANSWER_THOUGHT_ACCORDION)
+        expect(accordion.first).to_be_visible(timeout=timeout)
+        expect(self.skill_test_last_response.last).not_to_be_empty(timeout=timeout)
+
     def wait_for_embedded_chat_response(
         self,
         initial_count: int = 0,
@@ -8397,6 +8876,66 @@ class PipelineDetailPage(PipelineFormPage):
         option.first.wait_for(state="visible", timeout=timeout)
         option.first.click()
         logger.info("LLM model '%s' selected", display_name)
+
+    def get_model_options(self) -> list[dict]:
+        """Return every row of the OPEN model-selector dropdown, in rendered order.
+
+        Call after :meth:`open_model_selector`. Each item is
+        ``{"name": <API model name>, "display_name": <rendered label>,
+        "selected": <bool>}``: ``name`` is the ``model-selector-option-{name}``
+        testid suffix, ``display_name`` the row's first text line, and
+        ``selected`` its ``aria-selected`` state.
+
+        LOCATOR: ``MODEL_SELECTOR_OPTION_ROW_SELECTOR`` (testid prefix +
+        ``role="option"``), enumerated in full, so no row is picked by position.
+        """
+        prefix = "model-selector-option-"
+        rows = self.page.locator(self.MODEL_SELECTOR_OPTION_ROW_SELECTOR).evaluate_all(
+            """els => els.map(e => ({
+                testid: e.getAttribute('data-testid'),
+                text: (e.innerText || '').trim(),
+                selected: e.getAttribute('aria-selected') === 'true',
+            }))"""
+        )
+        return [
+            {
+                "name": r["testid"][len(prefix):],
+                "display_name": r["text"].splitlines()[0].strip() if r["text"] else "",
+                "selected": r["selected"],
+            }
+            for r in rows
+        ]
+
+    @action("Select the LLM model after the selected one")
+    def select_next_llm_model(self, timeout: int = 5000) -> str:
+        """Select the model listed right after the currently selected one.
+
+        Call after :meth:`open_model_selector`. Reads the full list
+        (:meth:`get_model_options`), finds the ``aria-selected`` row and
+        clicks the next one, wrapping to the first row when the selected row
+        is last. Nothing is hardcoded, so a model-catalog change on the env
+        cannot break the pick.
+
+        Returns:
+            The rendered display name of the newly selected model.
+        """
+        options = self.get_model_options()
+        selected = [i for i, o in enumerate(options) if o["selected"]]
+        assert len(options) >= 2, (
+            f"Model selector needs at least 2 models to switch, got {len(options)}: {options}"
+        )
+        assert len(selected) == 1, (
+            f"Expected exactly one selected model in the dropdown, got {len(selected)}: {options}"
+        )
+        target = options[(selected[0] + 1) % len(options)]
+        logger.info(
+            "Selecting the model after '%s': '%s' (%s)",
+            options[selected[0]]["display_name"], target["display_name"], target["name"],
+        )
+        option = self.page.locator(self.MODEL_SELECTOR_OPTION_TEMPLATE.format(target["name"]))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
+        return target["display_name"]
 
     def get_answer_model_chip_text(self, timeout: int = 5000) -> str:
         """Return the settled response's model-attribution chip text.
@@ -8934,25 +9473,26 @@ class PipelineDetailPage(PipelineFormPage):
         return dot.get_attribute("data-status") or ""
 
     def get_run_details_timeline_step_node_id(self, index: int, timeout: int = 10000) -> str:
-        """Return the timeline-step dot's hover node-id at *index*.
+        """Return the node name shown under the timeline-step dot at *index*.
 
-        Reads the `aria-label` attribute MUI's Tooltip surfaces statically on
-        the trigger element (`title={step.id}`) — present even without a real
-        hover event. The node id renders WITHOUT the YAML id's space
-        (`"LLM 2"` -> `"LLM2"`), same as the Timeline label (ELITEA-2450).
+        Since EliteaUI PR #1585 the dot has no Tooltip/aria-label; the node name
+        is visible text (for a collapsed group: the group label). Rendered
+        WITHOUT the YAML id's space (`"LLM 2"` -> `"LLM2"`).
 
         Args:
             index: Zero-based index into the run's timeline.
-            timeout: Maximum wait time for the dot to appear.
+            timeout: Maximum wait time for the name to appear.
         """
         dot = self.page.locator(self.RUN_DETAILS_TIMELINE_STEP.format(index))
         dot.wait_for(state="visible", timeout=timeout)
-        return dot.get_attribute("aria-label") or ""
+        name = self.RUN_DETAILS_TIMELINE_STEP_NAME.within(dot, index)
+        name.wait_for(state="visible", timeout=timeout)
+        return (name.text_content() or "").strip()
 
     def hover_run_details_timeline_step(self, index: int, timeout: int = 10000):
         """Hover the timeline-step dot at *index* (behavioral fidelity with
         the case's literal "on hover" wording — the node-id assertion itself
-        reads the static `aria-label`, not the rendered popup).
+        reads the visible step-name text, not a popup).
 
         Args:
             index: Zero-based index into the run's timeline.
@@ -8976,6 +9516,25 @@ class PipelineDetailPage(PipelineFormPage):
     def get_run_details_timeline_step_count(self) -> int:
         """Return the total number of timeline-step dots currently rendered."""
         return self.page.locator(self.RUN_DETAILS_TIMELINE_STEP_PREFIX).count()
+
+    def get_nested_pipeline_trace_text(self, child_name: str, timeout: int = 10000) -> str:
+        """Expand the chat trace's nested accordion for *child_name* and return its details text.
+
+        Run Details' Timeline groups a nested child pipeline/agent into ONE entry
+        (elitea_issues#3734); the child's own steps (e.g. its code-node call) are only visible
+        here, in the answer's "Thought for N secs" trace. Idempotent: expands only if collapsed.
+
+        Args:
+            child_name: Exact name of the nested child pipeline/agent.
+            timeout: Maximum wait time in milliseconds.
+        """
+        summary = self.page.locator(self.NESTED_AGENT_ACCORDION_SUMMARY.format(child_name))
+        summary.wait_for(state="visible", timeout=timeout)
+        if summary.get_attribute("aria-expanded") != "true":
+            summary.click()
+        details = self.page.locator(self.NESTED_AGENT_ACCORDION_DETAILS.format(child_name))
+        details.wait_for(state="visible", timeout=timeout)
+        return (details.inner_text() or "").strip()
 
     def expand_run_details_state_row(self, variable: str, timeout: int = 10000):
         """Click the accordion header for *variable* in the STATES section to
@@ -9512,6 +10071,15 @@ class PipelineDetailPage(PipelineFormPage):
         text = (self.router_node_default_output_select.text_content() or "").replace("​", "")
         return text.strip()
 
+    def expand_router_node_advanced_section(self, timeout: int = 10000) -> None:
+        """Expand the open Router panel's collapsed-by-default "Advanced" accordion (Input). Idempotent."""
+        toggle = self.node_panel_advanced_toggle
+        toggle.wait_for(state="visible", timeout=timeout)
+        if toggle.get_attribute("aria-expanded") != "true":
+            toggle.click(timeout=timeout)
+            expect(toggle).to_have_attribute("aria-expanded", "true", timeout=timeout)
+        self.router_node_input_select.wait_for(state="visible", timeout=timeout)
+
     # ------------------------------------------------------------------
     # Decision node inline config (ELITEA-2034)
     # ------------------------------------------------------------------
@@ -9956,3 +10524,641 @@ class PipelineDetailPage(PipelineFormPage):
             yield frames
         finally:
             self.page.remove_listener("websocket", _on_websocket)
+
+    # ------------------------------------------------------------------
+    # New-pipeline empty canvas / Test Pipeline gate (ELITEA-4714)
+    # ------------------------------------------------------------------
+
+    def read_test_button_tooltip(self, timeout: int = 5000) -> str:
+        """Hover the Test Pipeline button and return the tooltip text ('' when none shows).
+
+        The disabled state lives on the inner button and the tooltip on its wrapper, so the
+        hover is forced. The pointer is parked away first so a previous tooltip is gone and the
+        text read always belongs to THIS hover.
+        """
+        self.page.mouse.move(0, 0)
+        expect(self.tooltip).to_have_count(0, timeout=timeout)
+        self.test_pipeline_button.wait_for(state="visible", timeout=timeout)
+        self.test_pipeline_button.hover(force=True)
+        try:
+            self.tooltip.first.wait_for(state="visible", timeout=timeout)
+        except PlaywrightTimeoutError:
+            return ""
+        return (self.tooltip.first.inner_text() or "").strip()
+
+    def _stable_handle_box(self, handle: Locator, timeout: int = 5000, max_reads: int = 20) -> dict:
+        """Bounding box of ``handle`` once two consecutive reads (one animation frame apart) agree.
+
+        A ReactFlow node re-lays-out after a save; a box read mid-layout is a wrong drag start.
+        """
+        prev = None
+        for _ in range(max_reads):
+            box = handle.bounding_box()
+            if box is not None and box == prev:
+                return box
+            prev = box
+            # Frame-boundary wait (not a sleep): lets pending layout/paint commit between reads.
+            self.page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        raise RuntimeError(f"Handle box never stabilised within {max_reads} reads (last={prev})")
+
+    def _drag_handle_once(self, handle: Locator, dx: int, dy: int, timeout: int) -> None:
+        handle.wait_for(state="visible", timeout=timeout)
+        # Hover FIRST: the handle moves/grows (12px resting -> 16px hovered) when the node is hovered, so the
+        # box that matters is the hovered one. Read it once stable, then centre the pointer on it.
+        handle.hover(timeout=timeout)
+        box = self._stable_handle_box(handle, timeout)
+        sx = box["x"] + box["width"] / 2
+        sy = box["y"] + box["height"] / 2
+        viewport = self.page.viewport_size or {"width": 1280, "height": 720}
+        tx = min(sx + dx, viewport["width"] - 20)
+        ty = min(sy + dy, viewport["height"] - 20)
+        self.page.mouse.move(sx, sy)
+        self.page.mouse.down()
+        steps = 15
+        for i in range(1, steps + 1):
+            self.page.mouse.move(sx + (tx - sx) * i / steps, sy + (ty - sy) * i / steps)
+        # A few extra moves at the release point so onConnectEnd sees a settled pointer.
+        for _ in range(3):
+            self.page.mouse.move(tx, ty)
+        self.page.mouse.up()
+
+    def drag_output_handle_to_empty_canvas(self, node_id: str, dx: int = 260, dy: int = 300, timeout: int = 10000):
+        """Drag from a node's Output (+) handle and release on empty canvas; wait for the connection dropdown.
+
+        Real mouse events (hover, down, stepped move, up) — the handle is 16x16 px. The start box is read
+        only once stable; a missed drag (no dropdown within ~3s) is idempotent, so it is retried once.
+        """
+        handle = self.page.locator(self.NODE_OUTPUT_HANDLE.format(node_id))
+        self._drag_handle_once(handle, dx, dy, timeout)
+        try:
+            self.connection_dropdown_menu.wait_for(state="visible", timeout=3000)
+            return
+        except PlaywrightTimeoutError:
+            pass
+        self._drag_handle_once(handle, dx, dy, timeout)
+        self.connection_dropdown_menu.wait_for(state="visible", timeout=timeout)
+
+    def node_type_menu_labels(self, timeout: int = 5000) -> list[str]:
+        """Labels (first line of each item) of the OPEN node-type menu, in DOM order."""
+        items = self.page.locator(self.ADD_NODE_MENU_ITEM_PREFIX)
+        items.first.wait_for(state="visible", timeout=timeout)
+        return [
+            (self.ADD_NODE_MENU_ITEM_LABEL.within(items.nth(i)).text_content() or "").strip()
+            for i in range(items.count())
+        ]
+
+    def node_type_menu_items(self) -> Locator:
+        """Every item currently rendered in an open node-type menu (count 0 when closed)."""
+        return self.page.locator(self.ADD_NODE_MENU_ITEM_PREFIX)
+
+    def click_outside_menus(self, x: int = 60, y: int = 500) -> None:
+        """Click on blank page area (outside any popup) to dismiss an open menu."""
+        self.page.mouse.click(x, y)
+
+    def node_entrypoint_badge(self, node_id: str) -> Locator:
+        """The 'Entrypoint' badge inside one node card."""
+        return self.page.locator(self.NODE_ENTRYPOINT_BADGE.format(node_id))
+
+    def node_summary(self, node_id: str) -> Locator:
+        """The summary block of one node card ('Not configured' while unconfigured)."""
+        return self.page.locator(self.NODE_SUMMARY.format(node_id))
+
+    def node_summary_primary(self, node_id: str) -> Locator:
+        """Primary summary line of a configured node card (absent while unconfigured)."""
+        return self.page.locator(self.NODE_SUMMARY_PRIMARY.format(node_id))
+
+    def node_summary_secondary(self, node_id: str) -> Locator:
+        """Secondary summary line of a configured node card."""
+        return self.page.locator(self.NODE_SUMMARY_SECONDARY.format(node_id))
+
+    # ------------------------------------------------------------------
+    # View-only node cards + node config panel (ELITEA-4715)
+    # ------------------------------------------------------------------
+
+    def node_card(self, node_id: str) -> Locator:
+        """The view-only card of one node (`pipeline-node-card-{id}`)."""
+        return self.page.locator(self.NODE_CARD.format(node_id))
+
+    def all_node_cards(self) -> Locator:
+        """Every node card on the canvas (END is not one of them)."""
+        return self.page.locator(self.NODE_CARD_ANY)
+
+    def end_node(self) -> Locator:
+        """The End terminal node."""
+        return self.page.locator(self.END_NODE)
+
+    def node_wrapper(self, node_id: str) -> Locator:
+        """The ReactFlow wrapper of one node (`rf__node-{id}`)."""
+        return self.page.locator(self.RF_NODE_TESTID.format(node_id))
+
+    def node_editable_controls(self, node_id: str) -> Locator:
+        """Editable controls (input/select/textarea/contenteditable) inside one node's wrapper."""
+        return self.NODE_EDITABLE_CONTROL.within(self.node_wrapper(node_id))
+
+    def node_card_name(self, node_id: str) -> Locator:
+        """Name label inside one node card."""
+        return self.page.locator(self.NODE_CARD_NAME.format(node_id))
+
+    def node_card_type(self, node_id: str) -> Locator:
+        """Type label inside one node card."""
+        return self.page.locator(self.NODE_CARD_TYPE.format(node_id))
+
+    def all_entrypoint_badges(self) -> Locator:
+        """Every Entrypoint badge on the canvas (exactly one expected)."""
+        return self.page.locator(self.NODE_ENTRYPOINT_BADGE_ANY)
+
+    def node_panel(self) -> Locator:
+        """The node configuration panel."""
+        return self.page.locator(self.NODE_PANEL)
+
+    def node_panel_basic_section(self) -> Locator:
+        """The panel's Basic section."""
+        return self.page.locator(self.NODE_PANEL_BASIC_SECTION)
+
+    def node_panel_entrypoint_state(self) -> Locator:
+        """The 'Entrypoint' state marker that replaces 'Make Entrypoint' in the panel footer."""
+        return self.page.locator(self.NODE_PANEL_ENTRYPOINT_STATE)
+
+    def node_panel_name_error(self) -> Locator:
+        """'Name is required' helper text inside the panel."""
+        return self.NODE_PANEL_NAME_ERROR.within(self.node_panel())
+
+    def open_node_panel_by_card(self, node_id: str, timeout: int = 10000) -> None:
+        """Click a node card and wait until the panel is bound to that node and its Basic section settled."""
+        self.node_card(node_id).click(force=True, timeout=timeout)
+        expect(self.node_panel_name_input).to_have_value(node_id, timeout=timeout)
+        expect(self.node_panel_basic_section()).to_be_visible(timeout=timeout)
+        # Basic section resolves toolkit/agent names asynchronously ("not found" placeholder first).
+        expect(self.node_panel_basic_section()).not_to_contain_text("not found", timeout=timeout)
+
+    def rename_node_in_panel(self, new_name: str, timeout: int = 10000) -> None:
+        """Type a new Name in the panel and commit it with Enter (NodeNameField commits on blur/Enter)."""
+        self.node_panel_name_input.fill(new_name, timeout=timeout)
+        self.node_panel_name_input.press("Enter")
+
+    def expect_edge_count(self, count: int, timeout: int = 10000) -> None:
+        """Wait until the canvas shows exactly *count* edges (ReactFlow draws them after the save settles)."""
+        expect(self.canvas_edges).to_have_count(count, timeout=timeout)
+
+    # ------------------------------------------------------------------
+    # Node-panel YAML tab (ELITEA-4716 / ELITEA-4717)
+    # ------------------------------------------------------------------
+
+    def node_panel_view_flow_button(self) -> Locator:
+        """Flow tab of the node panel's Flow/YAML toggle."""
+        return self.page.locator(self.NODE_PANEL_VIEW_FLOW)
+
+    def node_panel_view_yaml_button(self) -> Locator:
+        """YAML tab of the node panel's Flow/YAML toggle."""
+        return self.page.locator(self.NODE_PANEL_VIEW_YAML)
+
+    def node_yaml_content(self) -> Locator:
+        """The node YAML CodeMirror content (``pipeline-node-panel-yaml-content``)."""
+        return self.page.locator(self.NODE_PANEL_YAML_CONTENT)
+
+    def node_yaml_error(self) -> Locator:
+        """Inline error under the node YAML editor (absent when the YAML is valid)."""
+        return self.page.locator(self.NODE_PANEL_YAML_ERROR)
+
+    def node_yaml_leave_dialog(self) -> Locator:
+        """'Invalid node YAML' leave-guard modal."""
+        return self.page.locator(self.NODE_YAML_LEAVE_DIALOG)
+
+    def node_yaml_leave_fix_button(self) -> Locator:
+        """'Fix' button of the leave-guard modal."""
+        return self.page.locator(self.NODE_YAML_LEAVE_FIX)
+
+    def node_yaml_leave_discard_button(self) -> Locator:
+        """'Discard YAML changes' button of the leave-guard modal."""
+        return self.page.locator(self.NODE_YAML_LEAVE_DISCARD)
+
+    def node_yaml_copy_button(self) -> Locator:
+        """Copy icon of the node YAML editor."""
+        return self.page.locator(self.NODE_PANEL_YAML_COPY)
+
+    def node_yaml_search_panel(self) -> Locator:
+        """CodeMirror search panel inside the node YAML editor."""
+        return self.CM_SEARCH_PANEL.within(self.page.locator(self.NODE_PANEL_YAML))
+
+    def node_yaml_search_matches(self) -> Locator:
+        """CodeMirror search-match highlights inside the node YAML editor."""
+        return self.CM_SEARCH_MATCH.within(self.page.locator(self.NODE_PANEL_YAML))
+
+    def node_yaml_replace_button(self) -> Locator:
+        """CodeMirror 'replace' button (visible once the search panel is open)."""
+        return self.CM_REPLACE_BUTTON.within(self.page.locator(self.NODE_PANEL_YAML))
+
+    def node_yaml_replace_all_button(self) -> Locator:
+        """CodeMirror 'replace all' button (visible once the search panel is open)."""
+        return self.CM_REPLACE_ALL_BUTTON.within(self.page.locator(self.NODE_PANEL_YAML))
+
+    def open_node_yaml_tab(self, timeout: int = 10000) -> None:
+        """Switch the open node panel to its YAML tab and wait for the editor."""
+        self.node_panel_view_yaml_button().click(timeout=timeout)
+        expect(self.node_yaml_content()).to_be_visible(timeout=timeout)
+
+    def open_node_flow_tab(self, timeout: int = 10000) -> None:
+        """Switch the open node panel to its Flow tab (the Name input returns)."""
+        self.node_panel_view_flow_button().click(timeout=timeout)
+        expect(self.node_panel_name_input).to_be_visible(timeout=timeout)
+
+    def node_yaml_text(self) -> str:
+        """Current node YAML, one ``.cm-line`` per line joined with newlines."""
+        lines = self.NODE_YAML_LINE_ITEM.within(self.node_yaml_content())
+        return "\n".join(lines.all_text_contents())
+
+    def set_node_yaml_line(self, current_line_text: str, new_line_text: str, timeout: int = 10000) -> None:
+        """Replace one node-YAML line (exact, indentation-preserving: ``Home`` skips leading blanks).
+
+        *current_line_text* is matched as a unique substring of the line's text (strict-mode locator; the leading ``- `` of the
+        first list item is part of the line text). Writes via ``insert_text`` (CodeMirror ignores fill()).
+        """
+        line = self.NODE_YAML_LINE.within(self.node_yaml_content(), current_line_text)
+        line.click(timeout=timeout)
+        self.page.keyboard.press("Home")
+        self.page.keyboard.press("Shift+End")
+        self._wait_for_yaml_line_selection_applied(line)
+        self.page.keyboard.insert_text(new_line_text)
+
+    def replace_node_yaml_text(self, new_text: str, timeout: int = 10000) -> None:
+        """Select the whole node YAML and replace it with *new_text* (``insert_text``)."""
+        self.node_yaml_content().click(timeout=timeout)
+        self.page.keyboard.press("Control+a")
+        self.page.keyboard.insert_text(new_text)
+
+    # ------------------------------------------------------------------
+    # TOOLS section is read-only; tools attach via node pickers (ELITEA-4718, EL-7159)
+    # ------------------------------------------------------------------
+
+    tools_section_empty = LocatorDescriptor(
+        testid="pipeline-tools-section-empty",
+        description="TOOLS section's 'Tools you select in nodes will appear here.' placeholder (no attachments)",
+    )
+    tool_card_version = LocatorDescriptor(
+        testid="pipeline-tool-card-version",
+        description="Version label on a TOOLS card of an attached agent/pipeline (e.g. 'base')",
+    )
+    toolkit_node_toolkit_select_clear = LocatorDescriptor(
+        testid="pipeline-toolkit-node-toolkit-select-clear",
+        description="Toolkit node panel's clear (X) button next to the Toolkit picker",
+    )
+    toolkit_node_picker_menu = LocatorDescriptor(
+        testid="pipeline-toolkit-node-toolkit-select-menu",
+        description="Toolkit node's project toolkit picker menu",
+    )
+    toolkit_node_picker_search = LocatorDescriptor(
+        testid="pipeline-toolkit-node-toolkit-select-menu-search",
+        description="Search field of the Toolkit node's picker menu",
+    )
+    toolkit_node_picker_create_new = LocatorDescriptor(
+        testid="pipeline-toolkit-node-toolkit-select-create-new",
+        description="'Create new' entry of the Toolkit node's picker menu",
+    )
+    agent_node_picker_menu = LocatorDescriptor(
+        testid="pipeline-agent-node-agent-select-menu",
+        description="Agent node's 'Agents & Pipelines' picker menu",
+    )
+    agent_node_picker_create_agent = LocatorDescriptor(
+        testid="pipeline-agent-node-agent-select-create-agent",
+        description="'Create agent' entry of the Agent node's picker menu",
+    )
+    agent_node_picker_create_pipeline = LocatorDescriptor(
+        testid="pipeline-agent-node-agent-select-create-pipeline",
+        description="'Create pipeline' entry of the Agent node's picker menu",
+    )
+    discard_confirm_button = LocatorDescriptor(
+        testid="discard-confirm-button",
+        description="'Discard' confirm button of the 'Are you sure you want to discard changes?' dialog",
+    )
+    TOOLKIT_NODE_PICKER_IN_USE = '[data-testid="pipeline-toolkit-node-toolkit-select-option-in-use"]'
+    PICKER_GROUP_TITLE = ScopedLocator(
+        xpath=".//span[normalize-space(text())='{}']",
+        suggested_testid="pipeline-agent-node-agent-select-group-title-{}",
+        description=(
+            "rungs 1-4 failed: group titles 'Agents'/'Pipelines' are plain MUI typography spans without testid "
+            "(PickerMenu.jsx); scoped under the picker menu testid, exact text"
+        ),
+    )
+
+    def expand_tools_section(self, timeout: int = 10000) -> None:
+        """Make the left TOOLS section visible (an open node panel collapses it) — closes the panel if needed."""
+        self.ensure_toolkits_section_visible(timeout=timeout)
+
+    def tool_card_named(self, name: str) -> Locator:
+        """TOOLS cards whose text contains *name* (toolkit / agent / pipeline name)."""
+        return self.toolkit_card.filter(has_text=name)
+
+    def tool_card_used_by_chips(self, name: str) -> Locator:
+        """The 'Used by' chips of the TOOLS card named *name*."""
+        return self.tool_card_named(name).first.locator(self.TOOLKIT_CARD_USED_BY)
+
+    def click_used_by_chip(self, name: str, node_name: str, timeout: int = 10000) -> None:
+        """Click the 'Used by' chip *node_name* of the TOOLS card *name* (selects the node, opens its panel)."""
+        self.tool_card_used_by_chips(name).filter(has_text=node_name).first.click(timeout=timeout)
+
+    def toolkit_picker_option_named(self, name: str) -> Locator:
+        """The Toolkit picker row whose text contains *name*."""
+        return self.page.locator(self.TOOLKIT_NODE_PICKER_OPTION).filter(has_text=name)
+
+    def toolkit_picker_in_use_marker(self, name: str) -> Locator:
+        """The 'In use' marker inside the Toolkit picker row *name*."""
+        return self.toolkit_picker_option_named(name).first.locator(self.TOOLKIT_NODE_PICKER_IN_USE)
+
+    def get_toolkit_picker_row_texts(self) -> list[str]:
+        """Texts of all currently rendered Toolkit picker rows."""
+        rows = self.page.locator(self.TOOLKIT_NODE_PICKER_OPTION)
+        return [(rows.nth(i).text_content() or "").strip() for i in range(rows.count())]
+
+    # --- Credential indicators on a pipeline's TOOLS card (ELITEA-1182 adjust, EL-7159 read-only TOOLS) ---
+    # LLM node "Toolkits" multi-select rows (ToolkitsSelect.jsx; row label = toolkit name).
+    LLM_NODE_TOOLKITS_PICKER_OPTION = '[data-testid="pipeline-llm-node-toolkits-select-option"]'
+    # "Open toolkit in new tab" action of a TOOLS card (PipelineToolCardActions.jsx), chained off the card.
+    TOOLKIT_CARD_OPEN_BUTTON = '[data-testid="pipeline-tool-card-open"]'
+    tool_card_reload_button = LocatorDescriptor(
+        css="#RefreshButton",
+        suggested_testid="pipeline-tool-card-reload-button",
+        description=(
+            "Reload icon of a TOOLS card. Present on the Agent tool card (ToolCard.jsx); NOT rendered by the "
+            "pipeline PipelineToolCard on DEV — the locator exists so its absence/presence is observable"
+        ),
+    )
+    version_warning_icon = LocatorDescriptor(
+        label="Toolkit(s) configuration issue in",
+        suggested_testid="pipeline-version-warning-icon",
+        description=(
+            "Attention icon left of the VERSION selector (VersionSelect.jsx); aria-label "
+            "'Toolkit(s) configuration issue in <version>', shown when the version has toolkit errors"
+        ),
+    )
+
+    def select_llm_node_toolkit(self, toolkit_name: str, timeout: int = 10000) -> None:
+        """Add *toolkit_name* to the open LLM node's Toolkits multi-select (opens the node panel if needed)."""
+        self._ensure_node_panel_open(self.llm_node_toolkits_select, "llm", timeout=timeout)
+        self._wait_for_open_popovers_closed(timeout=timeout)
+        self.llm_node_toolkits_select.click(timeout=timeout)
+        option = self.page.locator(self.LLM_NODE_TOOLKITS_PICKER_OPTION).filter(has_text=toolkit_name).first
+        option.wait_for(state="visible", timeout=timeout)
+        option.click(timeout=timeout)
+        self.page.keyboard.press("Escape")
+        logger.info("Added toolkit '%s' to the LLM node", toolkit_name)
+
+    def add_toolkit_node_with_tool(self, toolkit_name: str, tool_name: str, timeout: int = 15000) -> None:
+        """"+ Node" -> Toolkit node on the Flow canvas, then pick *toolkit_name* and *tool_name* in its panel.
+
+        Works on an empty pipeline (empty-state button) and on one that already has nodes.
+        """
+        if self.empty_state_add_node_button.is_visible():
+            self.empty_state_add_node_button.click()
+            self.select_add_node_menu_item("toolkit")
+        else:
+            self.add_node("Toolkit", timeout=timeout)
+        self.open_toolkit_node_by_card("Toolkit 1", timeout=timeout)
+        self.select_toolkit_node_toolkit(toolkit_name, timeout=timeout)
+        self.select_toolkit_node_tool(tool_name, timeout=timeout)
+        self.close_node_panel(timeout=timeout)
+
+    def add_llm_node_with_toolkit(self, toolkit_name: str, timeout: int = 15000) -> None:
+        """"+ Node" -> LLM node, then add *toolkit_name* to the node's Toolkits select."""
+        self.add_node("LLM", timeout=timeout)
+        self.open_toolkit_node_by_card("LLM 1", timeout=timeout)
+        self.select_llm_node_toolkit(toolkit_name, timeout=timeout)
+        self.close_node_panel(timeout=timeout)
+
+    def save_and_reload(self, timeout: int = 30000) -> None:
+        """Save the pipeline, then reload the page — the version validation (banner / header icon) runs on load."""
+        self.save_button.evaluate("el => el.click()")
+        expect(self.save_button).to_be_disabled(timeout=timeout)
+        self.page.reload()
+        self.wait_for_detail_page_load()
+        self.ensure_toolkits_section_visible(timeout=timeout)
+
+    def hover_tool_card(self, name: str) -> None:
+        """Hover the TOOLS card named *name* (its action icons only render on hover)."""
+        self.tool_card_named(name).first.hover()
+
+    def tool_card_open_button(self, name: str) -> Locator:
+        """The 'Open … in new tab' button of the TOOLS card named *name*."""
+        return self.tool_card_named(name).first.locator(self.TOOLKIT_CARD_OPEN_BUTTON)
+
+    def hover_and_read_tooltip(self, target: Locator, timeout: int = 5000, reset: bool = False) -> str:
+        """Hover *target* and return the text of the MUI tooltip that appears."""
+        if reset:
+            # Park the pointer away first so a tooltip from a previous hover is dismissed
+            # (not for hover-revealed targets: moving away would hide them).
+            self.page.mouse.move(1, 1)
+            expect(self.tooltip).to_have_count(0, timeout=timeout)
+        target.hover(timeout=timeout)
+        self.tooltip.first.wait_for(state="visible", timeout=timeout)
+        return (self.tooltip.first.text_content() or "").strip()
+
+    def click_tool_card_open_in_new_tab(self, name: str, timeout: int = 10000) -> Page:
+        """Click the TOOLS card's open-in-new-tab action and return the new tab's page."""
+        self.hover_tool_card(name)
+        button = self.tool_card_open_button(name)
+        with self.page.context.expect_page(timeout=timeout) as new_page_info:
+            button.click(timeout=timeout)
+        new_page = new_page_info.value
+        new_page.wait_for_load_state("domcontentloaded")
+        return new_page
+
+    def clear_toolkit_node_toolkit(self, timeout: int = 10000) -> None:
+        """Click the X next to the open Toolkit node panel's Toolkit field."""
+        self.toolkit_node_toolkit_select_clear.click(timeout=timeout)
+        expect(self.toolkit_node_toolkit_select_clear).to_have_count(0, timeout=timeout)
+
+    def open_toolkit_node_by_card(self, node_id: str, timeout: int = 10000) -> None:
+        """Open a Toolkit node's panel by clicking its canvas card (closes another open panel first)."""
+        if self.node_panel_close_button.is_visible():
+            self.node_panel_close_button.click(timeout=timeout)
+            self.node_panel_close_button.wait_for(state="detached", timeout=timeout)
+        self.node_card(node_id).click(force=True, timeout=timeout)
+        expect(self.node_panel_name_input).to_have_value(node_id, timeout=timeout)
+
+    def start_discard(self, timeout: int = 10000):
+        """Click Discard (banner-safe) and return the confirmation dialog locator once visible."""
+        self.dismiss_banner_if_present()
+        self.discard_button.wait_for(state="visible", timeout=timeout)
+        self.discard_button.evaluate("el => el.click()")
+        return Dialog.wait_for(self.page, timeout=timeout)
+
+    def confirm_discard(self, timeout: int = 10000) -> None:
+        """Confirm the open discard dialog and wait for it to close."""
+        self.discard_confirm_button.click(timeout=timeout)
+        expect(self.discard_confirm_button).to_have_count(0, timeout=timeout)
+
+    def wait_for_page_yaml_rendered(self, timeout: int = 15000) -> None:
+        """Wait until the page-level YAML editor rendered the whole document, not just its first 4 lines."""
+        self.yaml_editor.wait_for(state="visible", timeout=timeout)
+        lines = self.yaml_editor.locator(self.YAML_LINE_SELECTOR)
+        deadline = time.monotonic() + timeout / 1000
+        while lines.count() <= 5:
+            if time.monotonic() > deadline:
+                raise AssertionError(f"YAML editor rendered only {lines.count()} lines")
+            self.yaml_editor.wait_for(state="visible", timeout=500)
+
+    def get_yaml_node_blocks(self) -> dict:
+        """Parse the page YAML view into ``{node id: node dict}`` (call after ``wait_for_page_yaml_rendered``)."""
+        import yaml
+
+        doc = yaml.safe_load(self.get_yaml_content()) or {}
+        return {n.get("id"): n for n in doc.get("nodes", [])}
+
+    # ------------------------------------------------------------------
+    # Duplicate node (ELITEA-4719)
+    # ------------------------------------------------------------------
+
+    node_panel_duplicate_button = LocatorDescriptor(
+        testid="pipeline-node-panel-duplicate",
+        description="Node side panel footer's 'Duplicate node' icon button (NodeConfigFooter.jsx)",
+    )
+
+    def select_node_by_js_click(self, node_id: str, timeout: int = 10000) -> None:
+        """Select a node whose card is partly covered (a duplicate overlaps its original by +40,+40).
+
+        A forced click at the card centre lands on the covering copy, so click the card element itself
+        via JS and assert the panel bound to *node_id*.
+        """
+        self.node_card(node_id).evaluate("el => el.click()", timeout=timeout)
+        expect(self.node_panel_name_input).to_have_value(node_id, timeout=timeout)
+
+    def duplicate_selected_node(self, timeout: int = 10000) -> None:
+        """Click 'Duplicate node' in the open panel's footer (banner-safe JS click)."""
+        self.dismiss_banner_if_present()
+        self.node_panel_duplicate_button.wait_for(state="visible", timeout=timeout)
+        expect(self.node_panel_duplicate_button).to_be_enabled(timeout=timeout)
+        self.node_panel_duplicate_button.evaluate("el => el.click()")
+
+    def make_selected_node_entrypoint(self, timeout: int = 10000) -> None:
+        """Click 'Make Entrypoint' in the open panel's footer (banner-safe JS click); the state marker replaces it."""
+        self.dismiss_banner_if_present()
+        self.node_panel_make_entrypoint_button.wait_for(state="visible", timeout=timeout)
+        self.node_panel_make_entrypoint_button.evaluate("el => el.click()")
+        expect(self.node_panel_entrypoint_state()).to_be_visible(timeout=timeout)
+
+    def node_card_ids(self) -> list[str]:
+        """Names of every node card on the canvas, sorted (END is not a card)."""
+        cards = self.all_node_cards()
+        prefix = "pipeline-node-card-"
+        ids = [(cards.nth(i).get_attribute("data-testid") or "")[len(prefix):] for i in range(cards.count())]
+        return sorted(ids)
+
+    def canvas_edge_testids(self) -> list[str]:
+        """``data-testid`` of every edge currently drawn on the canvas."""
+        edges = self.canvas_edges
+        return [edges.nth(i).get_attribute("data-testid") or "" for i in range(edges.count())]
+
+    def start_running_node_recorder(self) -> None:
+        """Record, in the page, every node card that ever carries ``data-status="running"`` (set by NodeCard.jsx).
+
+        Installs a MutationObserver (plus an initial scan) so a short-lived highlight cannot be missed between
+        two polls. Read the result with :meth:`recorded_running_nodes`.
+        """
+        self.page.evaluate(
+            """(sel) => {
+                const seen = new Set();
+                const scan = (el) => {
+                    if (el.getAttribute('data-status') === 'running') {
+                        seen.add((el.getAttribute('data-testid') || '').replace('pipeline-node-card-', ''));
+                    }
+                };
+                const all = () => document.querySelectorAll(sel).forEach(scan);
+                new MutationObserver((muts) => {
+                    muts.forEach((m) => m.target.nodeType === 1 && m.target.matches(sel) && scan(m.target));
+                    all();
+                }).observe(document.body, {subtree: true, attributes: true, childList: true,
+                                           attributeFilter: ['data-status']});
+                all();
+                window.__runningNodes = seen;
+            }""",
+            self.NODE_CARD_ANY,
+        )
+
+    def recorded_running_nodes(self) -> list[str]:
+        """Sorted node names recorded by :meth:`start_running_node_recorder`."""
+        return sorted(self.page.evaluate("() => Array.from(window.__runningNodes || [])"))
+
+    # ------------------------------------------------------------------
+    # Test panel controls and session behaviour (ELITEA-4720)
+    # ------------------------------------------------------------------
+
+    def node_card_running(self, node_id: str) -> Locator:
+        """The card of *node_id* only while it carries ``data-status="running"`` (transient)."""
+        return self.page.locator(self.NODE_CARD_RUNNING.format(node_id))
+
+    def hover_history_tab_tooltip(self, timeout: int = 5000) -> str:
+        """Hover the Run History icon and return the tooltip text of THIS hover."""
+        self.page.mouse.move(0, 0)
+        expect(self.tooltip).to_have_count(0, timeout=timeout)
+        self.history_tab.hover()
+        self.tooltip.first.wait_for(state="visible", timeout=timeout)
+        return (self.tooltip.first.inner_text() or "").strip()
+
+    def _last_response_copy_icon(self, kind: str) -> Locator:
+        if kind == "markdown":
+            return self.chat_copy_markdown_button.last
+        if kind == "text":
+            return self.chat_copy_text_button.last
+        raise ValueError(f"kind must be 'markdown' or 'text', got {kind!r}")
+
+    def is_last_response_copy_icon_visible(self, kind: str) -> bool:
+        """True when the last AI response's copy icon (markdown/text) is visible."""
+        return self._last_response_copy_icon(kind).is_visible()
+
+    def hover_last_response_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Hover the last AI response's copy icon and return the tooltip text of THIS hover."""
+        icon = self._last_response_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        self.page.mouse.move(0, 0)
+        expect(self.tooltip).to_have_count(0, timeout=timeout)
+        icon.hover()
+        self.tooltip.first.wait_for(state="visible", timeout=timeout)
+        return (self.tooltip.first.inner_text() or "").strip()
+
+    def click_last_response_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Click the last AI response's copy icon; return the toast message text."""
+        icon = self._last_response_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        expect(icon).to_be_enabled(timeout=timeout)
+        icon.click()
+        self.toast_message.last.wait_for(state="visible", timeout=timeout)
+        return (self.toast_message.last.text_content() or "").strip()
+
+    def hover_send_button_hint(self, timeout: int = 5000) -> str:
+        """Hover the (disabled) send button and return the hint tooltip text; hover is forced (native disabled)."""
+        self.page.mouse.move(0, 0)
+        expect(self.tooltip).to_have_count(0, timeout=timeout)
+        self.chat_send_button.hover(force=True)
+        self.tooltip.first.wait_for(state="visible", timeout=timeout)
+        return (self.tooltip.first.inner_text() or "").strip()
+
+    def test_panel_width(self) -> float:
+        """Rendered width (px) of the Test panel (geometry read, not a locator)."""
+        box = self.test_pipeline_panel.bounding_box()
+        assert box is not None, "Test panel has no bounding box (not visible)"
+        return box["width"]
+
+    def drag_test_panel_handle_left(self, dx: int = 150, timeout: int = 10000) -> None:
+        """Drag the resize handle ``dx`` px to the left with a real mouse to widen the panel."""
+        self.test_panel_resize_handle.wait_for(state="visible", timeout=timeout)
+        box = self.test_panel_resize_handle.bounding_box()
+        assert box is not None, "Resize handle has no bounding box"
+        sx = box["x"] + box["width"] / 2
+        sy = box["y"] + box["height"] / 2
+        self.page.mouse.move(sx, sy)
+        self.page.mouse.down()
+        self.page.mouse.move(sx - dx, sy, steps=10)
+        self.page.mouse.up()
+
+    def close_test_panel(self, timeout: int = 10000) -> None:
+        """Click the panel's close (X) and wait for it to hide and the toolbar button to return."""
+        self.test_panel_close_button.click(timeout=timeout)
+        expect(self.test_pipeline_panel).to_be_hidden(timeout=timeout)
+        expect(self.test_pipeline_button).to_be_visible(timeout=timeout)
+
+    def embedded_chat_items(self) -> Locator:
+        """All ``chat-message-item`` rows of the embedded chat (for count assertions)."""
+        return self._embedded_chat_message_items_by_testid()
+
+    def wait_for_run_history_rows(self, timeout: int = 10000) -> None:
+        """Wait until the Run History route has rendered at least one run row."""
+        self.page.locator(self.RUN_HISTORY_LIST_ITEM_SELECTOR).first.wait_for(state="visible", timeout=timeout)

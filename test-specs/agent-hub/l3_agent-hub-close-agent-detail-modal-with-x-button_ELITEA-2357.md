@@ -4,7 +4,7 @@
 - **TMS ID**: ELITEA-2357
 - **Linked Story**: none (case `requirements: []`)
 - **Priority**: l3 (case priority: high → medium execution priority)
-- **Environment Explored**: local (`http://localhost:5173/elitea-catalog`, EliteaUI `automation/testids`, DEV backend; sidebar project selector reads "Project: Private" by default for `${TEST_USER}`)
+- **Environment Explored**: local (`<app>/agents/discover`, EliteaUI `automation/testids`, DEV backend; sidebar project selector reads "Project: Private" by default for `${TEST_USER}`)
 - **User set**: `${TEST_USER}` — on localhost, `auth_state`/`VITE_DEV_TOKEN` skips explicit Keycloak login
 - **Analyst**: qa-engineer (agent)
 - **Status**: **ready-for-automation** — case executed end-to-end live via Playwright; all 6 steps reproduced and verified (screenshots: `test-results/screenshots/ELITEA-2357-step-03-modal-open.png`, `test-results/screenshots/ELITEA-2357-step-06-modal-closed.png`). Zero console errors, zero 4xx/5xx. All required testids confirmed present on `automation/testids` (close button is the ONLY new element; its testid was added in ELITEA-2356 work). No fallback-worthy gaps per project locator policy.
@@ -25,7 +25,7 @@
 
 ## Test Steps
 
-1. Navigate to Catalog (`/elitea-catalog`).
+1. Navigate to Catalog (`/agents/discover`).
    - **Verify**: page loads — `catalog-page-heading` visible. Reuse `AgentHubPage.navigate()`.
 
 2. Click on any agent card to open the detail modal (e.g., "User Story Creator").
@@ -41,12 +41,12 @@
    - **Verify**: the modal overlay transitions to hidden state (`state="hidden"`) within 1000ms after the close button click — confirmed live. No errors during transition.
 
 6. Verify the user remains on the Catalog list view.
-   - **Verify**: the page URL remains `/elitea-catalog`; the catalog page heading (`catalog-page-heading`) remains visible; the catalog content area (agent cards / category sections) is still rendered — confirmed live. Zero console errors throughout the interaction.
+   - **Verify**: the page URL remains `/agents/discover`; the catalog page heading (`catalog-page-heading`) remains visible; the catalog content area (agent cards / category sections) is still rendered — confirmed live. Zero console errors throughout the interaction.
 
 ## Expected Results
 - Clicking the X button in the agent detail modal closes the modal.
 - The modal transitions to hidden state cleanly.
-- The user remains on the Catalog list view (`/elitea-catalog`).
+- The user remains on the Catalog list view (`/agents/discover`).
 - The Catalog page heading, search bar, and agent card grid remain visible and interactive.
 - Zero console errors, zero 4xx/5xx responses.
 
@@ -61,7 +61,7 @@
 | 3 Verify the agent detail modal opens as an overlay | Condition holds as described | step 3 | `catalog-agent-modal` visible | asserted |
 | 4 Click the X button in the top-right corner of the modal | Control responds; expected next state is shown | step 4 | `catalog-agent-modal-close-button` visible and clickable | asserted |
 | 5 Verify the modal closes | Condition holds as described | step 5 | `catalog-agent-modal` hidden (state transition observed live) | asserted |
-| 6 Verify the user remains on the Catalog list view | Condition holds as described | step 6 | page URL remains `/elitea-catalog`, `catalog-page-heading` and agent cards remain visible | asserted |
+| 6 Verify the user remains on the Catalog list view | Condition holds as described | step 6 | page URL remains `/agents/discover`, `catalog-page-heading` and agent cards remain visible | asserted |
 
 Disposition legend: `asserted` | `already-covered` | `clarification` | `blocked` | `out-of-scope`.
 
@@ -73,7 +73,7 @@ Disposition legend: `asserted` | `already-covered` | `clarification` | `blocked`
 
 ## Cleanup
 
-None — read-only modal close interaction. No state created. No agent liked, no conversation started, no navigation away from Catalog. The page remains on `/elitea-catalog` after the test, in its pre-modal state.
+None — read-only modal close interaction. No state created. No agent liked, no conversation started, no navigation away from Catalog. The page remains on `/agents/discover` after the test, in its pre-modal state.
 
 ## Concrete Handles (discovered during exploration)
 
@@ -131,3 +131,15 @@ None — all 6 case steps were reached and observed live. The close button testi
 ## Adjustment 2026-11-10 (#2899, class C)
 
 DEV re-checked: the #2537 CSP violation (default_entity_icons/image_14.png) is GONE. Remaining console error: `Failed to load resource: 404` for `https://dev.elitea.ai/app/application_icon/413/c204f142-95d2-4c5d-a74d-f5dbe90368a5.png` (application_icon, 2nd #2537 symptom). Console assertion stays strict, errors not filtered. Expected-result changes: none. Catalog data re-verified: categories incl. Business Analyst, agents User Story Creator (id 172) and Business Analyst (id 31) exist; no hard-coded name changes needed.
+
+---
+
+## Adjustment (Explore > Agents > Discover, issue #3195)
+
+- **Triage class:** A — UI drift (the Agent Hub / Catalog page `/elitea-catalog` was replaced by Explore > Agents > Discover). Target: STAGE2 (`release/2.0.9`). Any older `/elitea-catalog` wording above is superseded by this section.
+- **New navigation (Step 1 split in two):** (a) hover **Explore** in the left sidebar and select **Agents** -> Agents page with Yours / Discover tabs; (b) click the **Discover** tab -> `/agents/discover` with the search bar and filter icon. Category filtering is via the filter icon in the search bar -> select category, not category tabs.
+- **Handles (all `testid on STAGE2 ✓`):** `sidebar-explore` (hover), `sidebar-explore-agents`, `agents-mode-discover`, `agents-page-header` (page-ready), `catalog-search-input`.
+- **Copy-link URL:** now `<app>/agents/discover?agentId={id}` (was `/elitea-catalog?tab=agents&agentId={id}`).
+- **Test agent:** 'Prompt creator engineer' (0 chat starters; 'User Story Creator' is absent on STAGE2).
+- **Expected-result changes:** none beyond the navigation.
+- **Known defect:** #3197 (CSP console errors on STAGE2) — sanctioned RED; side-channel console-error assertion stays strict.

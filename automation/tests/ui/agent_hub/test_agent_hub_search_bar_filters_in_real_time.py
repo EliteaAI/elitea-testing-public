@@ -1,7 +1,7 @@
-"""Catalog — search bar filters agents in real time (ELITEA-2363).
+"""Agents Discover — search bar filters agents in real time (ELITEA-2363).
 
-Verifies that typing a partial term into the Catalog search bar
-(`/elitea-catalog`) filters the agent list in real time — debounced ~300ms,
+Verifies that typing a partial term into the Agents Discover
+(Explore > Agents > Discover) search bar filters the agent list in real time — debounced ~300ms,
 no Enter/submit control involved — to only agents the server matched on the
 term in name OR description (case-insensitive; the backend search matches both), and that clearing the typed text
 (no dedicated clear button exists on this field) restores the exact
@@ -34,7 +34,6 @@ UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
 
 SEARCH_TERM = "story"
-EXPECTED_EXAMPLE_AGENT = "User Story Creator"
 PUBLIC_APPLICATIONS_PATH = "/public_applications/prompt_lib/"
 
 
@@ -48,8 +47,8 @@ class TestAgentHubSearchBarFiltersInRealTime:
         "onetest-ai Test Case link",
     )
     @allure.issue(
-        "https://github.com/EliteaAI/elitea-testing-public/issues/2537",
-        "Known defect — application_icon 404s (the default-icon CSP violation seen earlier is gone on DEV as of 2026-11-10) (console errors)",
+        "https://github.com/EliteaAI/elitea-testing-public/issues/3197",
+        "Known defect: CSP default-icon image errors",
     )
     @pytest.mark.p2
     def test_agent_hub_search_bar_filters_in_real_time(self, page: Page):
@@ -60,7 +59,7 @@ class TestAgentHubSearchBarFiltersInRealTime:
         console_capture = agent_hub.capture_console_errors()
 
         try:
-            with allure.step("Step 1 — Navigate to Catalog and capture the pre-search baseline"):
+            with allure.step("Step 1 — Hover Explore > Agents, click Discover and capture the pre-search baseline"):
                 # navigate_and_capture_applications() (ELITEA-2354) waits specifically
                 # on the bulk all-applications response (excluding the parallel
                 # Trending/My-Liked calls) before returning — the network-level
@@ -74,7 +73,8 @@ class TestAgentHubSearchBarFiltersInRealTime:
                 # INITIAL_CARD_DISPLAY_COUNT items initially (AgentCategorySection.jsx).
                 applications = agent_hub.navigate_and_capture_applications(timeout=NAVIGATION_TIMEOUT)
                 assert applications, "Expected the bulk applications fetch to return at least one row"
-                assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
+                expect(agent_hub.page_heading).to_have_text("Agents")
+                expect(agent_hub.filters_button).to_be_visible()
                 agent_hub.wait_for_any_agent_card(timeout=UI_ELEMENT_TIMEOUT)
                 baseline_cards = agent_hub.get_visible_agent_card_names()
                 assert baseline_cards, "Expected at least one agent card rendered before searching"
@@ -120,7 +120,7 @@ class TestAgentHubSearchBarFiltersInRealTime:
                 network_capture.stop()
 
             with allure.step(
-                f"Step 5 — Verify only matching agents are displayed (e.g., {EXPECTED_EXAMPLE_AGENT!r})"
+                "Step 5 — Verify only matching agents are displayed (e.g., an agent whose name contains the term)"
             ):
                 agent_hub.wait_for_agent_card_count_not(len(baseline_cards), timeout=UI_ELEMENT_TIMEOUT)
                 filtered_cards = agent_hub.get_visible_agent_card_names()
@@ -151,9 +151,8 @@ class TestAgentHubSearchBarFiltersInRealTime:
                 # Every returned name-match must be rendered (cards carry the name as a prefix of their text).
                 missing = [n for n in name_matches if not any(c.startswith(n) for c in filtered_cards)]
                 assert not missing, f"Name-matching agent(s) returned by the server but not rendered: {missing!r}"
-                assert agent_hub.get_agent_card(EXPECTED_EXAMPLE_AGENT).first.is_visible(), (
-                    f"Expected the case's own named example {EXPECTED_EXAMPLE_AGENT!r} "
-                    "to be visible among the filtered results"
+                assert agent_hub.get_agent_card(name_matches[0]).first.is_visible(), (
+                    f"Expected the name-matching agent {name_matches[0]!r} to be visible among the filtered results"
                 )
 
             with allure.step("Step 6 — Clear the search field and verify all agents return to the list"):
@@ -166,9 +165,7 @@ class TestAgentHubSearchBarFiltersInRealTime:
                 )
 
             with allure.step("Step 7 — Verify zero console errors during typing, filtering, and clearing"):
-                # Known defect: #2537 — Step 7 stays red until fixed (sanctioned RED, deterministic):
-                # application_icon 404s (the default-icon CSP violation seen earlier is gone on DEV as of 2026-11-10) on Catalog cards.
-                # Assertion intentionally stays strict (no filtering of these errors).
+                # Known defect: #3197 (CSP image errors on load) — stays red (sanctioned RED); assertions strict.
                 assert not console_capture, (
                     f"Unexpected console errors: {[m.text for m in console_capture]!r}"
                 )

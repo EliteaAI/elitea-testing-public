@@ -6,6 +6,72 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Pin two folders independently (ELITEA-2161, STAGE2, 2026-12-04)
+
+- Pinning two folders via UI: each gets `chat-folder-pin-button` (total 2), still ONE `chat-conversation-group-header-pinned`. Newest-pinned folder sorts first (DOM + y: header 299, f1 335, f0 443). Folders with children stay `data-expanded=true` after pin, rows intact, order identical after reload. `data-expanded` attr read once gave `[object Object]` - use row visibility. Setup API calls can time out once (10s) - transient. Detail: `l3_chat-multiple-folders-pinned-independently_ELITEA-2161.md`.
+
+## Pin from inside a folder (ELITEA-2158, STAGE2, 2026-12-04)
+
+- Conversation inside a folder: `chat-conversation-menu-pin-menuitem` is an `LI.Mui-disabled` with `aria-disabled="true"` (no `disabled` attr), pointer-events none, opacity 0.5; force-click is a no-op and the menu stays open. After Move to > Back to the list the same item has no aria-disabled (opacity 1) and "Pin on top" pins it (`data-pinned=true`, `chat-pin-icon`, pinned group, persists on reload, no toast). Move to item stays enabled in-folder. Detail: `l3_chat-pin-conversation-inside-folder-by-moving-out_ELITEA-2158.md`.
+
+## Pin folder keeps conversations (ELITEA-2154, STAGE2, 2026-12-04)
+
+- Folder with 3 API-seeded conversations stays expanded after "Pin on top"; all 3 `chat-conversation-item-{id}` rows persist (also after reload). Row inner text is empty right after expand: condition-wait before reading names. Detail: `l3_chat-pinned-folder-retains-conversations_ELITEA-2154.md`.
+
+## Multiple pins via UI (ELITEA-2159, STAGE2, 2026-12-04)
+
+- Both pins via UI work: folder dot-menu labels `['New chat','Rename','Pin on top','Delete']` -> `folder_menu_pin_item`; conv `click_conversation_menu_item("pin")`. Y order (1440x900): pinned header 299, pinned folder 335, pinned conv 371, unpinned folder 415, Today header 523, unpinned conv 559; identical after reload. Detail: `l3_chat-left-panel-order-after-multiple-pins_ELITEA-2159.md`.
+
+## Pinned-ordering of the sidebar (ELITEA-2151, STAGE2, 2026-12-04)
+
+- Single pinned section: `chat-conversation-group-header-pinned` header, then pinned folders (`chat-folder-item-{id}` with `chat-folder-pin-button`), then pinned conversations (`data-pinned="true"` + `chat-pin-icon`), then unpinned folders, then `chat-conversation-group-header-today` + unpinned convs (`data-pinned="false"`). Order identical after reload. `pin_folder_via_api` + `create_conversation` seeding works; reload needed after API seeding. Detail: `l3_chat-pinned-order-above-unpinned_ELITEA-2151.md`.
+
+## Drag conversation onto folder (ELITEA-2142, STAGE2, 2026-12-04)
+
+- dnd-kit (`useDragAndDrop.js`): PointerSensor needs >= 8px before drag starts -> use `page.mouse` down / move 15px / move to folder centre (steps) / up. Drag wrapper = parent `div[role=button][aria-roledescription=draggable]` of `chat-conversation-item-{id}`; drop target = `chat-folder-item-{id}` (id `folder-{id}`).
+- Drop moves the chat (gone from Today, folder auto-expands, persists on reload) but shows NO toast for a single item (toast only when >1 dragged; "Chat moved to ..." belongs to the Move-to menu path). Highlight = absolute overlay sibling with cyan box-shadow; no testid. Detail: `l3_drag-drop-conversation-to-folder_ELITEA-2142.md`.
+
+## Unpin a pinned folder (ELITEA-2153, STAGE2, 2026-12-04)
+
+- Pinned folder row: `chat-folder-pin-button` (aria-label "Unpin folder"), sorts above unpinned. Folder menu labels `New chat / Rename / Unpin / Delete` (no testids; "Unpin" = role=menuitem name "Unpin"). Unpin = one PATCH `/prompt_lib/{project}/{id}` 200, no toast; pin icon gone, folder drops below newer unpinned folders, conversations stay, menu flips back to "Pin on top"; persists on reload. `data-expanded` attr read gave `[object Object]` in a probe. Detail: `l3_chat-unpin-pinned-folder_ELITEA-2153.md`.
+
+## Share Chat modal on an existing team conversation (ELITEA-2167, STAGE2, 2026-12-04)
+
+- Blank new chat: NO Users card, plus menu HAS `invite-users-menuitem` (opens modal with Cancel/Done). After first send: plus menu lacks Invite Users; expanded panel shows `chat-users-access-card` + `chat-users-access-share` (visible, no hover); modal footer Cancel/Save.
+- Modal handles: `share-modal`, `share-tab-team`, `share-search` (clear before re-typing), `share-dropdown-row`, `share-selected-count`, `share-add` (disabled at 0 selected), `share-save`, `share-cancel`, `share-close`, `share-access-row`, `share-remove-row`. Save -> toast "Access updated", card "N users". Cancel or x with pending adds -> role=dialog "unsaved changes" with Cancel/Leave buttons (no testids). Reopened modal lists only the owner (1 row) despite 3 users on card.
+- Sidebar: `chat-conversation-item-{id}` has child `conversation-multi-user-icon` for shared chats. Full detail: `l1_team-chat-share-add-users-cancel-close_ELITEA-2167.md`.
+
+## Share Chat multi-select, users dropdown, @mention, remove (ELITEA-2168, STAGE2, 2026-12-04)
+
+- Selecting a row twice in `share-dropdown` toggles it off (`share-selected-count` 4 -> "3 selected"); `share_modal_add_user` adds one user per call, no multi-select helper yet. `share-remove-row` appears on row hover, removal is pending until `share-save` (toast "Access updated"); x then `share-cancel` -> unsaved dialog -> Leave keeps access.
+- Users dropdown (`chat-users-access-collapsed-button`, panel must be COLLAPSED): `chat-users-mention-everyone`, `-me` (own row "(You)" + `-owner`), `-user` rows (hover shows only the "@" `.mention-icon`, no delete), `-share`. Everyone click inserts "@Everyone " (#1119 NOT reproduced on STAGE2). Composer `@` popper `chat-user-mention-list` excludes the owner. Sends to users/@everyone add +1 message, no assistant reply. Old "Add users"/"Remove user?" notes under ELITEA-2168 above are retired.
+- Detail: `l1_team-chat-share-multi-users-mention-remove_ELITEA-2168.md`.
+
+## Unsent-chat USERS participants: remove user (ELITEA-2170, STAGE2, 2026-12-04)
+
+- Avatar group / "Remove user?" flow exists ONLY on an UNSENT team chat with invited users (`!isSaved`); after first Send the panel shows `chat-users-access-card` instead (no delete). Expand panel -> hover `chat-participants-users-avatar` with `force=True` ("@" cover overlay intercepts) -> `chat-participants-badge-button` -> `chat-participants-popper` ("USERS | names | All users"). Row `chat-participant-row-user_<id>_` (dynamic) holds `chat-participant-remove-button` (aria-label "Remove user", hover reveals). Dialog: "Remove user? | Are you sure to remove the <name> user from chat? | Cancel | Remove". After Remove popper stays open, avatar count -1.
+- Detail: `l1_team-chat-remove-user-via-users-dropdown-confirm-dialog_ELITEA-2170.md`.
+
+## Folder expand/collapse + empty state (ELITEA-2148, STAGE2, 2026-12-04)
+
+- Folders with conversations render `data-expanded="true"` already on load; empty folders `"false"`. Toggle via `ChatPage.toggle_folder(id)` (folder icon); a click on the folder row centre can land on a nested conversation and not toggle.
+- Collapsed folders keep children mounted (MUI Collapse): conversation item count stays 1, visibility false. Assert not-visible, never count 0. Empty-state `chat-folder-empty-state` is mounted always, visible only when expanded; text on STAGE2 "No chats added" (case says "No conversations added").
+
+## Move to > Create folder (ELITEA-2137, STAGE2, 2026-12-04)
+
+- `select_move_to_create_folder()` -> inline `chat-folder-name-input` focused, value `New folder`, confirm/cancel visible. Confirm creates folder (POST `folder/prompt_lib/100` -> 201, id in body) AND moves the chat in one action; toast `Chat moved to "New folder" folder successfully`. Target folder is already expanded afterwards - guard before `expand_folder`.
+
+## Move to > Back to the list (ELITEA-2139, STAGE2, 2026-12-04)
+
+- Submenu item `chat-move-to-back-to-list-menuitem` ("Back to the list"); current folder's item `chat-move-to-folder-{id}-menuitem` has `aria-disabled="true"`. Context menu keys: rename, move-to, playback, export, share, pin, delete.
+- Back-to-list toast text: `Chat moved to ungrouped area successfully`; conversation returns to Today group, folder stays (empty, still `data-expanded="true"`). Wait for prior toast to detach before reading `toast_message.first`.
+
+## Search + Modules panel (ELITEA-2162, STAGE2, 2026-12-04)
+
+- Search: `conversation-search-button` -> `conversation-search-input` (auto-focused) + `conversation-search-clear-button`; list stays rendered until a query is typed; results are `chat-conversation-item-{id}` (same testid as the plain list); filter is server-side debounced `folder/prompt_lib?...query=`.
+- Conversation create for tests: POST `/api/v2/elitea_core/conversations/prompt_lib/{project}` `{name}` -> 201 `{id}`.
+- Modules: `plus-menu-button` -> click (not hover) `internal-tools-menuitem` -> `modules-toggle-{key}`. STAGE2 renders 9 keys (`image_generation,data_analysis,elitea_builder,ask_user,planner,pyodide,swarm,lazy_tools_mode,web_search`) which differs from `ChatPage.MODULE_TOGGLE_ORDER` (10 keys, DEV-shaped). Enumerate at runtime; never hardcode count/order. Toast text `Modules configuration updated`; outside click closes panel.
+
 ## Composer send/speaking-mode swap (ELITEA-2466, 2026-10-22)
 
 - `SendButton.jsx`: empty input renders `button[aria-label="enter speaking mode"]` (no testid); non-empty renders `chat-send-button` (absent from DOM when empty). Bottom bar also: `plus-menu-button`, `chat-clear-button`, `model-selector-name`, `model-settings-button`, `button[aria-label="start voice input"]`, `context-budget-ring`.
@@ -840,8 +906,6 @@ handle ELITEA-2458 added was reused verbatim and all resolved correctly.
   5-avatar-plus-overflow case without reusing the same four names twice.
 
 ## Conversation context menu — "Move to" submenu (ELITEA-2135/2137)
-
-## Conversation context menu — "Move to" submenu (ELITEA-2135/2137)
 - **CONFIRMED DEFECT, filed EliteaAI/elitea-testing-public#1117**: the "Move
   to" menu item's submenu (Create folder / Back to the list / existing
   folders) does NOT open reliably. Hovering it (even real mouse movement +
@@ -885,6 +949,10 @@ handle ELITEA-2458 added was reused verbatim and all resolved correctly.
   point's confirm ALSO moves a conversation in the same action (and DOES
   show a toast) — the two "Create folder" entry points are similar-looking
   but functionally different flows, don't conflate them.
+
+- STAGE2 re-check (2026-12-04, ELITEA-2135): single click opened the submenu first try; hover still does not. After a
+  move-to-existing-folder the target folder is already `data-expanded="true"` — don't click-toggle it blindly. Menu has 7
+  items (Rename, Move to, Playback, Export, Share, Pin on top, Delete). Folder seeding via `ChatPage.create_folder_via_api`.
 
 ## Pin conversation (ELITEA-2149)
 - `chat-conversation-menu-pin-menuitem` (pre-existing, ELITEA-2114) — single
@@ -1615,3 +1683,193 @@ on DEV.** Three load-bearing findings this pass:
 - Plain-language message in a blank chat -> AI message shows `chat-answer-tool-chip` text `Skill: <name>` and the skill's instruction marker token; ~9 s. No participant row is added.
 - Leftover project skills from crashed runs also match intents (extra chips) - assert chips by exact fixture name.
 - DEV had a transient 503 window on skills endpoints; wait/retry.
+
+**Added during ELITEA-3744 adjustment (implementation-time facts, verify before reuse):**
+- Settings -> Memory `/settings/memory`: Context window radio (`memory-context-window-mode`; options `context-window-mode-balanced|full` are `<label>`s wrapping a native `input[type=radio]`; checked state lives on the input). Selecting fires `PUT /social/author/` + `PUT /social/module_settings/<project>`; persists across reload. The "What's New" announcement dialog can intercept clicks on a fresh session.
+- In-chat widget: after the first message, expand the Participants panel (`chat-participants-panel-toggle-button`) -> `context-budget-panel` holds `context-window-mode-selector` with toggle buttons `context-window-mode-balanced|full` (`aria-pressed`), text `Balanced · 272K` / `Full · 400K`, and `context-budget-tokens` "of N tokens" (N = window minus safety margin; Balanced on a 400K model showed 269 280). There is NO literal "Total window" label on DEV; the mode tab label carries the window size.
+- Oracle: `GET /configurations/models/<project>` -> items[].display_name / context_window (`CredentialAPI.list_models`). Selected model's display name = `model-selector-name`.
+- `ChatPage.wait_for_ai_response` waits on the retired `button[aria-label="Copy to clipboard"]` (DEV split it into `chat-copy-markdown-button`/`chat-copy-text-button`) and times out on DEV; ELITEA-3744 waits on `chat-copy-text-button` instead. `wait_for_context_budget_panel` (text "Context Budget") is also stale (heading now "Context management"). Both are legacy-helper regressions, not touched here.
+- Env note: with no `automation/.env.test` present, `APP_PREFIX` defaults to '' and `/chat` 404s - run with `APP_PREFIX=/app`.
+
+## Chat run continues in background (ELITEA-4953, 2026-11-27)
+- Leaving a running chat by clicking another row: no dialog, no `DELETE` request. Row `chat-conversation-item-<id>` gains `chat-list-item-running-icon` (`aria-label="Generating…"`, no `[role=tooltip]` on hover headless) for the whole run; gone when run ends.
+- Live run: `chat-answer-tool-chip` appears ~2-4 s after send. After leave+return mid-run: chips restored WITHOUT `: <tool>` (#7763), "Agent is running…" bubble shown (no testid), Stop PRESENT (**Resolved/added during ELITEA-4953 implementation:** icon-only button next to the bubble, no testid/aria-label; `ChatPage.COMPOSER_STOP_BUTTON`; `chat-inject-button` is "Send to the running agent", absent when not injectable — earlier "Stop absent" note was a wrong locator, per #3052). After end + re-open: accordion collapsed; click `[data-testid=chat-answer-thought-accordion] button` to see 5 chips `<Toolkit>: <tool> · <dur>`.
+- `message_traces/prompt_lib/{pid}/{conv}` -> `{total, rows}`; 5 `tool_call` + 1 `thinking_step`.
+- `platform-banner-close` must be dismissed first (modal intercepts clicks). Participant picker item testid `agents-menu-item-agent-<pid>-<agent_id>`.
+- Fixtures R7385* (agent/toolkits) are created via `ToolkitAPI.create_toolkit(..."openapi", {spec, selected_tools, openapi_configuration})` + `AgentAPI.create_agent_full` + `PATCH /elitea_core/tool/...` link; token-auth clients work with `[]` cookies.
+
+## Leave a running chat 4 ways + New response dot (ELITEA-4954, 2026-11-27)
+
+- Sidebar testids: `sidebar-new-chat-button`, `sidebar-toggle`, `sidebar-explore` -> `sidebar-explore-{agents,pipelines,skills,toolkits,mcps,applications,credentials}`; Artifacts is a plain link (no testid, href `/app/<pid>/artifacts`).
+- New chat: URL `/app/chat`, composer enabled at once, 0 dialogs/DELETE while a run continues. Browser Back from `/app/agents` returns to `/chat/<A>`.
+- Sidebar is COLLAPSED (no `chat-conversation-item-*`) on /chat reached from Artifacts and while on Agents/Artifacts: click `sidebar-toggle` to see rows.
+- Dot: `chat-list-item-unread-badge` in A's row, `data-reason="new_response"`, `aria-label="New response"` (no `[role=tooltip]` headless); clears when A opens and stays gone. Source `ConversationRunIndicator.jsx`.
+- Participant row count + `switch_participant_button` text must be awaited before send, else the message goes to a plain chat (no tool chips).
+
+## New chat + send-and-switch race (ELITEA-4956, 2026-11-27)
+- New chat button is now `sidebar-new-chat-button` (`/app/chat?create=1`); `ChatPage.click_create_new_conversation` uses the older `sidebar-create-button` and timed out on DEV today (verify before reuse).
+- `#<agent name>` in the empty composer opens a "SEARCH RESULTS" panel (no testids; row text = agent name + "Agent"); clicking the name text sets the participant (`switch_participant_button`). `get_by_role("option")` matches nothing there.
+- One `page.evaluate` clicking `chat-send-button` then `chat-conversation-item-<B>` completes in ~30 ms: URL stays on B, new row `chat-conversation-item-<newid>` gets `chat-list-item-running-icon` (aria-label "Generating…"), generated title (e.g. `Word SMK4.`), run ends ~40 s with `RUN-DONE SMK4`, 5 tool_call traces.
+- No `.env.test` on this host -> `APP_PREFIX` empty -> 404 page; run with `APP_PREFIX=/app`. venv lacks pytest-rerunfailures (use `-o addopts=""` for probes).
+
+## Two concurrent runs + Stop isolation (ELITEA-4957, 2026-11-27)
+- Two chats can run at once: both rows show `chat-list-item-running-icon`. Stop in C -> one `DELETE /elitea_core/task/prompt_lib/<pid>/<C message_group_uuid>`; C icon + Stop gone, A icon stays, `has_running_task` A True / C False. Socket `chat_run_status` frames carry `conversation_id`, `message_group_uuid`, `status` (running/stopped).
+- `ChatPage.add_agent_participant_by_id` timed out on DEV today for a 2nd conversation (picker: "No agents found" for the run-unique agent; empty search lists 39). Workaround: API-attach participant (`POST .../participants/prompt_lib/{pid}/{conv}`, list body, entity_name application) then click `chat-participant-row-*` to ACTIVATE until `chat-switch-participant-button` shows the name; unactivated send goes to the default assistant (no run).
+- No testid found for the "New response" dot on a list row (row contains `conversation-multi-user-icon`, `conversation-menu-menu-button`).
+
+## Ask User pause while away (ELITEA-4955, 2026-11-27)
+
+- Waiting dot: `chat-list-item-unread-badge[data-reason=waiting]` in the row (aria-label "Waiting for your answer"); replaces the running spinner when the run pauses on `ask_user` (~10-15 s with the fixture).
+- Card (`ClarifyingQuestionControl`) has no testids: match question/option text exactly; action button reads "Skip" until an option is picked, then "Continue". Pill "Agent paused — waiting for your input" shows above the composer.
+- `ask_user` for an agent comes from `meta.internal_tools: ["ask_user"]` on the version (fixture `ask_user_agent`).
+
+## New chat in Team project: attach + model change + auto-name (ELITEA-2091, STAGE2 2026-12-03)
+- Model selector on release/2.0.9: `model-selector-button` opens a listbox of `model-selector-option-{model-id}` (role=option, `aria-selected`; every option has an svg so "checkmark" = aria-selected). Existing `ChatPage.select_model()` (role=menuitem text) is stale for this UI.
+- Plus menu label instance shows only "Attach Files" - the "N left" counter lives solely in the hidden toolbar instance's tooltip (`chat-attach-button-tooltip`).
+- Drop onto `chat-input` with dispatched dragenter/dragover/drop + DataTransfer creates `chat-attachment-chip-{i}` exactly like the picker.
+- After send: URL -> `/chat/{id}?name=...`, user `chat-message-item` carries text + filenames, `chat-artifact-file-card` per file, "Naming" row appears briefly (<8s poll caught it) then title (truncated-ish first message).
+- Sidebar project switch: `project-selector-trigger` -> `select-option-{id}`; NPS survey dialog may appear at end of session (ignore).
+
+## Open existing conversation from a folder (ELITEA-2098, STAGE2 release/2.0.9)
+- `chat-conversation-item-{id}` DOES carry `data-active="true|false"` and `data-pinned` on release/2.0.9 (`ConversationItem.jsx:370`) - supersedes the older "no data-active" note.
+- Folder row `chat-folder-item-{id}` `data-expanded`; after a reload the folder containing the ACTIVE conversation renders already expanded. Click on `chat-folder-icon` toggles.
+- Seeding: move a conversation into a folder with `PUT /elitea_core/conversation/prompt_lib/{pid}/{cid}` `{"folder_id": fid}` (200). `PUT /social/move_to_folder/prompt_lib/{pid}` returned 500 on STAGE2. Create-conversation API ignores `folder_id`.
+- URL after clicking a folder conversation can stay `/app/chat` for a moment before becoming `/chat/{id}?name=...` - prefer `data-active` + message text.
+- Participants: Private project renders no `chat-participants-badge-users`; Team project (STAGE2 48) does. Expanded view has `chat-users-access-card/-label/-summary/-share`.
+- `platform-banner-top` intercepts clicks on `chat-participants-panel-toggle-button` until `platform-banner-close` is clicked.
+- Delete: `DELETE /elitea_core/conversation/prompt_lib/{pid}/{id}` and `/elitea_core/folder/prompt_lib/{pid}/{fid}` -> 204.
+
+## Conversation inline rename editor (ELITEA-2099, STAGE2 release/2.0.9, 2026-12-03)
+
+- Menu item is labelled **Rename** (testid `chat-conversation-menu-rename-menuitem`); case text says "Edit".
+- Clicking it swaps the row (`chat-conversation-item-{id}`) for an editor: `input[type="text"][autocomplete="off"]` (no testid), check wrapper `div:has(> svg[viewBox="0 0 14 10"])` (no testid/aria), X = its next sibling div. Editor is NOT inside the row testid. Check/Enter -> `PUT /api/v2/elitea_core/conversation/prompt_lib/{pid}/{id}` 200; X reverts. Name persists across navigation + API.
+- A clean STAGE2 Private project has zero conversations: seed via `ConversationAPI.create_conversation`.
+
+## New chat in Private project: +Chat toggle + default LLM + auto-name (ELITEA-2090, STAGE2, 2026-12-03)
+
+- Private project = id 100 on STAGE2 (selector text "P\nProject:\nPrivate"). `sidebar-new-chat-button` is enabled on `/chat` with an open conversation, **disabled** on a blank greeting chat, re-enabled within ~0.5s of Send (not gated on generation/naming). Old lextend AFS for 2090 retired (its target spec was deleted from main).
+- Default model on blank chat (`model-selector-name`) = "GPT-6-Luna" on STAGE2 (env/config-specific); unchanged after send. Naming = truncation ("Generate test cases for login"); "Naming" text seen via 100ms body poll.
+- Send creates POST conversations 201 -> select_conversation 200 -> PUT conversation 200 x2; URL `/chat/{id}?name=...`. No console errors.
+
+## Open existing conversation from Today / Context Budget ring / USERS card (ELITEA-2095, STAGE2, 2026-12-03)
+
+- Today group: `chat-conversation-group-header-today` wraps header + items; header `div[role=button]` carries `aria-expanded` (true by default). Items `chat-conversation-item-{id}`. Team project (`users_team_project_id`=48 on STAGE2) shows only the `today` group when chats are recent; Private project had no group header in the probe.
+- `context-budget-panel` is ABSENT from the chat DOM on STAGE2. Context budget = `context-budget-ring` (`role=button`, aria-label "Context N% used", `aria-expanded`, `aria-haspopup=dialog`); click opens popover (`context-budget-popover`, `-title`, `-edit-button`, `context-window-mode-*`, `context-budget-tokens` "5 447 of 269 280 tokens", `-percentage`, `-messages-count`, `-summaries-count`, `-chat-input-tokens`, `-chat-output-tokens`, `-chat-cost`). Messages counter (12) != visible `chat-message-item` count (10).
+- Participants panel is collapsed by default; toggle `chat-participants-panel-toggle-button` `data-expanded`. Expanded USERS section = `chat-users-access-card/-label/-summary/-share`, text "Only You"; `chat-participants-users-avatar` count 0. Collapsed badge `chat-participants-badge-users` visible in Team project.
+- Scroll container `chat-messages-scroll-container` (DIV, aria-label "scrollable content"). MCP chrome missing on host: use python-playwright probes with `.playwright-mcp/target-storage-state.json`.
+
+## Delete-confirmation modal UI (ELITEA-2116, STAGE2 release/2.0.9, 2026-12-03)
+
+- Testids all present: `delete-confirm-dialog|title|message|cancel-button|button`. Title "Delete confirmation"; body "Are you sure to delete the {name} chat? It can't be restored." (long names truncated with "...").
+- Dialog root `role=presentation`, no aria-labelledby (#694). Backdrop `.MuiBackdrop-root` full-viewport rgba(0,0,0,0.5).
+- Cancel = `MuiButton-eliteaSecondary` (bg rgba(255,255,255,.1)), Delete = `MuiButton-eliteaAlarm` (bg rgb(215,22,22)); Cancel x < Delete x.
+- Escape and `mouse.click(5,5)` on backdrop both close the dialog, no DELETE, item stays.
+- Playwright MCP chrome missing on host: use scripted python-playwright with `.playwright-mcp/target-storage-state.json`.
+
+## Catalog modal starter-click -> new chat (ELITEA-2093, 2026-12-03, STAGE2)
+- Clicking a `catalog-agent-modal-starter-item` closes the modal, lands on blank `/app/chat`, fills `chat-message-input` with the starter text, shows agent chip (`chat-switch-participant-button` + `chat-version-selector-trigger`, text "V1.2" upper-case) and `chat-conversation-starter-tile` tiles (== modal starter count). No auto-send. Send -> `/chat/{id}?name=New+Chat`, "Naming" in body text at first poll, row retitled by AI shortly.
+- Case agent "Assistant for ELITEA Documentation"/"Tell me about Elitea" absent on STAGE2; starter-bearing agents there: Code Review Assistant (2), Business Analyst (4), API Testing Buddy (4). Resolve at run time.
+- `catalog-search-input` testid sits on the input element itself (`[data-testid=...] input` finds nothing).
+- Chat textarea: a second hidden textarea (value "x") exists; use `chat-message-input`. Private project id on STAGE2 = 100.
+
+## Delete last remaining conversation -> empty state (ELITEA-2117, 2026-12-03, STAGE2)
+- After deleting the only conversation: URL resets to `/app/chat`, item + date-group header count 0, `chat-new-conversation-greeting` shown (logo = plain `img` inside it, alt is env brand e.g. "EliteaStage2", no testid), `chat-message-input` enabled, `sidebar-new-chat-button` enabled. A SUCCESS toast "The {name} chat has been successfully deleted." appears (`toast-message`) - assert no error-severity toast, not "no toast".
+- Delete modal on STAGE2: title "Delete confirmation", body "Are you sure to delete the {name} chat? It can't be restored." DELETE conversation + select_conversation both 204.
+- API-created conversations have no messages; opening one gives `data-active="true"` and URL `/app/chat/{id}?name=...`.
+- Precondition "exactly one conversation" needs API purge of the private project's conversations in setup.
+
+**Added during ELITEA-2117 implementation:** `ChatPage.NEW_CONVERSATION_GREETING_LOGO` (css `img` within `new_conversation_greeting`, hint `chat-new-conversation-logo-image`) and `CONVERSATION_GROUP_HEADER_PREFIX`. Setup purges all private-project conversations via API (list pages by 10 — loop until empty); test is destructive, run serially. Green on STAGE2 first run (~26s).
+
+## Delete a conversation inside a folder (ELITEA-2115, STAGE2 2026-12-03)
+- API seeding is enough: `POST /elitea_core/folder/prompt_lib/{pid}` + `POST .../conversations/prompt_lib/{pid}` + `PUT .../conversation/prompt_lib/{pid}/{id}` `{folder_id}`; folder renders auto-expanded after reload when it holds the active conversation.
+- In-folder conversation menu = same 7 items as top-level; delete uses `chat-conversation-menu-delete-menuitem` -> `delete-confirm-*`. Deleting the active conversation auto-navigates to a remaining one (extra `DELETE select_conversation` call); last one -> `/app/chat`.
+- Emptied folder stays, `data-expanded="true"`, shows `chat-folder-empty-state` "No chats added"; no numeric count in the folder header.
+
+## Folder rename — STAGE2 re-verification (ELITEA-2131, 2026-12-03, release/2.0.9)
+- `chat-folder-name-{input,confirm-button,cancel-button}` and `data-disabled` on confirm all present on STAGE2. Unchanged name => `data-disabled="true"`, click is a no-op (no write requests), cancel closes the editor.
+- **Folder dot-menu items carry NO testid on STAGE2** (New chat / Rename / Pin on top / Delete all `data-testid=None`) — `ChatPage.FOLDER_MENU_RENAME_ITEM` is dead; use role=menuitem name "Rename" with a `suggested_testid`.
+- Folder created via `create_folder_via_api` shows at `chat-folder-item-{id}`; the 2458 spec's test file is no longer on main.
+- Playwright MCP chrome binary is missing on this host; use a scripted Python Playwright probe (`PYTHONPATH=. ../.venv/bin/python`) with `.playwright-mcp/target-storage-state.json`.
+
+
+## Folder create-then-cancel (ELITEA-2120, STAGE2 2026-12-03)
+- Create flow: `chat-create-folder-button` -> `chat-folder-name-input` prefilled "New folder", focused. Typing a valid name leaves `chat-folder-name-confirm-button[data-disabled="false"]`. Clicking `chat-folder-name-cancel-button` closes the editor immediately, no folder POST/PUT/DELETE fires, no list change, no console errors.
+- Playwright MCP chrome binary still missing; scripted python-playwright probe with `.playwright-mcp/target-storage-state.json` works. Fresh STAGE2 account had an empty folder list.
+
+## Conversation rename — 50-char boundary (ELITEA-2102, STAGE2 release/2.0.9, 2026-12-03)
+- Rename input has NO `maxlength` attr; limit is JS: `value.slice(0, MAX_CONVERSATION_LENGTH)` (=50, `src/common/constants.js`). `fill("A"*50)` keeps 50; typing 55 chars yields 50. Save with 50 -> PUT 200, row shows full 50 chars, no error toast, API name length 50. Reuse ChatPage `conversation_name_input` / `conversation_name_confirm_button` (ELITEA-2099).
+
+## Pinned folder rename (ELITEA-2130, STAGE2 release/2.0.9, 2026-12-04)
+- Pin a folder deterministically via API: `PATCH {api}/elitea_core/folder/prompt_lib/{project}/{id}` body `{"is_pinned": true}` -> 200 (`meta.is_pinned`). Sidebar needs a reload to reflect it.
+- Pinned folder row (`chat-folder-item-{id}`) contains `[data-testid="chat-folder-pin-button"]` (aria-label "Unpin folder") — the pin icon; absent for unpinned folders (FolderAccordion.jsx:136-147). Row stays `chat-folder-item-{id}`; rename (PUT) keeps same id + pin, survives reload.
+- Folder dot-menu on STAGE2: New chat / Rename / Unpin (or "Pin on top") / Delete; menuitems carry no testid.
+
+## Conversation context menu + delete flow (ELITEA-2114, 2026-12-04, STAGE2 release/2.0.9)
+
+- Context menu (default private project) = 8 items: Rename, Move to, Playback, Duplicate, Export, Share, Pin on top, Delete. Testids `chat-conversation-menu-{rename,move-to,playback,export,share,pin,delete}-menuitem`; Duplicate has none; no make-public. Count helper `get_open_conversation_menu_item_count()` returns 7.
+- Delete dialog handles `delete-confirm-{dialog,title,message,button,cancel-button}`; sidebar item `data-active` works; deleting the active conversation auto-navigates to a sibling. All verified green via a scratch run of the pre-removal spec (`git show 3fcc1478^:automation/tests/ui/chat/test_conversation_deletion_flow.py`).
+
+## Folder plain rename (ELITEA-2121, 2026-12-04, STAGE2)
+- Unpinned folder dot-menu labels live: `New chat, Rename, Pin on top, Delete` (pinned: `Unpin`). Existing `open_folder_menu` / `open_folder_rename_editor` / `set_folder_name` / `folder_name_confirm_button` / `folder_name_cancel_button` drive the whole flow with no new locators; rename issues one `PUT .../elitea_core/folder/prompt_lib/{project}/{id}`, no error toast, name persists after reload.
+
+## Folder create with custom name — checkmark saves (ELITEA-2119, STAGE2, 2026-12-04)
+
+- Flow confirmed live with existing ChatPage handles only: `chat-create-folder-button` -> `chat-folder-name-input` ("New folder" default) -> `set_folder_name()` -> `chat-folder-name-confirm-button[data-disabled="false"]` -> click -> `POST /api/v2/elitea_core/folder/prompt_lib/{project}` 201 `{name,id,position}` -> editor closes, `chat-folder-item-{id}` (`data-expanded="false"`) shows the name as plain text (no `<input>` inside), persists after reload.
+- No console errors; folder created by UI is deleted via `delete_folder_via_api(id)` (HTTP 204 on STAGE2).
+- Platform banner (`platform-banner-close`) may appear; dismiss before clicking.
+
+## Pin folder via "Pin on top" (ELITEA-2152, STAGE2, 2026-12-04)
+- Folder dot-menu (unpinned): `New chat, Rename, Pin on top, Delete`; pinned: `... Unpin ...`. Menuitems carry no testid (role+name only).
+- Clicking "Pin on top": single `PATCH /elitea_core/folder/prompt_lib/{project}/{id}` -> 200, no toast; folder list re-sorts (pinned first), `chat-folder-pin-button` appears (aria-label "Unpin folder"). Persists after reload.
+- New folders list newest-first; moving to top is only observable with a second folder above the target. Conversations inside stay intact (`get_folder_conversation_items`).
+- `data-expanded` read right after pin returned a non-string in a probe; judge expansion by row visibility.
+
+## Header create-folder re-verified on STAGE2 (ELITEA-2132, 2026-12-04)
+- `chat-create-folder-button` sits right of `conversation-search-button` in the CHATS header. Click -> placeholder editor (input "New folder", focused, no POST); confirm -> single POST 201, folder prepended at index 0, collapsed, `chat-folder-empty-state` reads "No chats added" (case text says "No conversations added"). All testids served on STAGE2; no console errors. AFS: `l3_chat-folder-creation-via-chats-header-icon_ELITEA-2132.md`.
+
+## In-chat "Create Agent" canvas (ELITEA-2166, STAGE2, 2026-12-04)
+
+- `agents-menuitem` opens its submenu on CLICK (hover did not reveal it on STAGE2); submenu holds `agents-submenu`, `agents-search-input`, `agents-create-new-button` (label "Create Agent"). Private project plus menu = 6 menuitems (internal-tools, agents, pipelines, skills, toolkits, mcps), no `invite-users-menuitem`.
+- Canvas: `agent-canvas-title|subtitle|close-button`, `agent-canvas-section-{general,instructions,welcome-message,chat-starters,advanced}`, `agent-name-input`/`agent-description-input` are the `<input>` itself, `agent-instructions-input` is a contenteditable DIV; `agent-save-button`. After Save: title `echo`, subtitle `base`; POST `applications/prompt_lib/100` 201.
+- With canvas open, `chat-switch-participant-button` already reads the agent name; participants popper text `AGENTS / echo / Editing...`. After close: `chat-version-selector-trigger` = `base`.
+- `platform-banner-top` (STAGE2 release banner) intercepts clicks on the canvas Save button; click `platform-banner-close` first.
+- Cleanup: `DELETE /api/v2/elitea_core/application/prompt_lib/{pid}/{id}` and `.../conversation/prompt_lib/{pid}/{id}` both 204. Agent reply to first message arrived in ~1.4s (old #708 not reproduced).
+
+## Move to: folder A -> folder B (ELITEA-2141, STAGE2, 2026-12-04)
+- After a move into a folder the target folder is already `data-expanded="true"`; the move-to submenu disables the conversation's current folder (`aria-disabled="true"`) and lists other folders enabled. Toast: `Chat moved to "<name>" folder successfully`.
+- Toast-wait gotcha: `expect(toast_message).to_have_count(0)` right after a click passes before the toast mounts; wait visible, then detach, else the next `toast_message.first` is the previous move's toast.
+- `scripts/storage_state.py` login 500'd once (login_callback) then worked on retry.
+
+## Team chat - Users dropdown mention + Share modal (ELITEA-2174, STAGE2 rel/2.0.9, 2026-12-04)
+
+- Users card: `chat-users-access-collapsed-button` (aria-label "Users in this chat") + `chat-users-access-collapsed-badge` (count incl. owner). Dropdown `chat-users-mention-dropdown` -> `-summary` ("3 users"), `-everyone`, `-me`/`-owner`, `-user` (per participant) > `-name`, `-share`. Click on a user row inserts `@Name ` (trailing space) and closes the dropdown; reopen works. Two clicks append.
+- Typed `@` list testids: `chat-user-mention-list` / `chat-user-mention-item-{id}` (incl. `@everyone`); needs `press_sequentially`, and `@` only opens in a chat with other users.
+- "Invite Users" (plus menu) now opens a **Share Chat** modal (not "Add users"): `share-search` (input), `share-dropdown-row`, `share-selected-count`, `share-add` (required before `share-done` enables), `share-access-row`, `share-done/cancel/close`. Old `ChatPage.add_users_*` handles are stale on STAGE2.
+- NPS widget overlay intercepts `chat-send-button`; send with Enter.
+- Mention-send in an existing chat creates only the user message (no LLM); first message of a brand-new chat still got an LLM reply (see AFS ELITEA-2174 Finding 1).
+
+## Users mention dropdown (ELITEA-2174 implementation, STAGE2, 2026-12-04)
+
+**Resolved/added during ELITEA-2174 implementation:** `chat-users-access-collapsed-badge` only renders once the conversation exists (after first send) - not right after Invite Users. The seed message gets an `ask_user` reply, so wait with `ChatPage.wait_for_generation_complete()` before counting items (count 2 appears before streaming ends). Plus-menu click right after `switch_project` can miss: `invite_users_via_share_modal` re-opens up to 3x. Team-project conversations must be deleted with `ConversationAPI(project_id=team_id)` (the session fixture is pinned to the private project; 404 otherwise).
+
+**Resolved/added during ELITEA-2167 implementation (STAGE2, 2026-12-04):** (1) Share icon `chat-users-access-share` is width-collapsed at rest and only clickable after hovering the card (summary box intercepts otherwise). (2) After Save the Share modal STAYS open (toast "Access updated", card "3 users"); close with x (no warning). (3) On reopen the access list shows saved users (Finding 2 did not reproduce: "People with access – 4" with 3 saved + 1 new). (4) Sidebar `conversation-multi-user-icon` stays `data-has-icon="false"` in the live session after Save/send; flips to "true" only after a page reload (possible stale-sidebar product issue, unfiled). (5) Badge `chat-users-access-collapsed-badge` renders only with the participants panel collapsed.
+
+## Unpin a pinned conversation (ELITEA-2150, STAGE2, 2026-12-04)
+
+- Pinned conversation's `chat-conversation-menu-pin-menuitem` text is "Unpin" (same testid toggles with "Pin on top"). Click = one `DELETE /api/v2/social/pin/prompt_lib/{project}/conversation/{id}` 204, no toast. Then `data-pinned="false"`, `chat-pin-icon` count 0, item back in `chat-conversation-group-header-today`, pinned header gone; persists on reload. No API pin helper in ChatPage; seed the pin through the UI menu. Detail: `l3_chat-unpin-pinned-conversation_ELITEA-2150.md`.
+
+## Search clear (X) restores default view (ELITEA-2164, STAGE2, 2026-12-04)
+- While search is open the magnifier `conversation-search-button` stays mounted. Typing `un` filters server-side: matching `chat-conversation-item-{id}` stays, non-matches vanish, and ALL `chat-folder-item-*` rows disappear (2 -> 0 on the test account).
+- Click `conversation-search-clear-button`: `conversation-search-input` and the X are removed from the DOM (count 0); the full list returns (folders back, non-match rows back, "Today" group header text; header has no testid). No console errors. AFS: `l2_chat-search-clear-x-restores-default-view_ELITEA-2164.md`.
+- API seeding via `ConversationAPI(browser_cookies=storage_state cookies)`; raw Bearer POST to `/conversations/prompt_lib/{pid}` returns 404 - use the cookie client.
+
+
+## Search no-results state (ELITEA-2163, STAGE2, 2026-12-04)
+- Typing a non-matching query (`xyznotexists`) -> `GET .../folder/prompt_lib/{pid}?...&query=...` 200; rows `chat-conversation-item-*` and `chat-folder-item-*` -> 0. Empty state inside `sidebar-chats-list`: span "No chats found" + "Try adjusting your search terms" (no testids; case text says "No conversations found"). Source: `ChatHistory.jsx:618` (release/2.0.9).
+- Quirk: "Still no chats created." (`GroupedConversations.jsx:87`, when total==0) is ALSO visible during a no-match search. Absent in default view when >=1 chat exists. Don't assert on it. No console errors. AFS: `l2_chat-search-no-results-state_ELITEA-2163.md`.
+
+## Single-user mention via users dropdown (ELITEA-2173, STAGE2, 2026-12-04)
+
+- Persisted chat with 1 invited user: badge `chat-users-access-collapsed-badge` = "2"; dropdown text `2 users | owner (You)/Owner | <name> | Share`. Click `chat-users-mention-user` -> composer plain text `@Hrach Sargsyan ` (no chip element; "highlight" unassertable). Typing "hi" then Enter -> `@Hrach Sargsyan hi`, message count +1, no assistant reply (stable 10s). Reuses ChatPage methods from 2174; no new declarations. Detail: `l2_mention-single-user-via-users-dropdown-click_ELITEA-2173.md`.
+
+**Added during ELITEA-2170 implementation:** on the unsent chat the `chat-participants-badge-button` is NOT nested under `chat-participants-badge-users` (UsersParticipantDropdown.jsx renders it standalone), so `open_participants_popover(section="users")` times out there; use `ChatPage.open_unsent_users_participants_popper()` (force-hover avatar, then page-wide badge button). Row-scoped helpers: `open_remove_user_dialog_by_name`, `hover_remove_user_button`.

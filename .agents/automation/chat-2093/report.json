@@ -1,0 +1,73 @@
+{
+  "batch": "chat-2093",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2093",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      28.1,
+      27.4,
+      26.4
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2093",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case text names agent 'Assistant for ELITEA Documentation' and starter 'Tell me about Elitea'. Neither exists on STAGE2, so the spec resolves a starters agent at run time. The case file should be updated. The modal header reads 'CHAT STARTERS' instead of 'CONVERSATION STARTERS' (#1042), the starter count is agent-specific rather than three, and 'Catalog' is Explore > Agents > Discover."
+        },
+        {
+          "kind": "note",
+          "note": "The 'Naming...' placeholder in step 8 is a transient window and is not hard-asserted. The test asserts the row sits under Today and ends with a non-empty title that is not 'Naming' or 'New Chat'."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case step 8 expects a 'Naming…' placeholder to appear and then resolve to a title. The spec asserts only the resolved state: the row is not 'Naming', not 'New Chat' and not blank. The AFS says the placeholder is transient and follows the ELITEA-2092 precedent. This is a declared and justified narrowing, not masking. The Coverage Map row for step 8 says 'asserted', which slightly overstates it. Rew… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/agent_hub/test_agent_hub_modal_starter_click_creates_new_chat.py:122-127"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation of case, AFS and diff is clean. Steps 1-8 each have an assertion at their own step. Step 4 asserts the modal is gone, the URL is /chat with no id, and the greeting is visible. Step 5 asserts the input equals the captured starter text. Step 6 asserts the agent chip, a version matching v\\d+ (case-insensitive), and tile count equal to modal count with the clicked starter among the tiles… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "The TMS pair is present. @pytest.mark.tms('ELITEA-2093') is there, and the @allure.issue URL points to chat/ELITEA-2093_create-new-conversation-via-agent-hub-using-a-conversation-starter.md. That file exists in the sibling TMS clone and its name carries the same id. I did not run tms_backwrite.py check, because the review is static."
+        },
+        {
+          "kind": "note",
+          "note": "Masking hunt found nothing. There is no skip, xfail or weakened expect. The candidate loop's `except AssertionError` only skips an agent with no starters, and the loop ends in a hard assert if none qualifies. Cleanup runs in `finally`. No sleeps are used. Ruff passes. Every page-object member the spec uses exists, and the diff adds no page-object locators."
+        },
+        {
+          "kind": "note",
+          "note": "The AI reply is asserted to contain the agent name. This is brittle if a future agent version changes its reply phrasing. It matches the ELITEA-2092 precedent and was observed live, so it is not blocking.",
+          "ref": "automation/tests/ui/agent_hub/test_agent_hub_modal_starter_click_creates_new_chat.py:118"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_create-conversation-via-catalog-conversation-starter_ELITEA-2093.md",
+      "branch": "tests/elitea-2093-catalog-starter-click",
+      "pr": 3150,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          28.1,
+          27.4,
+          26.4
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

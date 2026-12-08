@@ -1,6 +1,6 @@
 ---
 name: reproduce-elitea-bug
-description: Reproduce a reported Elitea bug and reach a verdict, verifying on the DEV environment as deployed (dev.elitea.ai) before concluding it is a real application defect. Elitea overlay on the generic reproducing-issues method; adds DEV verification, verdict labels, and evidence discipline. Reproduction + documentation only — never fixes code, and never files to elitea_issues (that is a separate, explicitly-requested step). Use when a `bug`-labelled card needs reproduction, whether triggered by the reproduce loop or asked for in a live session.
+description: Reproduce a reported Elitea bug and reach a verdict, verifying on the target env as deployed (DEV dev.elitea.ai or STAGE2 stage2.elitea.ai — .agents/testing.md § Target env) before concluding it is a real application defect. Elitea overlay on the generic reproducing-issues method; adds target-env verification, verdict labels, and evidence discipline. Reproduction + documentation only — never fixes code, and never files to elitea_issues (that is a separate, explicitly-requested step). Use when a `bug`-labelled card needs reproduction, whether triggered by the reproduce loop or asked for in a live session.
 allowed-tools:
   - Bash
   - Read
@@ -19,18 +19,21 @@ Works identically whether the **reproduce loop** dispatched you or a human asked
 a **live session** — the procedure is the same; only the loop's factory Deltas
 (`factory/loops/reproduce.md`) differ.
 
-## The one rule that makes a verdict trustworthy — verify on DEV as deployed (#699)
+## The one rule that makes a verdict trustworthy — verify on the target env as deployed (#699)
 
-**A verdict counts only when the scenario was reproduced on DEV as deployed.** A
+**A verdict counts only when the scenario was reproduced on the target env as deployed**
+(`$FACTORY_TARGET_ENV` / `ELITEA_URL` — DEV by default, STAGE2 when the factory is
+switched there; `.agents/testing.md` § Target env). Below, "DEV" means that env. A
 symptom seen anywhere else — a reporter's own browser, a stale tab, an unreviewed
 build — is a lead, not a confirmed application defect. So every `confirmed` verdict
 rests on your own run against:
 
-- **URL:** `https://dev.elitea.ai/` (`APP_PREFIX` = `/app`).
+- **URL:** the target env — `$ELITEA_URL` (`https://dev.elitea.ai/` or `https://stage2.elitea.ai/`;
+  `APP_PREFIX` = `/app`). Name the env in the Environment line (`DEV` / `STAGE2`).
 - **Auth:** real Keycloak login with `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` from
   `automation/.env.test`. The Keycloak field selector is `input[name="username"]`.
   Never print the values. (Playwright MCP: refresh
-  `scripts/dev_storage_state.py` first instead of typing credentials.)
+  `scripts/storage_state.py` first instead of typing credentials.)
 - **Browser Bash commands: `timeout=600000`** (Keycloak + SPA + WebSocket AI waits
   false-fail the 120s default).
 

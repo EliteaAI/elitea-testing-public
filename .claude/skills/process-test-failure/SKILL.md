@@ -306,7 +306,7 @@ Examples:
 - **TMS case:** <CASE-ID or "not found">
 - **AFS:** `<path>` (or "not found")
 - **Failure source:** <GHA run #NNNN | local run YYYY-MM-DD>
-- **Environment:** <dev.elitea.ai | next.elitea.ai>
+- **Environment:** <dev.elitea.ai | stage2.elitea.ai | next.elitea.ai>
 
 **Goal:** Reproduce, investigate, and **DELIVER A FIX** (PR, bug filing, or clarification)
 

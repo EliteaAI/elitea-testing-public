@@ -1,0 +1,38 @@
+{
+ "batch": "agent-instructions-default-mode",
+ "base": "origin/main",
+ "pr_unit": "trunk",
+ "integration_branch": "tests/batch-agent-instructions-default-mode",
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "seconds": [
+   41.73,
+   40.7,
+   41.41
+  ],
+  "failures": [],
+  "note": "3 separate invocations on STAGE2, trunk incl. merged origin/main; sanctioned rerun marker (#3196) added for external 429 throttling, 0 reruns used"
+ },
+ "cases": [
+  {
+   "id": "ELITEA-4741",
+   "outcome": "automated",
+   "review": "APPROVED",
+   "spec": "automation/tests/ui/agents/test_agent_instructions_default_mode.py::TestAgentInstructionsDefaultMode::test_instructions_default_mode_new_edit_saved_preview",
+   "afs": "test-specs/agents/lcritical_agent-instructions-default-mode-new-edit-saved-preview_ELITEA-4741.md",
+   "findings": [
+    {
+     "kind": "clarification",
+     "note": "Step 10 canvas opens Edit while unsaved; confirmed consistent by human on #3196"
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "automated": 1
+ },
+ "quality_flags": [],
+ "parked": [],
+ "expected_red": []
+}

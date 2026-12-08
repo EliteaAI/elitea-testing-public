@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import Page
 
 from .base_page import BasePage
-from .locator_descriptor import LocatorDescriptor
+from .locator_descriptor import LocatorDescriptor, ScopedLocator
 from utils.actions import action
 
 
@@ -29,20 +29,6 @@ class AgentsListPage(BasePage):
         testid="agent-search-input",
         fallback=lambda page: page.locator('input[placeholder="Let\'s find something amazing!"]'),
         description="Search agents input field"
-    )
-
-    # Fixed (ELITEA-1870): the previous testid ("create-agent-button") does
-    # not exist in the live DOM (confirmed via a full
-    # `[data-testid]` inventory on /agents/all — 0 matches); the real,
-    # confirmed-live testid on the sidebar create-agent control is
-    # "sidebar-create-button". The old `fallback` (a `get_by_label("Create
-    # Agent")` role lookup) also doesn't match live and is dropped per the
-    # testid-only locator policy (`.claude/rules/page-objects.md` — no
-    # fallback param). This is a page-object housekeeping fix; the button's
-    # click-to-navigate behavior itself was already correct.
-    create_agent_button = LocatorDescriptor(
-        testid="sidebar-create-button",
-        description="Create Agent button in sidebar"
     )
 
     table_view_button = LocatorDescriptor(
@@ -67,6 +53,22 @@ class AgentsListPage(BasePage):
     import_button = LocatorDescriptor(
         testid="agents-import-button",
         description="Import agent button in the Agents list page toolbar"
+    )
+
+    import_skills_summary = LocatorDescriptor(
+        testid="agent-import-skills-summary",
+        description="Import preview — 'N of N skills selected (the target project allows at most M per agent)' summary"
+    )
+
+    import_skill_select_checkbox = LocatorDescriptor(
+        testid="agent-import-skill-select-checkbox",
+        description="Import preview — per-skill select checkbox (MUI wrapper; inner input carries checked state)"
+    )
+
+    IMPORT_SKILL_CHECKBOX_INPUT = ScopedLocator(
+        role="checkbox",
+        suggested_testid="agent-import-skill-select-checkbox-input",
+        description="Native checkbox input inside the skill select checkbox wrapper (carries checked state)"
     )
 
     import_preview_dialog = LocatorDescriptor(
@@ -219,6 +221,15 @@ class AgentsListPage(BasePage):
     entity_card_name = LocatorDescriptor(
         testid="entity-card-name",
         description="Agent card name (title) — collection locator, one per visible card",
+    )
+
+    agents_add_button = LocatorDescriptor(
+        testid="agents-add-button",
+        description="Agents list '+ Add' button that opens the add menu (replaced the removed sidebar create button)",
+    )
+    agents_add_new_item = LocatorDescriptor(
+        testid="agents-add-new",
+        description="'New Agent' item of the agents add menu",
     )
 
     # Shared Card.jsx component testids (ELITEA-1899 testid-only rework —
@@ -467,11 +478,16 @@ class AgentsListPage(BasePage):
 
     @action("Click create agent")
     def click_create_agent(self, timeout: int = 10000):
-        """Click the Create Agent button in the sidebar."""
-        logger.info("Clicking Create Agent button")
-        self.create_agent_button.wait_for(state="visible", timeout=timeout)
-        self.create_agent_button.click(force=True)
-        self.wait_for_network(timeout=timeout)
+        """Open the New Agent form via the agents '+ Add' menu (sidebar create button was removed)."""
+        self.open_new_agent_form_via_add_menu(timeout=timeout)
+
+    @action("Open new agent form via add menu")
+    def open_new_agent_form_via_add_menu(self, timeout: int = 15000):
+        """Click '+' then 'New Agent' in the Agents list and wait for the create route."""
+        self.dismiss_banner_if_present()
+        self.agents_add_button.click()
+        self.agents_add_new_item.click()
+        self.page.wait_for_url(re.compile(r"/agents/create"), timeout=timeout)
 
     # ------------------------------------------------------------------
     # View switching
@@ -541,12 +557,11 @@ class AgentsListPage(BasePage):
     def import_agent(self, file_path: str, timeout: int = 10000):
         """Import an Agent from an exported ``.agent.md`` file.
 
-        Clicks the page-toolbar Import button (``agents-import-button``
-        data-testid — added via ``add-data-testid`` in the ELITEA-1795
-        testid-only rework, threading an optional ``testId`` prop through
-        the shared ``ToolbarImportButton``; see EliteaUI draft PR #552).
-        Clicking it opens a native OS file chooser directly (no
-        intermediate menu).
+        Dismisses the platform announcement banner if present, opens the
+        toolbar Add menu (``agents-add-button``), then clicks the
+        "Import from file" menu item (``agents-import-button`` — the
+        testid now lives on the menu item and only resolves once the menu
+        is open). That click opens the native OS file chooser.
 
         Handles the file chooser and waits for the "Import parameters"
         preview dialog (``agent-import-preview-dialog``) to render. Does
@@ -559,6 +574,9 @@ class AgentsListPage(BasePage):
             timeout: Maximum wait time in milliseconds for the dialog.
         """
         logger.info("Importing agent from file: %s", file_path)
+        self.dismiss_announcement_dialog_if_present()
+        self.agents_add_button.click()
+        self.import_button.wait_for(state="visible", timeout=timeout)
         with self.page.expect_file_chooser() as fc_info:
             self.import_button.click()
         file_chooser = fc_info.value

@@ -1,0 +1,1 @@
+{"slug":"adjust-3366-elitea-builder","card":3079,"cases":[{"id":"ELITEA-3366","outcome":"automated","class":"A+E","spec":"tests.ui.chat.test_skill_creation_from_chat_chip_canvas.TestSkillCreationFromChat.test_skill_created_from_chat_chip_opens_canvas","review":"APPROVED"}],"gate":"green","gate_detail":{"env":"STAGE2","runs":3,"green":3}}

@@ -18,7 +18,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from .base_page import BasePage
 from .agent_form_page import AgentFormPage
-from .locator_descriptor import LocatorDescriptor
+from .locator_descriptor import LocatorDescriptor, ScopedLocator
 from .internal_tools import InternalTool, get_tool_testid
 from components.mui import Dialog, Popper
 from utils.actions import action
@@ -68,6 +68,34 @@ class AgentDetailPage(AgentFormPage):
     create_version_close_button = LocatorDescriptor(
         testid="agent-version-dialog-close-button",
         description='"Create version" dialog — X close button'
+    )
+
+    # Unsaved-changes warning (UnsavedModal.jsx) shown on a VERSION switch while the
+    # form is dirty. Only the confirm ("Leave") button carries a testid on STAGE2
+    # (release/2.0.9); Cancel and the message are ladder rungs (ELITEA-4742).
+    unsaved_modal_leave_button = LocatorDescriptor(
+        testid="alert-dialog-confirm-button",
+        description='Unsaved-changes warning — "Leave" confirm button (shared AlertDialog)',
+    )
+    unsaved_modal_cancel_button = LocatorDescriptor(
+        role="button",
+        name="Cancel",
+        exact=True,
+        suggested_testid="unsaved-modal-cancel-button",
+        description='Unsaved-changes warning — "Cancel" (stay) button; the modal aria-hides the '
+        "page behind it, so the name is unique while it is open",
+    )
+    load_error_message = LocatorDescriptor(
+        xpath='//*[contains(normalize-space(.), "Failed to load data")]',
+        suggested_testid="agent-edit-load-error-message",
+        description="AgentEditTab error screen ('Failed to load data! Please try refreshing the page.') "
+        "rendered when the agent query errors; plain text with no role/label/testid (rungs 1-4 failed). "
+        "Terminal until the page is reloaded.",
+    )
+    unsaved_modal = LocatorDescriptor(
+        role="dialog",
+        suggested_testid="unsaved-modal",
+        description="Unsaved-changes warning dialog (only dialog open when a VERSION switch is attempted dirty)",
     )
 
     # Dynamic (runtime-parameterized) testid for a VERSION-selector option,
@@ -191,11 +219,54 @@ class AgentDetailPage(AgentFormPage):
     # ELITEA-1887, pushed to automation/testids commit ce74cd40. See
     # open_agent_picker() below.
     add_agent_button = LocatorDescriptor(testid="agent-add-agent-button")
+    # "+ Pipeline" and "+ Modules" buttons of the same Tools row (ELITEA-4789).
+    add_pipeline_button = LocatorDescriptor(testid="agent-add-pipeline-button")
+    add_modules_button = LocatorDescriptor(testid="agent-add-modules-button")
+    # Modules dropdown (ELITEA-4789): Paper, search box, and module rows.
+    modules_menu = LocatorDescriptor(testid="agent-modules-menu")
+    modules_search_input = LocatorDescriptor(testid="agent-modules-search-input")
+    MODULES_MENU_ITEM_ANY = '[data-testid^="agent-module-menu-item-"]'
+    MODULES_MENU_ITEM = '[data-testid="agent-module-menu-item-{}"]'
+    MODULES_MENU_TOGGLE_ANY = '[data-testid^="agent-canvas-tools-toggle-"]'
+    MODULES_MENU_TOGGLE = '[data-testid="agent-canvas-tools-toggle-{}"]'
+    modules_menu_list = ScopedLocator(
+        role="menu",
+        name="Modules",
+        suggested_testid="agent-modules-menu-list",
+    )
+    modules_menu_item_info_icon = ScopedLocator(
+        css="[data-info-tooltip]",
+        suggested_testid="agent-module-menu-item-info-icon-{}",
+        description="(i) info icon inside a module row; no testid on DEV, one per row",
+    )
+    modules_menu_item_icon = ScopedLocator(
+        css="svg",
+        suggested_testid="agent-module-menu-item-icon-{}",
+        description="SVG icons inside a module row (module icon + (i) info icon); no testid on DEV",
+    )
+    modules_old_show_all_toggle = LocatorDescriptor(
+        xpath="//*[normalize-space(text())='Show all' or normalize-space(text())='Show less']",
+        suggested_testid="agent-modules-show-all-toggle",
+        description="Legacy MODULES grid Show all/Show less control (must be absent); plain text, no role/testid",
+    )
+    modules_old_grid_header = LocatorDescriptor(
+        xpath="//*[normalize-space(text())='MODULES']",
+        suggested_testid="agent-modules-grid-header",
+        description="Legacy MODULES grid header text (must be absent); plain text, no role/testid",
+    )
     toolkit_card = LocatorDescriptor(testid="agent-toolkit-card")
     toolkit_delete_button = LocatorDescriptor(testid="agent-toolkit-delete-button")
     toolkit_search_input = LocatorDescriptor(testid="toolkit-search-input")
     toolkit_warning_banner = LocatorDescriptor(testid="credential-warning-banner")
     toolkit_reload_button = LocatorDescriptor(testid="toolkit-reload-button")
+    open_tooltips = LocatorDescriptor(
+        role="tooltip",
+        suggested_testid="agent-open-tooltip",
+        description=(
+            "Any open MUI tooltip popper (role=tooltip). Left open by a prior hover "
+            "(e.g. warning label), it intercepts pointer events over toolkit cards."
+        ),
+    )
     toolkit_open_button = LocatorDescriptor(testid="toolkit-open-button")
 
     # Agent/Pipeline-type tool card's version selector (ELITEA-1951 — added
@@ -346,6 +417,14 @@ class AgentDetailPage(AgentFormPage):
     chat_message_item = LocatorDescriptor(testid="chat-message-item")
     chat_message_input = LocatorDescriptor(testid="chat-message-input")
     chat_send_button = LocatorDescriptor(testid="chat-send-button")
+    # Direct toolbar attach IconButton of the embedded chat (aria-label "attach
+    # files"); NOT the standalone /chat plus-menu item. Disabled DOM attribute
+    # follows the SAVED Attachments module state (ELITEA-4791).
+    chat_attach_button = LocatorDescriptor(
+        testid="chat-attach-button",
+        description="Embedded-chat toolbar attach-files icon; disabled when the saved agent version lacks Attachments",
+    )
+    CHAT_ATTACHMENT_CHIP_ANY = '[data-testid^="chat-attachment-chip-"]'
     chat_delete_button = LocatorDescriptor(testid="chat-delete-button")
     chat_answer_content = LocatorDescriptor(testid="chat-answer-content")
     chat_artifact_file_list = LocatorDescriptor(testid="chat-artifact-file-list")
@@ -442,6 +521,11 @@ class AgentDetailPage(AgentFormPage):
     actions_menu_button = LocatorDescriptor(testid="agent-actions-menu-button")
     actions_menu = LocatorDescriptor(testid="agent-actions-menu")
     delete_agent_menuitem = LocatorDescriptor(testid="delete-agent-menuitem")
+    # VERSION-group "Delete" item + its confirmation dialog (ELITEA-4743; same shared testids as the
+    # pipeline page). Delete is disabled on "base".
+    delete_version_menuitem = LocatorDescriptor(testid="delete-version-menuitem")
+    delete_version_confirm_dialog = LocatorDescriptor(testid="delete-confirm-dialog")
+    delete_version_confirm_button = LocatorDescriptor(testid="delete-confirm-button")
     # VERSION-group "Export" menuitem (ELITEA-1794 testid-only rework — added
     # via add-data-testid to ExportApplicationButton.jsx's
     # useExportApplicationMenu(); see EliteaUI draft PR #549).
@@ -498,6 +582,28 @@ class AgentDetailPage(AgentFormPage):
     toast_message = LocatorDescriptor(
         testid="toast-message",
         description="App-wide toast message text body.",
+    )
+
+    # Copy icons under an AI response in the embedded chat (ELITEA-4755;
+    # ApplicationAnswerActions.jsx — same testids ChatPage declares). Several
+    # messages may carry them; callers use the last (= latest AI response).
+    chat_copy_markdown_button = LocatorDescriptor(
+        testid="chat-copy-markdown-button",
+        description="Copy-markdown icon under an AI response in the embedded chat.",
+    )
+    chat_copy_text_button = LocatorDescriptor(
+        testid="chat-copy-text-button",
+        description="Copy-text icon under an AI response in the embedded chat.",
+    )
+    # Copy icons under the USER's own message in the embedded chat (ELITEA-4760;
+    # UserMessage.jsx — distinct testids from the AI-response ones above).
+    user_message_copy_markdown_button = LocatorDescriptor(
+        testid="user-message-copy-markdown-button",
+        description="Copy-markdown icon under the user's own message in the embedded chat.",
+    )
+    user_message_copy_text_button = LocatorDescriptor(
+        testid="user-message-copy-text-button",
+        description="Copy-text icon under the user's own message in the embedded chat.",
     )
     # Severity-scoped toast alert selector — testid identity + data-severity
     # state filter, the compliant shape for a state-dependent assertion
@@ -735,12 +841,235 @@ class AgentDetailPage(AgentFormPage):
             agent_id: The numeric agent ID.
         """
         super(AgentDetailPage, self).navigate(f"/agents/all/{agent_id}?viewMode=owner")
-        self.wait_for_page_load()
+        self.wait_for_page_load_with_reload()
         logger.info("Navigated to agent %d and page loaded", agent_id)
+
+    # ------------------------------------------------------------------
+    # Modules dropdown (ELITEA-4789)
+    # ------------------------------------------------------------------
+
+    @action("Open Modules dropdown")
+    def open_modules_menu(self, timeout: int = 10000):
+        """Click '+ Modules' and wait for the dropdown Paper to be visible."""
+        self.add_modules_button.wait_for(state="visible", timeout=timeout)
+        self.add_modules_button.click()
+        self.modules_menu.wait_for(state="visible", timeout=timeout)
+
+    @action("Open a Tools-row picker")
+    def open_tools_row_picker(self, button: LocatorDescriptor, timeout: int = 10000):
+        """Click one of the Tools-row add buttons and wait for its picker popper.
+
+        The pickers (+ Toolkit / + MCP / + Agent / + Pipeline) are MUI poppers
+        sharing the ``toolkit-search-input`` field (ELITEA-4793).
+        """
+        button.wait_for(state="visible", timeout=timeout)
+        button.click()
+        self.toolkit_search_input.wait_for(state="visible", timeout=timeout)
+
+    @action("Dismiss open Tools-row picker")
+    def dismiss_tools_row_picker(self, timeout: int = 10000):
+        """Close an open picker popper by clicking outside it.
+
+        Escape does NOT close these poppers (verified live, ELITEA-4793), so
+        a click at a page corner is the dismiss gesture.
+        """
+        self.page.mouse.click(5, 5)
+        self.toolkit_search_input.wait_for(state="hidden", timeout=timeout)
+
+    def tools_row_button_testids_in_x_order(self) -> list[str]:
+        """Testids of the five Tools-row add buttons in visual reading order.
+
+        Sorted by (row, x): row is the box's vertical centre bucketed in 20px
+        bands, so buttons that wrap onto a second line at narrow viewports
+        (e.g. "+ Modules" at 1366px) come after the whole first line. Buttons
+        with no bounding box sort last.
+        """
+        buttons = {
+            "agent-add-toolkit-button": self.add_toolkit_button,
+            "agent-add-mcp-button": self.add_mcp_button,
+            "agent-add-agent-button": self.add_agent_button,
+            "agent-add-pipeline-button": self.add_pipeline_button,
+            "agent-add-modules-button": self.add_modules_button,
+        }
+        boxes = []
+        for tid, loc in buttons.items():
+            box = loc.bounding_box()
+            if box:
+                row = round((box["y"] + box["height"] / 2) / 20)
+                boxes.append((tid, (False, row, box["x"])))
+            else:
+                boxes.append((tid, (True, 0, 0)))
+        return [t for t, key in sorted(boxes, key=lambda b: b[1])]
+
+    def module_menu_item_keys(self) -> list[str]:
+        """Module keys of every row in the open dropdown, in DOM order."""
+        prefix = "agent-module-menu-item-"
+        rows = self.page.locator(self.MODULES_MENU_ITEM_ANY)
+        ids = [rows.nth(i).get_attribute("data-testid") for i in range(rows.count())]
+        return [i[len(prefix):] for i in ids]
+
+    def module_menu_item_titles(self) -> list[str]:
+        rows = self.page.locator(self.MODULES_MENU_ITEM_ANY)
+        return [(rows.nth(i).inner_text() or "").strip() for i in range(rows.count())]
+
+    def module_row_anatomy(self) -> list[dict]:
+        """Per-row anatomy: svg count, name text, info icons, switch inputs."""
+        menu = self.modules_menu
+        rows = menu.locator(self.MODULES_MENU_ITEM_ANY)
+        out = []
+        for i in range(rows.count()):
+            row = rows.nth(i)
+            out.append({
+                "key": row.get_attribute("data-testid").removeprefix("agent-module-menu-item-"),
+                "svgs": self.modules_menu_item_icon.within(row).count(),
+                "name": (row.inner_text() or "").strip(),
+                "info": self.modules_menu_item_info_icon.within(row).count(),
+                "switches": row.locator(self.MODULES_MENU_TOGGLE_ANY).count(),
+            })
+        return out
+
+    def wheel_scroll_modules_list_to_end(self, steps: int = 15, delta: int = 400):
+        """Mouse-wheel over the menu centre (no scrollTop assignment)."""
+        box = self.modules_menu.bounding_box()
+        self.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        for _ in range(steps):
+            self.page.mouse.wheel(0, delta)
+
+    def wheel_scroll_modules_list_to_top(self, steps: int = 15, delta: int = 400):
+        box = self.modules_menu.bounding_box()
+        self.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        for _ in range(steps):
+            self.page.mouse.wheel(0, -delta)
+
+    def modules_list_metrics(self) -> dict:
+        """scrollTop / scrollHeight / clientHeight of the list ul plus window.scrollY."""
+        m = self.modules_menu_list.within(self.modules_menu).evaluate(
+            "el => ({scrollTop: el.scrollTop, scrollHeight: el.scrollHeight,"
+            " clientHeight: el.clientHeight})"
+        )
+        m["windowScrollY"] = self.page.evaluate("window.scrollY")
+        return m
+
+    def modules_menu_item_box(self, which: str) -> dict:
+        """Bounding box of the 'first' or 'last' module row."""
+        keys = self.module_menu_item_keys()
+        key = keys[0] if which == "first" else keys[-1]
+        return self.page.locator(self.MODULES_MENU_ITEM.format(key)).bounding_box()
+
+    def module_menu_toggle_count(self) -> int:
+        """Number of per-module toggle switches rendered in the open dropdown."""
+        return self.modules_menu.locator(self.MODULES_MENU_TOGGLE_ANY).count()
+
+    # ------------------------------------------------------------------
+    # Modules dropdown state (ELITEA-4790)
+    # ------------------------------------------------------------------
+
+    @action("Toggle module")
+    def toggle_module(self, key: str, timeout: int = 10000) -> None:
+        """Click the module's row (as a user does) to flip its switch."""
+        row = self.page.locator(self.MODULES_MENU_ITEM.format(key))
+        row.wait_for(state="visible", timeout=timeout)
+        row.click()
+
+    @action("Toggle module by its name area")
+    def toggle_module_at_name(self, key: str, timeout: int = 10000) -> None:
+        """Flip a module's switch by clicking the LEFT part of its row.
+
+        A centre click lands on the (i) tooltip icon on some rows (e.g.
+        Attachments) which stops propagation and does not toggle (ELITEA-4791).
+        """
+        row = self.page.locator(self.MODULES_MENU_ITEM.format(key))
+        row.wait_for(state="visible", timeout=timeout)
+        row.click(position={"x": 40, "y": 10})
+
+    @action("Drop a file onto the embedded chat composer")
+    def drop_file_on_chat_input(self, name: str, content: str) -> None:
+        """Dispatch dragenter/dragover/drop with a DataTransfer carrying a file.
+
+        Playwright cannot drive an OS drag; this is the exact event the chat
+        composer's onDrop handler reads (declared improvisation, ELITEA-4791).
+        """
+        self.chat_message_input.evaluate(
+            """(el, args) => {
+                const dt = new DataTransfer();
+                dt.items.add(new File([args.content], args.name, {type: 'text/plain'}));
+                for (const type of ['dragenter', 'dragover', 'drop']) {
+                    el.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: dt}));
+                }
+            }""",
+            {"name": name, "content": content},
+        )
+
+    def chat_attachment_chips(self):
+        return self.page.locator(self.CHAT_ATTACHMENT_CHIP_ANY)
+
+    def chat_attachment_chip_count(self) -> int:
+        return self.page.locator(self.CHAT_ATTACHMENT_CHIP_ANY).count()
+
+    def chat_attachment_chip_texts(self) -> list[str]:
+        return [t.strip() for t in self.page.locator(self.CHAT_ATTACHMENT_CHIP_ANY).all_inner_texts()]
+
+    def wait_for_reply_with_tool_chip(self, marker: str, timeout: int = 90000) -> tuple[str, list[str]]:
+        """Wait until the last chat message holds a tool chip; return (text, chip texts)."""
+        last = self._embedded_chat_messages().last
+        last.locator(self.CHAT_ANSWER_TOOL_CHIP_SELECTOR).first.wait_for(state="visible", timeout=timeout)
+        deadline = time.time() + timeout / 1000
+        while time.time() < deadline and marker not in last.inner_text():
+            self.page.wait_for_timeout(500)
+        return last.inner_text(), last.locator(self.CHAT_ANSWER_TOOL_CHIP_SELECTOR).all_inner_texts()
+
+    @action("Attach a file via the chat attach icon")
+    def attach_file_via_chat_icon(self, path: str, timeout: int = 10000) -> None:
+        with self.page.expect_file_chooser(timeout=timeout) as fc:
+            self.chat_attach_button.click()
+        fc.value.set_files(path)
+
+    def module_toggle(self, key: str):
+        """Locator of the module's switch input (state = ``checked``)."""
+        return self.page.locator(self.MODULES_MENU_TOGGLE.format(key))
+
+    def module_is_on(self, key: str) -> bool:
+        return self.module_toggle(key).is_checked()
+
+    def module_on_keys(self) -> list[str]:
+        """Keys of switched-ON modules in the open dropdown, in DOM order."""
+        return [k for k in self.module_menu_item_keys() if self.module_is_on(k)]
 
     # ------------------------------------------------------------------
     # Wait helpers
     # ------------------------------------------------------------------
+
+    def recover_from_load_error(self, probe_timeout: int = 5000, reloads: int = 2) -> None:
+        """Shared recovery for the terminal 'Failed to load data' screen.
+
+        Probes for the Information section; if it never appears (agent/version GET errored),
+        reloads and probes again, up to ``reloads`` times. Never raises: callers run their own
+        full-timeout wait afterwards so a real failure still fails loudly.
+        """
+        for _ in range(reloads):
+            try:
+                self.information_section.wait_for(state="visible", timeout=probe_timeout)
+                return
+            except Exception:
+                logger.warning("Agent detail did not load (error screen: %s); reloading",
+                               self.load_error_message.count() > 0)
+                self.page.reload(wait_until="domcontentloaded")
+
+    def reload_with_recovery(self) -> None:
+        """Reload the page and recover if the re-issued GETs leave the error screen."""
+        self.page.reload(wait_until="domcontentloaded")
+        self.recover_from_load_error()
+
+    def wait_for_page_load_with_reload(self, probe_timeout: int = 5000, reloads: int = 2, timeout: int = 15000):
+        """wait_for_page_load that recovers from a failed first agent GET.
+
+        AgentEditTab renders a terminal 'Failed to load data' screen when the agent query errors
+        (throttled/loaded backend); only a reload clears it. If the Information section does not
+        appear within ``probe_timeout``, reload and retry up to ``reloads`` times, then fall through
+        to the normal (full-timeout) wait so a real failure still fails loudly.
+        """
+        self.recover_from_load_error(probe_timeout=probe_timeout, reloads=reloads)
+        self.wait_for_page_load(timeout=timeout)
 
     def wait_for_page_load(self, timeout: int = 15000):
         """Wait for the agent detail/edit page to fully load.
@@ -1903,6 +2232,10 @@ class AgentDetailPage(AgentFormPage):
         """
         self.ensure_toolkits_section_visible()
         toolkit_card = self._get_toolkit_card(toolkit_name, timeout)
+        # A tooltip left open by an earlier hover (warning label / status
+        # indicator) intercepts pointer events over the card — dismiss first.
+        self.page.mouse.move(0, 0)
+        expect(self.open_tooltips).to_have_count(0, timeout=timeout)
         toolkit_card.hover()
         self.page.wait_for_timeout(500)
 
@@ -3064,6 +3397,70 @@ class AgentDetailPage(AgentFormPage):
         has_delete_button = last_msg.locator(self.CHAT_MESSAGE_DELETE_SELECTOR).count() > 0
         return (has_read_out, has_answer_marker, has_delete_button)
 
+    def hover_last_response_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Hover the last AI response's copy icon and return its tooltip text.
+
+        Args:
+            kind: ``"markdown"`` or ``"text"``.
+        """
+        icon = self._last_response_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        icon.hover()
+        self.open_tooltips.last.wait_for(state="visible", timeout=timeout)
+        return (self.open_tooltips.last.text_content() or "").strip()
+
+    def click_last_response_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Click the last AI response's copy icon; return the toast message text."""
+        icon = self._last_response_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        expect(icon).to_be_enabled(timeout=timeout)
+        icon.click()
+        self.toast_message.last.wait_for(state="visible", timeout=timeout)
+        return (self.toast_message.last.text_content() or "").strip()
+
+    def is_last_response_copy_icon_visible(self, kind: str) -> bool:
+        """True when the last AI response's copy icon (markdown/text) is visible."""
+        return self._last_response_copy_icon(kind).is_visible()
+
+    def _last_response_copy_icon(self, kind: str) -> Locator:
+        if kind == "markdown":
+            return self.chat_copy_markdown_button.last
+        if kind == "text":
+            return self.chat_copy_text_button.last
+        raise ValueError(f"kind must be 'markdown' or 'text', got {kind!r}")
+
+    def _last_user_message_copy_icon(self, kind: str) -> Locator:
+        if kind == "markdown":
+            return self.user_message_copy_markdown_button.last
+        if kind == "text":
+            return self.user_message_copy_text_button.last
+        raise ValueError(f"kind must be 'markdown' or 'text', got {kind!r}")
+
+    def is_last_user_message_copy_icon_visible(self, kind: str) -> bool:
+        """True when the latest user message's copy icon (markdown/text) is visible."""
+        return self._last_user_message_copy_icon(kind).is_visible()
+
+    def is_last_user_message_copy_icon_enabled(self, kind: str) -> bool:
+        """True when the latest user message's copy icon is enabled (clickable)."""
+        return self._last_user_message_copy_icon(kind).is_enabled()
+
+    def hover_last_user_message_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Hover the latest user message's copy icon and return its tooltip text."""
+        icon = self._last_user_message_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        icon.hover()
+        self.open_tooltips.last.wait_for(state="visible", timeout=timeout)
+        return (self.open_tooltips.last.text_content() or "").strip()
+
+    def click_last_user_message_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Click the latest user message's copy icon; return the toast message text."""
+        icon = self._last_user_message_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        expect(icon).to_be_enabled(timeout=timeout)
+        icon.click()
+        self.toast_message.last.wait_for(state="visible", timeout=timeout)
+        return (self.toast_message.last.text_content() or "").strip()
+
     @action("Open the Test Agent panel")
     def open_test_agent_panel(self, timeout: int = 10000):
         """Open the embedded-chat side panel via the toolbar 'Test Agent' button.
@@ -3883,6 +4280,16 @@ class AgentDetailPage(AgentFormPage):
         self.actions_menu_button.evaluate("el => el.click()")
         self.actions_menu.wait_for(state="visible", timeout=5000)
 
+    @action("Delete the open agent version via the menu")
+    def delete_open_version_via_menu(self, timeout: int = 10000):
+        """Three-dot menu -> VERSION-group Delete -> confirm; waits for the dialog to close."""
+        logger.info("Deleting the open version via the menu")
+        self.open_actions_menu()
+        self.delete_version_menuitem.click()
+        self.delete_version_confirm_dialog.wait_for(state="visible", timeout=timeout)
+        self.delete_version_confirm_button.click()
+        self.delete_version_confirm_dialog.wait_for(state="hidden", timeout=timeout)
+
     @action("Delete agent")
     def delete_agent_via_menu(self, timeout: int = 10000):
         """Delete the current agent via the three-dot menu.
@@ -4192,7 +4599,11 @@ class AgentDetailPage(AgentFormPage):
 
     @action("Select a version by name from the VERSION dropdown")
     def select_version_by_name(
-        self, version_name: str, timeout: int = 10000, attempts: int = 2
+        self,
+        version_name: str,
+        timeout: int = 10000,
+        attempts: int = 2,
+        convergence_timeout: int | None = None,
     ) -> str:
         """Explicitly select a version from the VERSION dropdown and wait
         for its data to load, returning its numeric id.
@@ -4239,6 +4650,9 @@ class AgentDetailPage(AgentFormPage):
             agree (the same three-way consistency check as documented for
             the Save As Version flow's race — see :meth:`confirm_new_version`).
 
+        ``convergence_timeout`` (ms, optional) raises the budget of the
+        convergence waits only; defaults to ``timeout`` (old behaviour).
+
         Raises:
             AssertionError: if the version-id-matches condition never
                 converges after ``attempts`` full select+reload cycles.
@@ -4248,11 +4662,49 @@ class AgentDetailPage(AgentFormPage):
         """
         logger.info("Selecting version %r from the VERSION dropdown", version_name)
 
-        # Shared with confirm_new_version() — see VERSION_CONVERGED_JS.
-        version_id_matches_js = self.VERSION_CONVERGED_JS
+        # The convergence wait depends on an async version-detail GET, so its
+        # budget must not shrink with the caller's short per-element timeout
+        # (slow deployed backend flake). Never below ``timeout``.
+        converge_ms = max(timeout, convergence_timeout or 0)
 
+        # Throttled/failed version-detail GETs (HTTP 429/5xx) never recover
+        # inside one wait: record them so the failure names the status, and
+        # reload between attempts so the GET is re-issued (not just re-awaited).
+        bad_responses: list[str] = []
+
+        def _on_response(resp) -> None:
+            try:
+                if resp.status >= 400 and "/applications/" in resp.url:
+                    bad_responses.append(f"{resp.status} {resp.url}")
+            except Exception:  # noqa: BLE001 - diagnostics only
+                pass
+
+        self.page.on("response", _on_response)
+        try:
+            return self._select_version_attempts(
+                version_name, timeout, attempts, converge_ms, bad_responses
+            )
+        finally:
+            try:
+                self.page.remove_listener("response", _on_response)
+            except Exception:  # noqa: BLE001 - page may be closed
+                pass
+
+    def _select_version_attempts(
+        self,
+        version_name: str,
+        timeout: int,
+        attempts: int,
+        converge_ms: int,
+        bad_responses: list[str],
+    ) -> str:
+        version_id_matches_js = self.VERSION_CONVERGED_JS
         last_exc: Exception | None = None
         for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                # Recover from a failed/throttled version-detail load: a fresh
+                # document re-issues every GET before the option is re-clicked.
+                self.reload_with_recovery()
             self.open_version_selector()
             option = self.page.locator(self.VERSION_OPTION.format(version_name))
             option.wait_for(state="visible", timeout=timeout)
@@ -4260,7 +4712,7 @@ class AgentDetailPage(AgentFormPage):
 
             try:
                 self.page.wait_for_function(
-                    version_id_matches_js, arg=version_name, timeout=timeout
+                    version_id_matches_js, arg=version_name, timeout=converge_ms
                 )
             except Exception as exc:  # noqa: BLE001 - retried below, re-raised with context above
                 last_exc = exc
@@ -4281,10 +4733,10 @@ class AgentDetailPage(AgentFormPage):
             # it clears staleness a same-page re-render cannot. Uses the SAME
             # precise wait condition (not a generic "page loaded" heuristic) to
             # avoid reading an intermediate, not-yet-hydrated paint.
-            self.page.reload(wait_until="domcontentloaded")
+            self.reload_with_recovery()
             try:
                 self.page.wait_for_function(
-                    version_id_matches_js, arg=version_name, timeout=timeout
+                    version_id_matches_js, arg=version_name, timeout=converge_ms
                 )
             except Exception as exc:  # noqa: BLE001 - retried below, re-raised with context above
                 last_exc = exc
@@ -4308,7 +4760,8 @@ class AgentDetailPage(AgentFormPage):
             f"URL never converged on {version_name!r} after {attempts} full "
             f"select+reload attempts (suspected issue #614 client-side "
             f"status staleness — caller must independently confirm via the "
-            f"API before treating this as the known defect) — last error: "
+            f"API before treating this as the known defect) — failed "
+            f"responses seen: {bad_responses or 'none'} — last error: "
             f"{last_exc}"
         )
 
@@ -4606,3 +5059,16 @@ class AgentDetailPage(AgentFormPage):
         expect(self.breadcrumb_parent_link).to_have_count(1, timeout=timeout)
         self.breadcrumb_parent_link.first.wait_for(state="visible", timeout=timeout)
         self.breadcrumb_parent_link.first.click(timeout=timeout)
+
+    @action("Pick a VERSION option from the dropdown (no reload, no waiting for load)")
+    def pick_version_option(self, version_name: str, timeout: int = 10000) -> None:
+        """Open the VERSION dropdown and click ``version-option-{name}``.
+
+        Unlike :meth:`select_version_by_name` this does NOT reload or wait for the
+        switch to land, so it can be used when the click is expected to raise the
+        unsaved-changes warning instead of switching (ELITEA-4742).
+        """
+        self.open_version_selector(timeout=timeout)
+        option = self.page.locator(self.VERSION_OPTION.format(version_name))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()

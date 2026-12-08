@@ -21,7 +21,8 @@ guardrail (`.agents/profile.md` § Bug filing).
 
 ## Preconditions (all human-owned; verify, do not perform)
 
-1. The bug was **reproduced on DEV** (`dev.elitea.ai`), verdict `repro:confirmed`
+1. The bug was **reproduced on the target env** (DEV `dev.elitea.ai` or STAGE2
+   `stage2.elitea.ai` — `.agents/testing.md` § Target env), verdict `repro:confirmed`
    (via `reproduce-elitea-bug`). Localhost-only ⇒ do not file.
 2. A human **classified** it as an application bug (not test-drift / automation-drift).
 3. A human **explicitly asked** to file it.
@@ -63,9 +64,10 @@ agent can honestly derive, are applied — never guess a human-only fact.
 | 1.4 | Highest env reproducible? | `bug-env:DEV` \| `bug-env:STAGE` \| `bug-env:NEXT` |
 | 1.5 | Additional labels? *(plain-text, optional)* | free-form appended |
 
-- Env → label map: `dev.elitea.ai` = DEV, `stage.elitea.ai` = STAGE,
-  `next.elitea.ai` = NEXT. `bug-env:DEV` is the floor for anything filed
-  (it reproduced on DEV per the precondition).
+- Env → label map: `dev.elitea.ai` = DEV, `stage.elitea.ai` **and `stage2.elitea.ai`** = STAGE,
+  `next.elitea.ai` = NEXT (in a factory session: `bug-env:$FACTORY_TARGET_BUG_ENV`). The
+  floor is the env it was reproduced on per the precondition — `bug-env:DEV` for DEV,
+  `bug-env:STAGE` for STAGE2.
 - **Feature area:** add the matching `feat:*` label the agent derives from the bug
   (`feat:agents`, `feat:chat`, `feat:artifacts`, …) — confirm with the human.
 - **Provenance:** add `ai_created` (this issue was AI-authored via the factory).
@@ -76,7 +78,7 @@ agent can honestly derive, are applied — never guess a human-only fact.
 ## Step 3 — File the issue
 
 Render the body in the `issue-tracking` skill's Bug Report shape, with the Elitea
-Environment line (`localhost-only | DEV | both` + DEV-verified: yes). Embed evidence
+Environment line (`localhost-only | DEV | STAGE2 | both` + verified on: <env>). Embed evidence
 via `embed-evidence` (never a bare local path). **Show the rendered issue to the
 human and get approval**, then create it — identity-prefixed, in elitea_issues, as
 issue type **Bug**:
@@ -84,7 +86,7 @@ issue type **Bug**:
 ```bash
 env -u GITHUB_TOKEN gh issue create --repo EliteaAI/elitea_issues \
   --title '[BUG] <concise title>' --body-file <rendered.md> \
-  --label ai_created --label bug-env:DEV --label 'feat:<area>' <...other confirmed labels>
+  --label ai_created --label "bug-env:${FACTORY_TARGET_BUG_ENV:-DEV}" --label 'feat:<area>' <...other confirmed labels>
 # then set issue type = Bug (org issue type) — via gh --type if supported, else the
 # GraphQL updateIssue mutation. The issue-tracking skill owns the create mechanics.
 ```

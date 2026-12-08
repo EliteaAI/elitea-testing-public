@@ -33,7 +33,7 @@ class KeycloakAPIAuth:
         """Initialize Keycloak API auth.
 
         Args:
-            base_url: Base URL of Elitea (e.g. https://stage.elitea.ai)
+            base_url: Base URL of Elitea (e.g. https://dev.elitea.ai)
             username: Login username
             password: Login password
         """
@@ -265,7 +265,7 @@ def get_auth_cookies(
     """Convenience function to get auth cookies via API login.
 
     Reads from environment variables if parameters not provided:
-    - ELITEA_URL (or defaults to https://stage.elitea.ai)
+    - ELITEA_URL (settings.elitea_url — the target env)
     - TEST_USER_EMAIL
     - TEST_USER_PASSWORD
 
@@ -323,7 +323,7 @@ def get_playwright_storage_state(
         ...     browser = p.chromium.launch()
         ...     context = browser.new_context(storage_state=storage_state)
         ...     page = context.new_page()
-        ...     page.goto("https://stage.elitea.ai")  # Already logged in!
+        ...     page.goto(settings.app_base_url)  # Already logged in!
     """
     base_url = base_url or settings.elitea_url
     username = username or settings.test_user_email

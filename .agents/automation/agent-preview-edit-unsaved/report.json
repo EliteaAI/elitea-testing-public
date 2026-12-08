@@ -1,0 +1,101 @@
+{
+  "batch": "agent-preview-edit-unsaved",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-agent-preview-edit-unsaved",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      45,
+      45,
+      46
+    ],
+    "failures": [
+      {
+        "spec": "automation/tests/ui/agents/test_agent_instructions_unsaved_draft.py::TestAgentInstructionsUnsavedDraft::test_switching_preview_and_edit_preserves_unsaved_changes",
+        "signature": "RED BY DESIGN, identical 3/3: Known defect #3198 (open) aggregated soft-failure: draft lost after Cancel (REGRESSION-MARKER missing) | dirty state cleared after Cancel (Locator expected to be enabled) | unsaved warning not shown on second version switch",
+        "case_ids": [
+          "ELITEA-4742"
+        ]
+      }
+    ],
+    "sanctioned_red": "#3198 \u2014 3/3 identical"
+  },
+  "cases": [
+    {
+      "id": "ELITEA-4742",
+      "outcome": "merged-sanctioned-red",
+      "note": "red by design pending #3198 \u2014 the gate ran it but could not count it; merged with the batch, re-enter once the product ships",
+      "findings": [
+        {
+          "kind": "defect",
+          "note": "Known defect #3198: Cancel in the unsaved-changes warning on a version switch wipes the Instructions draft and clears the dirty state. It fails the same way each run, so the spec is declared sanctioned-RED.",
+          "ref": "#3198"
+        },
+        {
+          "kind": "note",
+          "note": "The working tree has uncommitted changes I did not make: .agents/automation/adjust-agent-hub-explore-cases/cost.json and telemetry files. I left them alone."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff: all 10 steps and the no-save pass criterion have a real assertion at the step. Step 1 asserts edit mode, step 2 the marker plus Save/Discard enabled, step 3 h2/li content plus buttons enabled, step 4 raw text equality, step 5 count==1 and no console errors, step 6 beforeunload type plus draft kept, step 7 modal text, base kept and soft draft/dirty checks, step 8 Le\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/agents/test_agent_instructions_unsaved_draft.py"
+        },
+        {
+          "kind": "note",
+          "note": "Defect handling is the sanctioned shape per testing.md Merge gate (analysis-time entry). The #3198 failures are collected and raised at the end with pytest.fail, not skipped or weakened. The assertions state the CORRECT behaviour (marker still present, Save/Discard enabled after Cancel). Steps 8-10 still run after the defect is recorded. The step-8 branch that cannot show the warning when dirty wa\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "#3198"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep run: git diff main...tests/ELITEA-4742-preview-edit-unsaved -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. Result: 1 hit, 47:+ option = self.page.locator(self.VERSION_OPTION.format(version_name)) \u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/agent_detail_page.py:4968"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair is present: @pytest.mark.tms('ELITEA-4742') plus @allure.issue with the blob/main URL whose file name carries ELITEA-4742_switching-preview-and-edit-preserves-unsaved-agent-changes.md. This matches the case file name in the dispatch contract. Every step is wrapped in allure.step. There are no sleeps and no skip. The implementer's tms_backwrite check line was not independently verified, be\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: unsaved_modal is role=dialog with no name. It is unique only while the platform banner or other dialogs are absent; the test dismisses the banner at setup, so this is acceptable. Consider an accessible-name scope if the NPS card ever becomes a dialog.",
+          "ref": "automation/pages/agent_detail_page.py:78"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the backend no-marker check uses agent_api.get_agent(agent_id), which may return only the latest or default version. The real no-save guard is therefore the mutations listener (no POST/PUT/PATCH/DELETE to /api/ after the draft starts) plus the editor check on base. That is adequate, but the 'Backend holds the unsaved draft' message overstates what the GET proves.",
+          "ref": "automation/tests/ui/agents/test_agent_instructions_unsaved_draft.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: step 4 compares the editor to the read-back from step 2 (typed), not to the literal before+APPENDED. This is fine for the case's 'no added or lost characters' because step 2 independently asserts the marker and bullet text. The AFS notes the CodeMirror list auto-continuation hazard, and the blank-line separated APPENDED constant avoids it."
+        },
+        {
+          "kind": "clarification",
+          "note": "The case's 'remove the appended section after the run' is replaced by a per-run autotest_ agent with a unique name that is deleted in finally. This is declared in the AFS and is sound. The case text names the agent 'Regression Instructions Agent' and the test deliberately does not use that literal name."
+        }
+      ],
+      "afs": "test-specs/agents/lcritical_switching-preview-and-edit-preserves-unsaved-agent-changes_ELITEA-4742.md",
+      "branch": "tests/ELITEA-4742-preview-edit-unsaved",
+      "pr": 3199
+    }
+  ],
+  "totals": {
+    "merged-sanctioned-red": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [
+    {
+      "spec": "automation/tests/ui/agents/test_agent_instructions_unsaved_draft.py",
+      "test_id": "tests/ui/agents/test_agent_instructions_unsaved_draft.py::TestAgentInstructionsUnsavedDraft::test_switching_preview_and_edit_preserves_unsaved_changes",
+      "ticket": "#3198",
+      "why": "Cancel in the version-switch unsaved warning wipes the Instructions draft and clears the dirty state. The failure is deterministic and single-cause, reported as one aggregated soft-failure.",
+      "case_ids": [
+        "ELITEA-4742"
+      ],
+      "unit": "ELITEA-4742"
+    }
+  ],
+  "parked": []
+}

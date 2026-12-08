@@ -1,0 +1,4 @@
+{"run":1,"verdict":"red-flake-url-assert"}
+{"run":2,"verdict":"green"}
+{"run":3,"verdict":"green"}
+{"phase":"post-fix","runs":3,"verdict":"green","sha":"13b21abd"}

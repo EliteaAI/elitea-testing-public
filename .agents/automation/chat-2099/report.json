@@ -1,0 +1,106 @@
+{
+  "batch": "chat-2099",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-2099",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      49.2,
+      49.6,
+      50.5
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2099",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "The case calls the menu option 'Edit', but the live label and testid key are 'Rename' (chat-conversation-menu-rename-menuitem). The menu also has a 'Share' item the case does not list. This is case-text drift, not a product defect. Assert the live label and check that the listed items are present instead of an exact count.",
+          "ref": "ELITEA-2099"
+        },
+        {
+          "kind": "note",
+          "note": "The inline name input, check icon and X icon have no testid on STAGE2 (ConversationItem.jsx at release/2.0.9). They fall on the ladder with suggested_testid hints: chat-conversation-name-input, chat-conversation-name-confirm-button and chat-conversation-name-cancel-button. The X icon can only be reached as the adjacent sibling of the check wrapper, so the reviewer may want to raise this as a quest… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "ELITEA-2099"
+        },
+        {
+          "kind": "note",
+          "note": "The Playwright MCP has no Chrome in this container. The earlier analyst pass used scripted python-playwright probes with the storage state instead."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text says menu option 'Edit'; live label and testid key are 'Rename'. The test asserts the live label.",
+          "ref": "ELITEA-2099"
+        },
+        {
+          "kind": "note",
+          "note": "ChatPage.navigate_to_agents() (sidebar button click) times out on STAGE2 (button 'Agents' not visible), so I used the bare path navigate('/agents/all'). That legacy helper may be broken for other specs."
+        },
+        {
+          "kind": "question",
+          "note": "The cancel (X) icon handle is an adjacent-sibling xpath off the check wrapper; the AFS expects this. If the reviewer rejects it, no other attribute distinguishes the icons."
+        },
+        {
+          "kind": "defect",
+          "note": "Step 8 (\"No error message is shown\") only asserts the console-error list is empty. The AFS Coverage Map row 8 claims \"no error toast, no console error\", and the case expects no error message in the UI. A failed save that shows an error toast without a console error would pass. ChatPage already declares toast_alert (testid toast-alert, data-severity) and TOAST_ALERT_SEVERITY (ChatPage:1295-1302). A… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_rename_conversation.py:95"
+        },
+        {
+          "kind": "note",
+          "note": "ChatPage.rename_conversation_via_checkmark (chat_page.py:3962-3972) is added but never called. The spec inlines the same fill and click so it can wrap the PUT in expect_response. Delete it as dead code, or have the spec use it.",
+          "ref": "automation/pages/chat_page.py:3962"
+        },
+        {
+          "kind": "clarification",
+          "note": "The case calls the menu option \"Edit\", but the live label and testid key is \"Rename\". The AFS and spec declare this as case-text drift and assert the live label. This is correct under the reverse-masking guard. A case-text clarification issue should be filed or confirmed by the lead."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation found no other gaps. Steps 1-7 and 9 each have an assertion at the step itself. Step 4 asserts the pre-filled value, step 5 asserts both icons, step 7 asserts PUT 200, the editor closing and the new name, and step 9 checks the UI and the backend. The unit seeds its own conversation and deletes it in finally. The tms marker and allure.issue pair are present, and the link file name car… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Prior blocker resolved. Step 8 now asserts expect(chat.get_toast_alert('error')).to_have_count(0) and also keeps the console-error assertion. get_toast_alert is an existing ChatPage helper (chat_page.py:2714) built on the TOAST_ALERT_SEVERITY testid constant, so there is no raw locator in the spec.",
+          "ref": "automation/tests/ui/chat/test_chat_rename_conversation.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: ChatPage.rename_conversation_via_checkmark is added but unused. The spec inlines fill and click so it can wrap the click in expect_response. Delete the helper or use it; this does not block.",
+          "ref": "automation/pages/chat_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "The error-toast count assertion at Step 8 has no wait. The toast would normally appear before the list renders the new name, and the 200 check on the PUT already covers the success path. This is a weak negative check, not a masking problem."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text says 'Edit' but the live menu label is 'Rename'. The spec asserts the live label and the module docstring declares this as case-text drift. The case also lists six menu options while the live menu adds Share. The spec asserts the six case options, which is fine.",
+          "ref": "ELITEA-2099"
+        }
+      ],
+      "afs": "test-specs/chat-interface/l3_rename-conversation-via-menu-edit_ELITEA-2099.md",
+      "branch": "tests/ELITEA-2099-rename-conversation",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          49.2,
+          49.6,
+          50.5
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

@@ -2,7 +2,7 @@
 
 _Seeded 2026-07-10 from operator way-of-work brief + PR sampling (merged PRs #10–15
 on `main`). **Revised 2026-10: one target, one repo.** Tests are built,
-run and gated against the **DEV env as deployed**, with ladder locators
+run and gated against **the target env as deployed** (DEV or STAGE2 — `.agents/testing.md` § Target env), with ladder locators
 (`.agents/testing.md` § Locator policy), and every artifact a case produces lands in
 **this** repo. **Revised 2026-10-16 (current): base is `main`; the lead squash-pushes
 each gated batch straight to it** — no PR, no human merge; `automation/factory` is
@@ -19,13 +19,13 @@ frozen history. Refresh when the process shifts._
 | | |
 |---|---|
 | Input | TMS cases |
-| Target | DEV — `https://dev.elitea.ai`, `APP_PREFIX=/app` |
+| Target | the target env — DEV `https://dev.elitea.ai` (default) or STAGE2 `https://stage2.elitea.ai`, `APP_PREFIX=/app` (`.agents/testing.md` § Target env) |
 | Locators | the ladder — existing testid → role+name → label → css → xpath, each non-testid declaration carrying `suggested_testid=` |
-| Output | **one** squash commit per batch on `main`, in this repo (a batch of one = one case) — **pushed by the lead** after review + the 3× DEV gate |
+| Output | **one** squash commit per batch on `main`, in this repo (a batch of one = one case) — **pushed by the lead** after review + the 3× gate on the target env |
 
 **Why it looks like this.** An earlier loop coupled every case to the frontend repo: a
 test needed a testid, the testid needed a frontend change, that change needed days of
-review, and each case produced two PRs in two repos. Building on DEV with the ladder
+review, and each case produced two PRs in two repos. Building on the deployed target env with the ladder
 removes the coupling — a test is green on the env it targets the day it lands, and a
 missing testid is a `suggested_testid=` hint rather than a blocker. Converting those
 hints into real testids is a separate, on-request process with its own session and its
@@ -36,9 +36,9 @@ a case and needs no space in your context.
 
 | Repo | Long-lived branch | Rule |
 |---|---|---|
-| elitea-testing-public | `main` | one squash commit per batch (the gated `tests/batch-<slug>` trunk; a batch of one is one case branch), **pushed directly by the lead** — only after every unit is reviewer-`APPROVED` and the trunk passed the lead's 3× DEV gate. No other role pushes `main`; nobody rebases or force-pushes it |
+| elitea-testing-public | `main` | one squash commit per batch (the gated `tests/batch-<slug>` trunk; a batch of one is one case branch), **pushed directly by the lead** — only after every unit is reviewer-`APPROVED` and the trunk passed the lead's 3× gate on the target env. No other role pushes `main`; nobody rebases or force-pushes it |
 
-- There is **no CI before `main`** — the green run from this machine against DEV
+- There is **no CI before `main`** — the green run from this machine against the target env
   (implementer), the fresh-session review and the lead's 3× gate before landing are
   the verification. You are the CI. The human acceptance step is `Ready` → `Done` on
   the card, after the work is already on `main`.
@@ -101,14 +101,14 @@ trunk.
 
 ## The loop for one new test
 
-1. **Refresh DEV auth** — `cd automation && ../.venv/bin/python scripts/dev_storage_state.py`
-   (Playwright MCP runs `--isolated --storage-state .playwright-mcp/dev-storage-state.json`).
-2. **Explore DEV** (Playwright MCP on `https://dev.elitea.ai/app`) — for each element
+1. **Refresh target-env auth** — `cd automation && ../.venv/bin/python scripts/storage_state.py`
+   (Playwright MCP runs `--isolated --storage-state .playwright-mcp/target-storage-state.json`).
+2. **Explore the target env** (Playwright MCP on `$FACTORY_TARGET_APP_URL`, i.e. `$ELITEA_URL/app`) — for each element
    the case touches, find the highest ladder rung that is unique: an existing testid
    first, then role+name, label, stable css, declared xpath.
 3. **`page-object-generator` skill** — emit class-level declarations on that rung,
    every non-testid one with `suggested_testid=` (`.claude/rules/page-objects.md`).
-4. **Write the test**, run it green against DEV, review, gate, land on `main`.
+4. **Write the test**, run it green against the target env, review, gate, land on `main`.
 5. **Before landing, on the trunk**, `locator_inventory.py sync-ledger` registers the
    new non-testid declarations as `raw` rows — the locator-debt ledger rides in the
    batch's one commit (§ Closing a batch).
@@ -189,7 +189,7 @@ the landed commit — never re-land it.
 - Every unit of an automation batch: adversarial review by `qa-engineer`
   (fresh session, `code-review` + triangulation vs TMS case and AFS) →
   `APPROVED` | `CHANGES_REQUESTED`, before it merges into the batch trunk; then the
-  lead's 3× DEV gate on the trunk; then **the lead squash-lands the trunk on `main`
+  lead's 3× gate on the target env on the trunk; then **the lead squash-lands the trunk on `main`
   and pushes it** (`.agents/role-overrides.md` § Orchestrator slot — *Landing a
   batch*). The review and the gate are the only acceptance before `main`.
 - **Landing commits link the card with `Refs #<card>` — never `Closes` / `Fixes` /
@@ -248,7 +248,7 @@ The lead posts it on **every card the batch covers** once the batch is on `main`
 | Artifact | Where | State |
 |---|---|---|
 | Test | `main` @ `<sha>` — batch `<slug>` (<K> cases: <IDs>) · this case: `<node-id>` | ✅ landed (trunk `tests/batch-<slug>` kept for history) |
-| Gate | 3 separate DEV runs of the batch's specs on the trunk | ✅ 3/3 green — or sanctioned RED (`#<defect>`) |
+| Gate | 3 separate runs on `<TARGET ENV>` of the batch's specs on the trunk | ✅ 3/3 green — or sanctioned RED (`#<defect>`) |
 | Review | qa-engineer fresh session | ✅ APPROVED |
 | AFS | `test-specs/<feature>/l<pri>_<slug>_<CASE-ID>.md` | on `main` |
 | Locators | declared <D> (testid <T> · ladder <L>) · unmanaged handles Δ <±U> · ledger: <L> new `raw` rows (in `<sha>`) | pre-landing `origin/main` vs `<sha>` |
@@ -277,10 +277,11 @@ the AFS or the Run Report.
 - venv must be Python 3.11+ (repo `.venv` is 3.13.13).
 - OneDrive makes clones/fetches/installs slow — background long git commands.
 - `.env.test` beats shell exports (`config.py` orders dotenv first) — edit the file.
+  In a factory session (`FACTORY_TARGET_ENV` set) the loop's exports win instead.
 - Always run with cwd = `elitea-testing-public/` — that's what loads `.claude/skills`,
   `.claude/rules`, `.mcp.json` and `CLAUDE.md`.
 - Playwright MCP lands on the Keycloak login page ⇒ the storage state expired —
-  re-run `scripts/dev_storage_state.py` (it never types credentials into the browser).
+  re-run `scripts/storage_state.py` (it never types credentials into the browser).
 
 ## Unconfirmed
 

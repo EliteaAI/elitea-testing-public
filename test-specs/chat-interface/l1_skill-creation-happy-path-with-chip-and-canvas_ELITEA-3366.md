@@ -142,3 +142,17 @@ Product change (EliteaUI `8e73caa6`, EL-7124): the Skill Instructions section no
 | Preview toggle handle | `skill-instructions-preview-mode-button` | `markdown-preview-mode-toggle` (rung 1, `testid on DEV ✓`) |
 
 Expected results are unchanged: instructions still contain "standup", "blockers", "decisions" and "action items"; Save disabled; Discard present. Nothing was weakened.
+
+## Adjustment — 2026-12-01 (#3079, EliteaAI/elitea_issues#7383 "Elitea Builder")
+
+**Triage class: A (UI/flow drift) + E (testid renamed).** Verified on STAGE2 (release/2.0.9 UI ref).
+
+| Was | Now (verified live on STAGE2) | Rung |
+|---|---|---|
+| Module toggle `modules-toggle-skill_builder` ("Skills Builder") | `modules-toggle-elitea_builder` ("Elitea Builder", one row replaces three) | testid ✓ |
+| Sidebar `sidebar-create-button` | `sidebar-new-chat-button` (aria-label "New chat"; shared sidebar EL-7562) | testid ✓ |
+| Tool-call evidence `Elitea Skills: post_elitea_core_skills` | `Elitea Builder: post_elitea_core_builder_find → _propose → _apply`; assert `_apply` present and no `ask_user` | text of tool chip |
+| Message name `Daily Standup Summarizer {token}` | `daily-standup-summarizer-{token}` — with a display name the Builder asks a clarifying question (names must be lowercase/hyphen), contradicting step 1 | test data |
+
+**Expected-result changes: none.** Same assertions (chip count/label, Canvas fields, Save disabled/Discard present, not a participant); step-1 "no clarifying question" is now asserted explicitly (`ask_user` absent) instead of implied. Only the precondition wording and test data changed.
+- Note: the name is now already slug-valid, so display-name→slug conversion is no longer exercised by this case (the case observable — chip label and Name equal the slug — is unchanged).

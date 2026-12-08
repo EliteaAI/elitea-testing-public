@@ -403,3 +403,17 @@ covering the whole family should re-check whether ELITEA-2350/2351 belong in
 one parameterized family AFS (project name as the only variable) rather than
 two near-identical specs — this dispatch analysed ELITEA-2350 alone, not as
 a cluster, so no family-AFS merge was performed here.
+
+## STAGE2 Catalog -> Start Chat (no-starters agent), ELITEA-2092, 2026-12-03
+- Reach Catalog: `sidebar-explore` -> `sidebar-explore-agents` lands `/agents/all` (project list, NO catalog cards); click `agents-mode-discover` -> `/agents/discover`, 24 `catalog-agent-card-*`. Direct `AgentHubPage.navigate()` (`/elitea-catalog`) also works.
+- STAGE2 no-starters agents: "Prompt creator engineer", "Agent For Vahe", "test", "PSY". "Business Analyst" has 4 starters (v1.0).
+- After Start Chat: chip = `chat-switch-participant-button` (name) + `chat-version-selector-trigger` (`v3`) + `chat-participant-settings-button`; no x button seen.
+- In a conversation the sidebar may be collapsed: click `sidebar-toggle` before reading `chat-conversation-item-{id}`; auto-name ("HI Chat") appears in <0.5s, URL gains `?name=HI+Chat`.
+- Playwright MCP Chrome binary missing on this host; scripted `sync_playwright` with the cached Chromium works with the storage state.
+
+## STAGE2 Explore > Agents > Discover — adjust pass, ELITEA-2350/2354/2363/2367, 2026-12-07
+- Reach: banner dialog `platform-banner-close` first; `sidebar-explore` hover -> `sidebar-explore-agents` (`/agents/all`, title `Agents: all - Private`) -> `agents-mode-discover` (`/agents/discover`, title `Agents: discover - Private`). Tabs: `agents-mode-project` ("Yours"), `agents-mode-discover`, active has `aria-pressed="true"`. Header `agents-page-header` (h1 "Agents").
+- Search `catalog-search-input` placeholder "Search agents"; filter icon `agents-filters-button` (aria-label "Show filters"/"Hide filters") opens right rail: FEATURED Trending/My Liked/New + CATEGORIES (data-driven, incl. Test_category, Test_category2, Other); chips `catalog-agent-category-filter-chip-{slug}`, `data-selected`. Rail is hidden until the icon is clicked.
+- Sections: `catalog-category-heading-{slug}` text "Trending  (9)" etc. Same app id may appear in two sections. Empty: `catalog-no-results-title`/`-description` ("No agents found" / "Try adjusting your search terms") for both search and an empty category (STAGE2 `test-category` = 0 agents).
+- STAGE2 data: 'User Story Creator' and 'AI Platform Design Advisor' absent; search "story" -> Turtle Story Generator x2, ChecklistWorkflow (description match). Like: reload persists, URL stays `/agents/discover`.
+- Console: CSP image errors on load = #3197. NPS survey toast bottom-right may overlay.

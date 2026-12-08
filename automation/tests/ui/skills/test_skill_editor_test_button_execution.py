@@ -62,20 +62,25 @@ class TestSkillEditorTestButtonExecution:
         skill_id = int(created["id"] if isinstance(created, dict) else created)
         conv_id = None
         try:
-            with allure.step("Step 1 — Open the skill editor: Test Skill button next to Edit with AI, panel closed"):
+            with allure.step("Step 1 — Open skill editor: Test in Instructions header, Edit with AI in tab bar"):
                 skills.navigate()
                 skills.dismiss_announcement_dialog_if_present()
                 detail.navigate(skill_id)
                 expect(detail.test_skill_button).to_be_visible(timeout=NAVIGATION_TIMEOUT)
                 expect(detail.test_skill_button).to_be_enabled()
-                expect(detail.test_skill_button).to_contain_text("Test Skill")
+                expect(detail.test_skill_button).to_have_text("Test")
+                expect(detail.test_skill_button).to_have_attribute("aria-label", "Test skill")
+                expect(detail.TEST_BUTTON_IN_HEADER.within(detail.instructions_header)).to_be_visible()
                 expect(detail.edit_with_ai_button).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
+                expect(detail.skill_view_settings_tab).to_be_visible()
+                expect(detail.TEST_BUTTON_IN_HEADER.within(detail.instructions_header)).to_have_count(1)
                 expect(detail.test_panel).not_to_be_visible()
 
-            with allure.step("Step 2 — Click Test Skill: the test panel opens"):
+            with allure.step("Step 2 — Click Test: the Test column opens (panel=test)"):
                 detail.dismiss_announcement_dialog_if_present()
                 detail.test_skill_button.click()
                 expect(detail.test_panel).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
+                expect(page).to_have_url(re.compile(r"[?&]panel=test(&|$)"))
 
             with allure.step("Step 3 — Panel shows the input (placeholder) and no messages"):
                 expect(chat.message_input).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
@@ -90,10 +95,13 @@ class TestSkillEditorTestButtonExecution:
                 expect(chat.message_input).to_have_value(TEST_MESSAGE)
                 expect(chat.send_button).to_be_visible()
 
-            with allure.step("Step 5 — Send: the user message appears in the thread with the author name"):
+            with allure.step("Step 5 — Send: the user message appears in the thread addressed to the skill"):
                 chat.send_button.click()
                 expect(chat.messages_container.first).to_contain_text(TEST_MESSAGE, timeout=UI_ELEMENT_TIMEOUT)
-                expect(chat.messages_container.first).to_contain_text("autotest_user_admin")
+                # Sender label reads "<user> to <skill name>" — assert the skill name, never the account name.
+                expect(chat.messages_container.first).to_contain_text(
+                    re.compile(rf"to\s*{re.escape(skill_name)}"), timeout=UI_ELEMENT_TIMEOUT
+                )
 
             with allure.step("Step 6 — Wait for completion; 'Thought for N secs' indicator is shown"):
                 detail.wait_for_test_response(initial_count=1, timeout=AI_RESPONSE_TIMEOUT)

@@ -1,11 +1,13 @@
 # Elitea Test Automation
 
-Test automation for [Elitea AI Platform](https://dev.elitea.ai) using Playwright + pytest.
+Test automation for [Elitea AI Platform](https://elitea.ai) using Playwright + pytest.
 
-**Target: the DEV env as deployed** (`ELITEA_URL=https://dev.elitea.ai`, `APP_PREFIX=/app`).
+**Target: the target env as deployed** — DEV (`https://dev.elitea.ai`) by default, STAGE2
+(`https://stage2.elitea.ai`) when the factory is switched there; `APP_PREFIX=/app`
+(`.agents/testing.md` § Target env).
 Locators follow the ladder in `.claude/rules/page-objects.md` § Locator Strategy (existing
 testid → role+name → label → stable CSS → declared XPath; every non-testid one carries
-`suggested_testid=`). DEV is the only target — never point a run anywhere else.
+`suggested_testid=`). The target env is the only target — never point a run anywhere else.
 
 # Additional Instructions
 - Coding rules (auto-applied): @.claude/rules/page-objects.md, @.claude/rules/ui-tests.md, @.claude/rules/api-patterns.md, @.claude/rules/mui-patterns.md, @.claude/rules/api-tests.md
@@ -87,7 +89,7 @@ Required in `.env.test` (template: `.env.test.example`):
 ELITEA_URL=https://dev.elitea.ai
 APP_PREFIX=/app
 ELITEA_API_BASE=https://dev.elitea.ai/api/v2
-ELITEA_PROJECT_ID=23
+ELITEA_PROJECT_ID=575          # DEV; STAGE2: 100 (+ ELITEA_TEAM_PROJECT_ID=48)
 TEST_USER_EMAIL=<keycloak username>
 TEST_USER_PASSWORD=<keycloak password>
 ```

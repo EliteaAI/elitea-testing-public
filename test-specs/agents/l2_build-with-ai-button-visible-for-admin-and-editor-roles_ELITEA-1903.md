@@ -35,7 +35,7 @@
 
 1. Authenticate as `${TEST_USER}` via `auth_state` (admin-equivalent role).
    - **Verify**: dashboard/app shell loads (`Elitea is connected` status, side-bar visible).
-2. Navigate to Agents (`/agents/all`) and click the sidebar "+ Agent" create button.
+2. Navigate to Agents (`/agents/all`) and open the "+ Add" menu and click "New Agent".
    - **Verify**: `/agents/create?viewMode=owner` loads; the "New Agent" tab is selected in the
      page-level tab bar; the Name field is present (page ready).
 3. Verify the Magic Wand ("Build with AI") button is visible in the General section header.
@@ -59,7 +59,7 @@
 | Case element | Expected result | Covered by (AFS step) | Asserted where | Disposition |
 |---|---|---|---|---|
 | 1 Log in as admin role | dashboard displayed | step 1 | `step 1`: side-bar + connected status visible | asserted |
-| 2 Navigate to Agents, click "+ Create" | creation page opens, tab bar visible | step 2 | `step 2`: URL + "New Agent" tab + Name field visible | asserted |
+| 2 Navigate to Agents, open "+ Add" -> "New Agent" | creation page opens, tab bar visible | step 2 | `step 2`: URL + "New Agent" tab + Name field visible | asserted |
 | 3 Verify Magic Wand button visible (admin) | button present in "tab bar" | step 3 | `step 3`: `generate-agent-open-button` visible | asserted *(location clarified — see below)* |
 | 4 Log out, log in as editor role | editor logged in | — | — | blocked *(no editor credential exists — § Blocked Steps)* |
 | 5 Navigate to Agents, click "+ Create" (editor) | creation page opens | — | — | blocked *(depends on step 4)* |
@@ -92,8 +92,9 @@ routed by the orchestrator per the seeded policy.
 
 | Element | Locator (testid-only) | PROVENANCE | Fallback |
 |---|---|---|---|
-| Sidebar "+ Agent" create button | `LocatorDescriptor(testid="sidebar-create-button")` — **existing field**, `agents_list_page.py` `create_agent_button` | on-main ✓ AND on-`automation/testids` ✓ (`git grep` this run, EliteaUI, both refs fetched fresh) | none (testid-only; the field's pre-existing `fallback=` param is legacy tech debt, not to be used in new code) |
-| New Agent creation page reached | `AgentsListPage.navigate_to_create()` deep-links `/agents/create?viewMode=owner` directly — existing page-object method; the click-based route via `create_agent_button` above is the literal case-step path this AFS specs | n/a (method, not a locator) | — |
+| "+ Add" toolbar button (Agents list) | `LocatorDescriptor(testid="agents-add-button")` — existing field `agents_add_button`, `agents_list_page.py` | testid on STAGE2 ✓ | none |
+| "New Agent" menu item | `LocatorDescriptor(testid="agents-add-new")` — existing field `agents_add_new_item`, `agents_list_page.py` | testid on STAGE2 ✓ | none |
+| New Agent creation page reached | `AgentsListPage.navigate_to_create()` deep-links `/agents/create?viewMode=owner` directly — existing page-object method; the click-based route via `agents_add_button` -> `agents_add_new_item` above (`click_create_agent()`) is the literal case-step path this AFS specs | n/a (method, not a locator) | — |
 | "New Agent" tab (tab bar) | no testid exists; not the AFS's primary target (see Clarification) — implementer should assert page-readiness via the existing `AgentFormPage.wait_for_form_load()` (waits for Name field) rather than a raw tab-bar handle | needs-adding *(only if a future case specifically needs to assert the tab itself — out of scope here per the "touches" rule)* | — |
 | Magic Wand / "Build with AI" open button | `LocatorDescriptor(testid="generate-agent-open-button")` — **existing field**, `generate_agent_modal_page.py` `open_button` | on-main: no · on-`automation/testids`: ✓ (fetched fresh this run, `git grep -- "generate-agent-open-button" origin/automation/testids -- src/` hit; `origin/main` — no hit) | none — testid-only, already wired |
 | Build with AI modal (post-click, for the functional-reachability addition) | `LocatorDescriptor(testid="generate-agent-modal")` — existing field, same page object, exercised via `open_modal()` | on-main: no · on-`automation/testids`: ✓ (same commit family as the open button — not independently re-verified this run; implementer should re-confirm alongside the open button before relying on it) | none |
@@ -154,7 +155,7 @@ live product is correct; the case description is stale. Reverse-masking guard ap
 ## Automation Hints
 - Framework: Playwright + pytest (per `.agents/testing.md`), matches every neighboring
   `tests/ui/agents/test_agent_build_with_ai*.py` spec in this feature area.
-- Page objects: `AgentsListPage` (`navigate()` + `create_agent_button`) and
+- Page objects: `AgentsListPage` (`navigate()` + `agents_add_button` / `agents_add_new_item`) and
   `GenerateAgentModalPage` (`open_button`, `modal`, `open_modal()`) — both already exist and need
   no new fields for this case.
 - Suggested test module: a new file in `tests/ui/agents/` (e.g.
@@ -169,3 +170,9 @@ live product is correct; the case description is stale. Reverse-masking guard ap
 - If the lead/implementer decides to pursue the API-level editor-role substitute (§ Blocked Steps
   option b), that would live in `tests/api/`, not this UI module — a distinct test, not an
   extension of this one.
+
+## Adjustment
+- **Triage class A (UI drift):** the sidebar create button (`sidebar-create-button`) was removed from the
+  product; the agent create flow is now the "+ Add" menu (`agents-add-button`) -> "New Agent"
+  (`agents-add-new`). Adjusted card #3167, target STAGE2.
+- **Expected-result changes:** none. Assertions are unchanged; only the navigation handle path moved.

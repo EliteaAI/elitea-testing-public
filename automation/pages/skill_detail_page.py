@@ -52,14 +52,54 @@ class SkillDetailPage(SkillFormPage):
         description="SkillTestPanel container"
     )
 
+    test_panel_input = LocatorDescriptor(
+        testid="chat-message-input",
+        description="Chat message input inside the SkillTestPanel"
+    )
+
     test_skill_button = LocatorDescriptor(
         testid="skill-test-button",
-        description="Toolbar 'Test Skill' button (SkillEditorWorkspace.jsx) — opens the SkillTestPanel",
+        description="'Test' button (aria-label 'Test skill') in the Instructions (SKILL.md) header "
+        "(SkillTestButton.jsx, EL-7573) — opens the Test column",
     )
+
+    instructions_header = LocatorDescriptor(
+        testid="skill-instructions-header",
+        description="Header of the Instructions (SKILL.md) pane — hosts the Test button (EL-7573)",
+    )
+
+    TEST_BUTTON_IN_HEADER = ScopedLocator(
+        testid="skill-test-button",
+        description="Test button resolved inside the Instructions header scope",
+    )
+
+    skill_view_settings_tab = LocatorDescriptor(
+        testid="skill-view-settings",
+        description="Settings tab of the left tab bar (neighbour of Edit with AI, EL-7573)",
+    )
+
+    skill_view_files_tab = LocatorDescriptor(
+        testid="skill-view-files",
+        description="Files tab of the left tab bar; label carries the file count ('Files – N')",
+    )
+
+    skill_files_bar = LocatorDescriptor(
+        testid="skill-files-bar",
+        description="Files summary bar under the Instructions pane (SkillFilesBar.jsx); text 'Files: References 1 · Scripts 1'",
+    )
+
+    skill_files_card = LocatorDescriptor(
+        testid="skill-files-card",
+        description="Clickable Files card inside the files bar (opens the Files tab when the skill has files)",
+    )
+
+    # Dynamic testid keyed by the file's package-relative path (SkillFileTreeRow.jsx),
+    # e.g. skill-file-row-references/format.md
+    SKILL_FILE_ROW = '[data-testid="skill-file-row-{}"]'
 
     edit_with_ai_button = LocatorDescriptor(
         testid="edit-skill-with-ai-button",
-        description="Toolbar 'Edit with AI' button, the neighbour of 'Test Skill' (ELITEA-4635)",
+        description="'Edit with AI' button at the right end of the Settings / Files tab bar (ELITEA-4635, EL-7573)",
     )
 
     TEST_PANEL_ALERT = ScopedLocator(
@@ -125,6 +165,28 @@ class SkillDetailPage(SkillFormPage):
     )
     model_settings_max_tokens_section = LocatorDescriptor(testid="model-settings-max-tokens-section")
 
+    # Run-settings controls inside the Model settings dialog (ELITEA-3749
+    # adjust, licence + run settings). DEV serves testids only on the section
+    # wrappers, so the interactive controls take the next ladder rungs.
+    model_settings_max_tokens_custom_radio = LocatorDescriptor(
+        role="radio",
+        name="Custom",
+        description="'Custom' option of the Max Completion Tokens radio group in the Model settings dialog",
+        suggested_testid="model-settings-max-tokens-custom-radio",
+    )
+    model_settings_max_tokens_input = LocatorDescriptor(
+        css="#max_tokens",
+        description="Max Tokens number input (revealed by the Custom radio) in the Model settings dialog; "
+                     "stable element id, no label association or testid on DEV",
+        suggested_testid="model-settings-max-tokens-input",
+    )
+    model_settings_reasoning_slider_input = LocatorDescriptor(
+        role="slider",
+        name="Reasoning level",
+        description="The <input type=range> of the Reasoning slider in the Model settings dialog",
+        suggested_testid="model-settings-reasoning-slider-input",
+    )
+
     # Dynamic (runtime-parameterized) testid for a model-selector dropdown
     # option, keyed by the model's stable API `name` (mirrors
     # AgentDetailPage's identical constant/pattern).
@@ -154,6 +216,19 @@ class SkillDetailPage(SkillFormPage):
     copy_text_button = LocatorDescriptor(
         testid="chat-copy-text-button",
         description="Copy-as-text button on the test-panel AI response (replaces chat-copy-button)",
+    )
+    chat_copy_markdown_button = LocatorDescriptor(
+        testid="chat-copy-markdown-button",
+        description="Copy-markdown icon under the test-panel AI response (ELITEA-4757)",
+    )
+    toast_message = LocatorDescriptor(
+        testid="toast-message",
+        description="App-wide toast message text body.",
+    )
+    open_tooltips = LocatorDescriptor(
+        role="tooltip",
+        suggested_testid="chat-copy-tooltip",
+        description="Open MUI tooltip popper (role=tooltip); callers use .last (the one just hovered).",
     )
     # Voice mini player — appears after clicking Read out (Layer 2 proof).
     # Mirrors ChatPage.voice_mini_player (OptionalLocatorDescriptor since the
@@ -431,6 +506,74 @@ class SkillDetailPage(SkillFormPage):
         ':not([data-testid^="version-option-set-default-"])'
     )
 
+    # ELITEA-4746: unsaved-changes handles (mirror AgentDetailPage; STAGE2 serves no testid for Cancel/Discard).
+    discard_button = LocatorDescriptor(
+        role="button",
+        name="Discard",
+        exact=True,
+        suggested_testid="skill-discard-button",
+        description='Tab-bar "Discard" changes button (no testid on STAGE2; unique on the saved-skill page)',
+    )
+    unsaved_modal = LocatorDescriptor(
+        role="dialog",
+        suggested_testid="unsaved-modal",
+        description="Unsaved-changes warning dialog (only dialog open when a VERSION switch is attempted dirty)",
+    )
+    unsaved_modal_cancel_button = LocatorDescriptor(
+        role="button",
+        name="Cancel",
+        exact=True,
+        suggested_testid="unsaved-modal-cancel-button",
+        description='Unsaved-changes warning - "Cancel" (stay) button; unique while the modal aria-hides the page',
+    )
+    unsaved_modal_leave_button = LocatorDescriptor(
+        testid="alert-dialog-confirm-button",
+        description='Unsaved-changes warning - "Leave" confirm button (shared AlertDialog)',
+    )
+
+    # ELITEA-4747: Discard confirmation dialog (shared unsaved_modal dialog field; Cancel reuses
+    # unsaved_modal_cancel_button) + delete-version flow.
+    discard_confirm_button = ScopedLocator(
+        role="button",
+        name="Discard",
+        exact=True,
+        suggested_testid="discard-confirm-button",
+        description='"Discard" confirm button inside the discard dialog (no testid on STAGE2); scoped to the dialog',
+    )
+    delete_version_menuitem = LocatorDescriptor(
+        testid="delete-version-menuitem",
+        description="VERSION-group Delete item in the skill controls overflow menu",
+    )
+    delete_version_confirm_button = LocatorDescriptor(
+        testid="delete-confirm-button",
+        description="Confirm button of the delete-version confirmation dialog",
+    )
+
+    @action("Delete the open skill version via the menu")
+    def delete_open_version_via_menu(self, timeout: int = 10000):
+        """Overflow menu -> VERSION Delete -> confirm; waits for the confirm dialog to close."""
+        self.controls_menu_button.evaluate("el => el.click()")
+        self.delete_version_menuitem.click()
+        self.delete_version_confirm_button.click()
+        self.delete_version_confirm_button.wait_for(state="hidden", timeout=timeout)
+
+    def append_instructions(self, text: str):
+        """Append raw text after the existing Instructions (editor must be open): one atomic insert_text."""
+        self.instructions_editor_content.click()
+        self.instructions_editor_content.press("ControlOrMeta+End")
+        self.page.keyboard.insert_text(text)
+
+    def read_instructions_editor_text(self) -> str:
+        """Raw editor text WITHOUT switching modes; CodeMirror renders empty lines doubled, so reduce by one."""
+        return re.sub(r"\n(\n+)", r"\1", self.instructions_editor_content.inner_text())
+
+    def pick_version_option(self, version_name: str, timeout: int = 10000):
+        """Open the VERSION dropdown and click an option WITHOUT waiting for the switch (a dirty form raises a warning)."""
+        self.version_selector.click()
+        option = self.page.locator(self.VERSION_OPTION.format(version_name))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
+
     def __init__(self, page: Page):
         super().__init__(page)
 
@@ -540,9 +683,38 @@ class SkillDetailPage(SkillFormPage):
         """
         return self._test_panel_messages().count()
 
+    def _last_response_copy_icon(self, kind: str):
+        if kind == "markdown":
+            return self.chat_copy_markdown_button.last
+        if kind == "text":
+            return self.copy_text_button.last
+        raise ValueError(f"kind must be 'markdown' or 'text', got {kind!r}")
+
+    def is_last_response_copy_icon_enabled(self, kind: str) -> bool:
+        """True when the last test-panel response's copy icon is visible and enabled."""
+        icon = self._last_response_copy_icon(kind)
+        return icon.is_visible() and icon.is_enabled()
+
+    def hover_last_response_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Hover the last response's copy icon; return the open tooltip text."""
+        icon = self._last_response_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        icon.hover()
+        self.open_tooltips.last.wait_for(state="visible", timeout=timeout)
+        return (self.open_tooltips.last.text_content() or "").strip()
+
+    def click_last_response_copy_icon(self, kind: str, timeout: int = 10000) -> str:
+        """Click the last response's copy icon; return the toast message text."""
+        icon = self._last_response_copy_icon(kind)
+        icon.wait_for(state="visible", timeout=timeout)
+        expect(icon).to_be_enabled(timeout=timeout)
+        icon.click()
+        self.toast_message.last.wait_for(state="visible", timeout=timeout)
+        return (self.toast_message.last.text_content() or "").strip()
+
     @action("Open the Test Skill panel")
     def open_test_skill_panel(self, timeout: int = 10000):
-        """Open the SkillTestPanel via the toolbar 'Test Skill' button.
+        """Open the SkillTestPanel via the 'Test' button in the Instructions header.
 
         Idempotent: no-op when the panel is already visible. Waits for the
         button to be enabled first.
@@ -800,6 +972,89 @@ class SkillDetailPage(SkillFormPage):
         self.model_settings_dialog.wait_for(state="hidden", timeout=timeout)
 
     # ------------------------------------------------------------------
+    # Run settings + licence on the saved version (ELITEA-3749 adjust)
+    # ------------------------------------------------------------------
+
+    def get_model_option_names(self) -> list[str]:
+        """Return the API names of every fixed model in the OPEN model dropdown.
+
+        Reads the dynamic ``model-selector-option-{name}`` testids (excluding
+        the ``-description-`` twins and the auto-routing entry). Call after
+        :meth:`open_model_selector`.
+        """
+        names = self.page.eval_on_selector_all(
+            self.MODEL_SELECTOR_OPTION_ANY_SELECTOR,
+            "els => els.map(e => e.dataset.testid)",
+        )
+        prefix = "model-selector-option-"
+        return [
+            n[len(prefix):]
+            for n in names
+            if not n.startswith(prefix + "description-") and n != prefix + "__elitea_auto__"
+        ]
+
+    @action("Select a non-default reasoning-capable model")
+    def select_non_default_reasoning_model(self, timeout: int = 5000) -> tuple[str, str]:
+        """Pick the first fixed model, other than the current one, whose
+        Model settings dialog offers the Reasoning slider.
+
+        Options are read from the live dropdown (nothing hardcoded). Leaves
+        the dialog CLOSED and the chosen model selected on the version.
+
+        Returns:
+            ``(api_name, display_name)`` of the selected model.
+        """
+        self.open_model_selector(timeout=timeout)
+        current = self.get_selected_model_name()
+        candidates = self.get_model_option_names()
+        self.page.keyboard.press("Escape")
+        for name in candidates:
+            self.open_model_selector(timeout=timeout)
+            self.select_llm_model(name, timeout=timeout)
+            display = self.get_selected_model_name()
+            if display == current:
+                continue
+            self.open_model_settings_dialog(timeout=timeout)
+            has_reasoning = self.is_reasoning_slider_visible(timeout=2000)
+            self.close_model_settings_dialog_via_cancel(timeout=timeout)
+            if has_reasoning:
+                logger.info("Selected reasoning model %s (%s)", name, display)
+                return name, display
+        raise AssertionError(f"No non-default reasoning-capable model among: {candidates}")
+
+    @action("Set Custom max tokens and reasoning level, then Apply")
+    def set_run_settings_in_dialog(self, max_tokens: int, timeout: int = 5000):
+        """Open Model settings, choose Custom max tokens, move the Reasoning
+        slider to its highest level (End key; the number of levels is
+        model-dependent) and Apply.
+        """
+        self.open_model_settings_dialog(timeout=timeout)
+        self.model_settings_max_tokens_custom_radio.check(force=True)
+        self.model_settings_max_tokens_input.click()
+        self.model_settings_max_tokens_input.press("Control+a")
+        self.model_settings_max_tokens_input.type(str(max_tokens))
+        self.model_settings_reasoning_slider_input.focus()
+        self.page.keyboard.press("End")
+        self.click_apply_model_settings(timeout=timeout)
+
+    def read_run_settings_from_dialog(self, timeout: int = 5000) -> dict:
+        """Open Model settings, read Custom-max-tokens state, max tokens value
+        and Reasoning level mark, then close via Cancel.
+
+        Returns:
+            ``{"custom": bool, "max_tokens": str, "reasoning_level": int}``
+        """
+        self.open_model_settings_dialog(timeout=timeout)
+        self.model_settings_reasoning_slider_input.wait_for(state="attached", timeout=timeout)
+        settings = {
+            "custom": self.model_settings_max_tokens_custom_radio.is_checked(),
+            "max_tokens": self.model_settings_max_tokens_input.input_value(),
+            "reasoning_level": int(self.model_settings_reasoning_slider_input.get_attribute("value")),
+        }
+        self.close_model_settings_dialog_via_cancel(timeout=timeout)
+        return settings
+
+    # ------------------------------------------------------------------
     # Actions menu (overflow/three-dot menu)
     # ------------------------------------------------------------------
 
@@ -910,6 +1165,15 @@ class SkillDetailPage(SkillFormPage):
     # ------------------------------------------------------------------
     # Fork wizard (ELITEA-2602)
     # ------------------------------------------------------------------
+
+    def skill_file_row(self, path: str):
+        """Locator of the Files-tab tree row for a package-relative file path."""
+        return self.page.locator(self.SKILL_FILE_ROW.format(path))
+
+    @action("Open the Files tab")
+    def open_files_tab(self):
+        """Click the 'Files – N' tab of the skill view (callers assert the rows with web-first expects)."""
+        self.skill_view_files_tab.click()
 
     @action("Open Fork wizard")
     def open_fork_wizard(self, timeout: int = 10000):
@@ -1410,10 +1674,12 @@ class SkillDetailPage(SkillFormPage):
         ) as response_info:
             self.save_button.evaluate("el => el.click()")
 
-        self.version_toast_message.wait_for(state="visible", timeout=timeout)
-        toast_text = self.version_toast_message.text_content()
-        assert toast_text == "Skill saved", (
-            f"Expected 'Skill saved' toast, got: {toast_text!r}"
+        # DEV may stack two identical "Skill saved" toasts — wait on the
+        # collection (no positional pick) and assert on every toast text.
+        expect(self.version_toast_message).not_to_have_count(0, timeout=timeout)
+        toast_texts = self.version_toast_message.all_text_contents()
+        assert "Skill saved" in toast_texts, (
+            f"Expected 'Skill saved' toast, got: {toast_texts!r}"
         )
         self.wait_for_network(timeout=5000)
 

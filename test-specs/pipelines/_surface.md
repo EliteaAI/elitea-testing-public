@@ -5,6 +5,61 @@
 > place, don't append duplicate entries. Last updated: 2026-09-10 (card #2139 — delete-redirect arrival-path rule; prior: ELITEA-2002 repair
 > pass — VERSION dropdown close discipline; prior entry: ELITEA-2448 pipeline-execution wait).
 
+## Router node in the node panel (confirmed live on DEV, 2026-11-18, ELITEA-2033)
+
+- Router config is in the node PANEL: Basic = `pipeline-router-node-condition-input` (textarea), `-routes-select`, `-default-output-select`; Advanced (collapsed, `pipeline-node-panel-advanced-section-toggle`) = `pipeline-router-node-input-select`. Options `select-option-{value}` (Input lists `input`,`messages`; Routes/Default list other node ids + `END`).
+- Routes edges appear pre-save: `rf__edge-xy-edge__Router 1---approve`. Default-output edge `rf__edge-xy-edge__Router 1default_output---END` is absent pre-save (clicking `END` on a fresh node is a no-op: MUI no onChange; YAML `default_output: ''`) but present after Save + reload.
+- Rename: panel `pipeline-node-panel-name-input` fill + Enter commits (data-id becomes bare name). Panel auto-opens on add.
+- Empty-state add button `pipeline-empty-state-add-node-button`, later `pipeline-add-node-button`; first save of a create-flow pipeline = POST `.../applications/prompt_lib/{pid}` 201 and URL becomes `/pipelines/all/{id}`.
+
+## Test Pipeline panel (confirmed live on DEV, 2026-11-18, ELITEA-4720)
+
+- `pipeline-test-panel` stays mounted but hidden until `pipeline-test-button`; while open the button is hidden. Controls `pipeline-test-panel-controls`: `pipeline-history-tab` (tooltip "Run History"; click navigates to `/pipelines/all/{id}/history`, back returns with panel CLOSED and conversation EMPTY), `context-budget-pill` (only once a conversation exists; click -> `context-budget-popover` with `-tokens/-messages-count/-summaries-count/-percentage/-edit-button`), `chat-clear-button` (disabled while no messages), `pipeline-test-panel-close`; handle `pipeline-test-panel-resize-handle` (default width 373 px; width persisted in localStorage `pipelineTestPanelWidth:{id}`).
+- Send blocked while the pipeline YAML is dirty: `chat-send-button` natively disabled, tooltip (`[role=tooltip]` after `hover(force=True)`) "Save the pipeline to test the latest changes.". Description edits do NOT make it dirty (only node/YAML edits). Reload drops the conversation.
+- Running node: `pipeline-node-card-{name}[data-status="running"]` appears ~2 s after send, persists after the panel is closed until the run ends. Closing mid-run does not stop it; reopen shows the completed answer.
+- DEV banners (`platform-banner-*`) re-appear ~6 s after load and intercept clicks.
+
+## Duplicate node (confirmed live on DEV, 2026-11-18, ELITEA-4719)
+
+- Footer `pipeline-node-panel-duplicate` (aria "Duplicate node"); toast `"<id> duplicated as <id>_copy"` (`_copy_2`, ... first free name; duplicating a copy gives `_copy_copy`). Copy: panel opens on it, Save enabled, no `transition`/edges, no entrypoint badge, shares ONE TOOLS card ("Used by" both). Copy is offset +40,+40 over the original: force-click on the original's centre hits the copy; click at position (10,10) or JS click.
+- Run highlight = `data-status="running"` on `pipeline-node-card-{name}` (NodeCard.jsx), absent otherwise; thinking chip names the node space-stripped `(MCP1_copy)`.
+- `platform-banner-corner` intercepts footer/chat-send clicks: use JS click. `chat-input` testid is a wrapper div (use `PipelineDetailPage.chat_input`).
+- Seed: `create_pipeline_with_nodes(..., tools=[toolkit_api.get_toolkit(id)])` with an mcp node using DeepWiki fixture (`read_wiki_structure`, mapping `repoName`).
+
+## Node tool pickers and read-only TOOLS section (confirmed live on DEV, 2026-11-18, ELITEA-4718)
+
+- TOOLS (`pipeline-tools-section`, empty text `-empty`) is read-only: no `agent-add-*-button`. It is HIDDEN while a node panel is open (left panel collapses) - expand via `pipeline-config-collapse-button`. Cards `pipeline-tool-card` (+ `-name/-version/-used-by/-show-tools/-not-used`), one per attachment; chips `-used-by` click opens that node's panel.
+- Pickers: `pipeline-{toolkit,agent}-node-{toolkit,agent}-select` + `-menu/-menu-search/-create-new|-create-agent|-create-pipeline/-option/-option-in-use/-clear`. Agent picker rows scroll-load (~76); group titles "Agents"/"Pipelines" are testid-less spans.
+- Discard button (`discard-button`) does not exist until the new pipeline is first saved; dialog confirm `discard-confirm-button`.
+- YAML view: wait `.cm-line` > 5 before reading (early render shows 4 lines only). Cleared toolkit node leaves `input_mapping: {}`.
+- Artifact toolkit via API needs no secrets: POST `/elitea_core/tools/prompt_lib/{pid}` type artifact.
+
+## New-pipeline EMPTY CANVAS, first node, Test Pipeline gate (confirmed live on DEV, 2026-11-18, ELITEA-4714)
+
+- Create: `sidebar-create-button` -> `/pipelines/create?viewMode=owner`; `pipeline-empty-state` (+ `-add-node-button`) shows only while NO user node exists (END also vanishes). Selector testid `pipeline-node-type-selector`; items `pipeline-add-node-menu-item-{agent,code,decision,hitl,llm,mcp,printer,router,state_modifier,toolkit}` (10, label = first line of item text).
+- `pipeline-test-button`: disabled state on inner button, tooltip on wrapper span (`title`) and as `[role=tooltip]` after `hover(force=True)`. Texts (source `pipelineReadiness.helpers.js`): unsaved "Save the pipeline to test it"; no nodes "Add and configure at least one node connected to End."; unconfigured `Configure node "X": Select an agent`; `...: Fill in the required input: task`; no entry `Set an entry point to test the pipeline.`. Button turns enabled as soon as config is valid (before Save).
+- First node gets `pipeline-node-entrypoint-badge`, no edge to END until configured+saved. Unconfigured card: `pipeline-node-summary` "Not configured" (no `-primary`); configured: primary = agent name, secondary = task text.
+- Output-handle drag: `pipeline-node-add-from-output-{node}-source` (16px) + real mouse -> `pipeline-connection-dropdown-menu` / `-create`; nodes listed excludes END.
+- Delete: panel `pipeline-node-panel-delete` -> dialog `delete-confirm-button`. DEV banners (`platform-banner-center` dialog, `platform-banner-corner`) intercept clicks: close via `platform-banner-close` / corner button, or use viewport height >=1400.
+- Playwright MCP browser may be unavailable in the sandbox (no Chrome binary); scripted Python Playwright with `.playwright-mcp/dev-storage-state.json` works.
+
+## Node panel YAML view (confirmed live on DEV, 2026-11-18, ELITEA-4716/4717)
+
+- Panel toggle `pipeline-node-panel-view-flow` / `-view-yaml`; wrapper `pipeline-node-panel-yaml`, editor `-yaml-editor`, content `-yaml-content` (read `.cm-line`), `-yaml-copy`, `-yaml-full-screen`, error `pipeline-node-panel-yaml-error` (exists only while error). Leave modal `pipeline-node-yaml-leave-dialog` / `-leave-fix` / `-leave-discard` (label "Discard YAML changes").
+- Node YAML is a one-item LIST (`- id: LLM 1` ...), 400 ms apply debounce. Edit: click `.cm-line` text, Home, Shift+End, `keyboard.insert_text`. Added keys must be indented 2 spaces (col 0 -> "Invalid YAML: end of the stream...").
+- Errors: dup "The name has been used by other nodes, please input a new name!"; empty "Name is required"; "Node type can't be changed in the node YAML."; "Invalid YAML: ...". Save enablement = dirtiness only (never disabled by an error).
+- Panel Name input exists only in Flow view. LLM `pipeline-llm-node-system-value` / `-task-value` are textareas.
+- Edge testid `rf__edge-xy-edge__{src}---{dst}`. `connect_nodes` fails "not hittable" when panel open/layout; hand-rolled drag from `[data-handlepos=bottom]` to target `[data-handlepos=top]` did not replace an existing edge in the probe.
+- Sandbox: no `automation/.env.test` -> export `APP_PREFIX=/app`, use `--reruns 0` when probing.
+
+## Node cards (view-only) and node config panel (confirmed live on DEV, 2026-11-18, ELITEA-4715)
+
+- Card: `pipeline-node-card-{name}` (inside `rf__node-{id}`); children `pipeline-node-name/-type/-summary(-primary/-secondary)/-icon-tile/-entrypoint-badge`, handle `pipeline-node-add-from-output-{name}-source`. 0 editable controls. END = `pipeline-end-node`.
+- Panel footer: `pipeline-node-panel-make-entrypoint` (only on non-entry node; replaced by `pipeline-node-panel-entrypoint-state`), `-duplicate`, `-delete`, `-build-with-ai`.
+- Name field (`NodeNameField.jsx`): draft is local; error "Name is required" (MUI helper text, no testid); commit on Enter/blur only; Save stays enabled when invalid.
+- API seed of Agent/Toolkit nodes needs matching `tools[]` entries (full toolkit obj + `type: application` entry with application_id/version_id) or the panel says "... not found". Toolkit node `toolkit_name` = `get_toolkit()["toolkit_name"]`.
+- Card summary-primary for toolkit = `<toolkit> › <tool>`, toolkit part truncated ~28 chars.
+
 ## Delete-pipeline REDIRECT depends on HOW you reached the detail page (confirmed live on DEV, 2026-09-10, card #2139 / `#1332`)
 
 The post-delete redirect is `navigate(-1)` — React Router "go back one history entry"
@@ -146,7 +201,7 @@ The run node is created on the `AgentStart`/`StartTask` socket event
 opened mid-run, badge read `In progress`, then flipped in place to `Completed`
 (`RunStatus.jsx:15-16` renders `data-testid` + `data-status={status}`). With the
 panel opened during the run, the post-completion panel content is fully
-correct — timeline step 0 `data-status="completed"` / `aria-label="pyodide"`,
+correct — timeline step 0 `data-status="completed"` / step name text `pyodide` (was `aria-label` before EL-3734),
 `Timeline step:pyodide` section text, and the state row's After JSON. All of
 these testids are on EliteaUI **`main`** (verified 2026-09-09 after
 `git fetch origin`), so the pattern is safe for deployed-env CI.
@@ -4251,3 +4306,25 @@ declared defaults (`""` / absent / `[]` / `{}`) survive. Filed as
 state needs an explicit, bounded, loudly-failing precondition guard; a system
 prompt that names the required answer FORM ("a single JSON object and nothing
 else") is a strong mitigation but not a guarantee (9/9 at n=9).
+
+## MCP node — input-mapping Type + Test Pipeline run (ELITEA-2037 ext, verified DEV 2026-11-18)
+- MCP node required-param rows each render `#simple-select-Type` (id duplicated per row, NO testid — BaseToolNode.jsx gates `typeTestIdPrefix` to Toolkit); options `select-option-fixed|fstring|variable`. Choosing Variable swaps the Value text input for a role=combobox select (no testid) showing e.g. `input`; the `pipeline-mcp-node-input-mapping-value-{param}` input disappears.
+- Variable type/value persist after Save + reload (reopen the node panel; basic-section combos read `Fixed`,`Variable`,`input`).
+- TOOLS card (`pipeline-tool-card`) text: name / Show tools / Log in / Used by / MCP 1.
+- Test Pipeline run on an MCP-node pipeline (message `test`): `chat-answer-tool-chip` = `<mcp>: ask_wiki_question (MCP1) · 7s`, `chat-answer-thought-accordion` "Thought for N secs"; whole run ~15s.
+- Local env note: no `.env.test` in this checkout; scratch runs needed `APP_PREFIX=/app`, `-o addopts=""` (no rerunfailures plugin) and a PLAYWRIGHT_BROWSERS_PATH symlink dir (browser build 1254 vs expected 1255).
+
+**Resolved/added during ELITEA-4720 implementation:** the width localStorage key is `pipelineTestPanelWidth:{userId}` (per USER, not per pipeline; `useTestPanelWidth.hooks.js`) and the max width is 50% of the viewport, so a 150 px drag at 1600 px viewport clamps (373 -> 523 then re-read 492 after reload). The spec drags 100 px and cleans keys by prefix. Local runs need `APP_PREFIX=/app` exported (no `.env.test` in this container). Page-object fields added: `test_panel_controls/_close_button/_resize_handle`, `context_budget_*`, `chat_answer_model_chip`, `NODE_CARD_RUNNING`.
+
+## SCHEDULES section + New Schedule page (confirmed live on DEV, 2026-11-18, ELITEA-2007/2008, card #2981)
+
+Schedule left the entry-node Trigger dropdown (EL-7011/#7338); `get_trigger_option_states()` on a fresh pipeline now returns `{'chat_message': True}` only (Webhook gone too). Creation is the editor's left-panel SCHEDULES section: `pipeline-schedules-section` (header), `pipeline-schedules-section-add` ("+ Schedule"), `-open-all` -> page `/pipelines/all/<id>/schedules/create?viewMode=owner&name=..&versionId=..`.
+- Page testids: `schedule-save-button` (disabled until Name typed; `aria-disabled` when risk-blocked), `schedule-cancel-button`, `schedule-locked-entity`, `schedule-version`, `schedule-run-mode-{entry_point|prompt}`, `pipeline-schedule-mode-tabs` (ToggleButtons role=button, `value=builder|cron`, NOT role=tab), `schedule-cron-{period,weekdays-select-week,hour,minute}-select` (MUI Autocomplete; options "Day/Week/Month", "00".."23"), `pipeline-schedule-summary-text` ("Runs every day at 09:30." - no quotes), `pipeline-schedule-cron-input`, `pipeline-schedule-next-run`. Name input has no testid (`role=textbox name=Name`).
+- Save -> `POST /api/v2/elitea_core/schedules/prompt_lib/<project>` 201, then back to the pipeline; card `pipeline-schedule-card-{id}` (+ `-rule-`, `-timezone-`, `-next-`, `-state-`, `-toggle-`); rule line reads "At 09:30"; section fills ~3-6 s after load.
+- Risk check `POST .../schedules/prompt_lib/<project>/check`: Printer/HITL -> `blocking[human_input_step]` -> `schedule-risk-block-box` + Save disabled + "Fix the risk check to save" (`#schedule-risk-hint`); link "Open pipeline to change steps" is `target=_blank` (new tab). Saved `interrupt_before/after` is NOT blocked (#2984).
+- Quirks: `platform-banner-center` dialog and `platform-banner-corner` both intercept clicks (close via `platform-banner-close`); an open node panel collapses the left column (hides the SCHEDULES section) - `close_node_panel()` then `config_panel_collapse_button`. Deleting a pipeline cascades its schedules.
+
+## Pipeline test-chat response copy actions (confirmed live on DEV, 2026-11-20, ELITEA-4756)
+
+- After a run in the Test Pipeline panel the last AI message shows `chat-copy-markdown-button` (tooltip "Copy markdown") and `chat-copy-text-button` ("Copy text") with no hover needed; message actions also include `chat-read-out-button`, `chat-regenerate-button`, `chat-delete-button`. Toasts (`toast-alert` severity info / `toast-message`): "Markdown copied to clipboard." / "Text copied to clipboard."; gone within ~20s. Same testids as the agent surface (see agents/_surface.md ELITEA-4755).
+- `PipelineDetailPage` has no copy-icon/tooltip descriptors yet (AgentDetailPage does). Seed: `pipeline_with_fstring_llm_id`, send "go", wait 2 chat items.

@@ -2,9 +2,10 @@
 
 Playwright/pytest test-automation suite for the Elitea AI platform. This team turns
 onetest TMS cases into honest automated tests delivered as **squash commits pushed
-straight to `main`** by the lead after review + the 3× DEV gate (no PR, no human merge;
-`automation/factory` is frozen history since 2026-10-16), built and verified against the **DEV env as deployed** (`https://dev.elitea.ai/app`,
-2026-10). One env, one repo: every artifact a case produces lands here.
+straight to `main`** by the lead after review + the 3× gate on the target env (no PR, no human merge;
+`automation/factory` is frozen history since 2026-10-16), built and verified against **the target env as deployed** — DEV (`https://dev.elitea.ai/app`) by default,
+STAGE2 (`https://stage2.elitea.ai/app`) when the factory is switched there (`.agents/testing.md` § Target env).
+One env at a time, one repo: every artifact a case produces lands here.
 
 ## Tech Stack
 
@@ -13,8 +14,8 @@ straight to `main`** by the lead after review + the 3× DEV gate (no PR, no huma
 - **Config:** pydantic-settings via `automation/config.py` + `automation/.env.test`
 - **Reporting:** allure-pytest (mandatory — `--alluredir` in `pytest.ini` addopts), pytest-html/json
 - **Lint/type:** ruff (line 120, py311 target), mypy
-- **System under test:** Elitea (React UI + REST API, Keycloak auth) — the DEV env
-  `https://dev.elitea.ai/app`, the only target
+- **System under test:** Elitea (React UI + REST API, Keycloak auth) — the target env
+  (`ELITEA_URL`; DEV or STAGE2 — `.agents/testing.md` § Target env), the only target
 
 ## Repository Structure
 
@@ -52,9 +53,9 @@ HEADLESS=true ../.venv/bin/pytest -m smoke -v           # smoke suite (<5 min)
 ```
 
 Browser auth for exploration (Playwright MCP): `cd automation && ../.venv/bin/python
-scripts/dev_storage_state.py` at session start. Locator debt:
+scripts/storage_state.py` at session start. Locator debt:
 `../.venv/bin/python scripts/locator_inventory.py scan`. Nothing in this repo is
-built or served locally — DEV as deployed is the only environment.
+built or served locally — the target env as deployed is the only environment.
 
 ## Environment
 
@@ -79,7 +80,7 @@ Way of work — the loop, sync procedures, batch operations — in
 GitHub Actions workflows run the suite against deployed envs (`test-ui-dev.yml`,
 `test-ui-next.yml`, `test-ui-stage2.yml`, `test-api.yml`) — **that is not the local
 loop's job**. There is NO CI before `main`: the engineer running tests green
-against DEV from their machine, the fresh-session review, and the lead's 3× gate before
+against the target env from their machine, the fresh-session review, and the lead's 3× gate before
 landing are the verification. The lead pushes; a human accepts the card (`Done`).
 
 <!-- BUNDLE:test-automation START -->

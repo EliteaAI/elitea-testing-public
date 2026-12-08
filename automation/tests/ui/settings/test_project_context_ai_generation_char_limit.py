@@ -12,9 +12,9 @@ one row per case, each row asserting its OWN expected outcome:
        prompt produces a draft that WOULD exceed 2500 chars; the server
        rejects it (422) with a specific error message, the prompt is
        preserved, and nothing is saved.
-    3. ELITEA-3254 — Chat's ``project_context_builder`` module tool:
+    3. ELITEA-3254 — Chat's ``elitea_builder`` module tool (EL-7383 merged the former Project Context Builder):
        asking the AI (in one message, with a project description included)
-       to generate+save a project context invokes ``put_project_context``,
+       to generate+save a project context invokes ``builder_apply``,
        and the saved content is <=2500 chars, visible in both Chat and
        Settings.
     4. ELITEA-3255 — Settings, populated Project Context -> "Edit with AI":
@@ -32,7 +32,8 @@ product bug — see the AFS's Known Defects section and
       user-facing switch. Dropped from every row's steps.
     - ELITEA-3254's case text names the tool ``generate_project_context_draft``;
       the live tool-invocation chip reads
-      ``Elitea Project Context: put_project_context_project-context`` for a
+      ``Elitea Builder: post_elitea_core_builder_apply``
+      (pre-EL-7383: ``Elitea Project Context: put_project_context``) for a
       message that both generates AND saves in one request. Asserted
       against the live chip text, not the case's named tool — the pass bar
       (content generated + saved + <=2500) is met either way.
@@ -145,7 +146,7 @@ class TestProjectContextAIGenerationCharLimit:
     """ELITEA-3252/3253/3254/3255 — the Project Context's 2500-char
     server-side limit is enforced identically across Settings create
     (Build with AI), Settings edit (Edit with AI), and the Chat
-    ``project_context_builder`` module tool."""
+    ``elitea_builder`` module tool."""
 
     @allure.issue(
         "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/"
@@ -316,7 +317,7 @@ class TestProjectContextAIGenerationCharLimit:
         "onetest-ai Test Case link (ELITEA-3254)",
     )
     @pytest.mark.tms("ELITEA-3254")
-    @allure.title("Chat - project_context_builder tool: generated+saved content stays under 2500 chars")
+    @allure.title("Chat - elitea_builder tool: generated+saved content stays under 2500 chars")
     def test_chat_project_context_builder_under_limit(self, page, clean_project_context, project_context_api):
         """ELITEA-3254 — asking the AI in Chat to generate+save a project
         context (with a description included in the same message) invokes
@@ -330,11 +331,11 @@ class TestProjectContextAIGenerationCharLimit:
                 chat.navigate_to_chat()
                 chat.click_create_conversation(timeout=NAVIGATION_TIMEOUT)
 
-            with allure.step("Step 2 — Ensure the Project Context Builder module is enabled"):
+            with allure.step("Step 2 — Ensure the Elitea Builder module is enabled"):
                 chat.open_internal_tools_menu()
-                chat.ensure_module_toggle_checked("project_context_builder", timeout=UI_ELEMENT_TIMEOUT)
-                assert chat.is_module_toggle_checked("project_context_builder"), (
-                    "Expected the Project Context Builder module toggle to be checked"
+                chat.ensure_module_toggle_checked("elitea_builder", timeout=UI_ELEMENT_TIMEOUT)
+                assert chat.is_module_toggle_checked("elitea_builder"), (
+                    "Expected the Elitea Builder module toggle to be checked"
                 )
                 chat.close_modules_panel(timeout=UI_ELEMENT_TIMEOUT)
 
@@ -347,15 +348,14 @@ class TestProjectContextAIGenerationCharLimit:
                 chat.wait_for_ai_response(initial_count=initial_count, timeout=AI_RESPONSE_TIMEOUT)
 
             with allure.step(
-                "Step 4 — Verify a tool-invocation chip shows the Project Context tool "
-                "actually fired (live chip name: put_project_context, not the case's "
-                "named generate_project_context_draft — see module docstring)"
+                "Step 4 — Verify a tool-invocation chip shows the Elitea Builder tool "
+                "actually fired (EL-7383: builder_apply replaces put_project_context)"
             ):
                 tool_chips = chat.answer_tool_chip
                 chip_texts = [tool_chips.nth(i).text_content() or "" for i in range(tool_chips.count())]
-                assert any("Elitea Project Context" in t and "put_project_context" in t for t in chip_texts), (
-                    f"Expected a tool-invocation chip naming the Project Context tool's "
-                    f"put_project_context call, got chip texts: {chip_texts!r}"
+                assert any("Elitea Builder" in t and "post_elitea_core_builder_apply" in t for t in chip_texts), (
+                    f"Expected a tool-invocation chip naming the Elitea Builder tool's "
+                    f"builder_apply call, got chip texts: {chip_texts!r}"
                 )
 
             with allure.step("Step 5 — Verify the saved content is <=2500 chars via a direct API GET"):

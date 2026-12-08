@@ -3,7 +3,8 @@ in Canvas (ELITEA-3368).
 
 Verifies that:
     1. Creating a Project Context via a chat message (through the
-       ``project_context_builder`` chat module) surfaces a
+       ``elitea_builder`` chat module — EL-7383 merged the former Project
+       Context Builder module into "Elitea Builder") surfaces a
        ``generated-entity-chip`` whose "Open entity" button opens an in-chat
        Canvas showing the AI-generated content.
     2. The newly created Project Context is NOT auto-added as a chat
@@ -17,7 +18,7 @@ AFS: test-specs/chat-interface/l1_chat-project-context-create-update-chip-canvas
 
 Case-text clarifications (not product defects — see the AFS's Known Defects
 section and ``.agents/role-overrides.md``'s reverse-masking guard):
-    - The case's "Project Context Builder is enabled in Chat Modules"
+    - The case's "Elitea Builder is enabled in Chat Modules"
       precondition is a PER-CONVERSATION toggle, not an ambient project
       setting — every new conversation starts with it OFF; this test
       enables it explicitly via the Modules submenu before sending the
@@ -100,16 +101,16 @@ class TestChatProjectContextBuilder:
 
         try:
             with allure.step(
-                "Step 1 — Open a fresh conversation, enable the Project Context "
+                "Step 1 — Open a fresh conversation, enable the Elitea "
                 "Builder module for it via the Modules submenu"
             ):
                 chat.navigate_to_chat(conversation_id=conversation_id)
                 chat.open_internal_tools_menu(timeout=NAVIGATION_TIMEOUT)
                 chat.ensure_module_toggle_checked(
-                    "project_context_builder", timeout=UI_ELEMENT_TIMEOUT
+                    "elitea_builder", timeout=UI_ELEMENT_TIMEOUT
                 )
-                assert chat.is_module_toggle_checked("project_context_builder"), (
-                    "Expected the Project Context Builder module toggle to be "
+                assert chat.is_module_toggle_checked("elitea_builder"), (
+                    "Expected the Elitea Builder module toggle to be "
                     "checked before sending the creation message"
                 )
                 chat.close_modules_panel(timeout=UI_ELEMENT_TIMEOUT)
@@ -139,15 +140,11 @@ class TestChatProjectContextBuilder:
                     tool_chips.nth(i).text_content() or "" for i in range(tool_chips.count())
                 ]
                 assert any(
-                    "Elitea Project Context" in t
-                    and (
-                        "generate_project_context_draft" in t
-                        or "put_project_context" in t
-                    )
+                    "Elitea Builder" in t and "post_elitea_core_builder_apply" in t
                     for t in chip_texts
                 ), (
-                    f"Expected a Project Context tool-invocation chip "
-                    f"(generate_project_context_draft or put_project_context), "
+                    f"Expected an Elitea Builder tool-invocation chip "
+                    f"(post_elitea_core_builder_apply), "
                     f"got chip texts: {chip_texts!r}"
                 )
 
@@ -237,17 +234,17 @@ class TestChatProjectContextBuilder:
                     update_tool_chips.nth(i).text_content() or ""
                     for i in range(update_tool_chips.count())
                 ]
-                # LLM is nondeterministic: it may call get_ then put_, or put_ only.
+                # LLM is nondeterministic: find -> read -> propose -> apply, or a subset incl. apply.
                 assert any(
-                    "Elitea Project Context" in t
+                    "Elitea Builder" in t
                     and (
-                        "get_project_context" in t
-                        or "put_project_context" in t
+                        "post_elitea_core_builder_read" in t
+                        or "post_elitea_core_builder_apply" in t
                     )
                     for t in update_chip_texts
                 ), (
-                    f"Expected a Project Context tool-invocation chip "
-                    f"(get_project_context or put_project_context) on the "
+                    f"Expected an Elitea Builder tool-invocation chip "
+                    f"(builder_read or builder_apply) on the "
                     f"update path, got chip texts: {update_chip_texts!r}"
                 )
 

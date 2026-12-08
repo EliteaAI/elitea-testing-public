@@ -39,9 +39,9 @@ Test failure root cause:
 │   │       Note: "not DEV-verified — second-hand evidence only"
 │   │       DO NOT escalate to elitea_issues
 │   │
-│   └─ Verified on DEV as deployed (dev.elitea.ai), by your own run
+│   └─ Verified on the target env as deployed ($ELITEA_URL — DEV or STAGE2), by your own run
 │       └─ FILE: Confirmed bug in elitea-testing-public, label "bug"
-│           Note: "DEV-verified, ready for escalation"
+│           Note: "<ENV>-verified, ready for escalation"
 │           SURFACE escalation option to human
 │           DO NOT auto-escalate to elitea_issues
 │
@@ -99,7 +99,8 @@ grep -i "<symptom>" /tmp/existing-bugs.json
 
 ## Environment
 
-- **URL:** https://dev.elitea.ai (`APP_PREFIX` = `/app`)
+- **URL:** <target env URL — https://dev.elitea.ai | https://stage2.elitea.ai> (`APP_PREFIX` = `/app`)
+- **Env:** <DEV | STAGE2> (`$FACTORY_TARGET_ENV`)
 - **Test branch:** <main | open PR #N branch>
 - **Browser:** Chromium (Playwright <version>)
 - **Auth:** Keycloak TEST_USER
@@ -149,7 +150,7 @@ grep -i "<symptom>" /tmp/existing-bugs.json
 
 ## Verification Status
 
-- [ ] Reproduced on DEV as deployed (dev.elitea.ai), by my own run
+- [ ] Reproduced on the target env as deployed (<DEV dev.elitea.ai | STAGE2 stage2.elitea.ai>), by my own run
 - [ ] Second-hand evidence only (CI log / reporter's screenshot)
 
 <If DEV-verified, add:>
@@ -265,7 +266,7 @@ From `.agents/profile.md` § Bug filing:
 🐛 **Product Bug Confirmed**
 
 **Bug filed:** #<BUG-NUM>
-**DEV verification:** <date> — reproduced on https://dev.elitea.ai/
+**<ENV> verification:** <date> — reproduced on <target env URL>
 **Root cause:** <detailed RCA>
 
 **Evidence:**

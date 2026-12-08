@@ -10,6 +10,10 @@ This means ``.env.test`` wins over any stale system env vars, which prevents
 the common failure mode where an expired token in the shell environment
 silently overrides the value in the file.
 
+Exception — factory sessions: when ``FACTORY_TARGET_ENV`` is set, the factory
+loop exported the target env (``.agents/testing.md`` § Target env) and the
+system environment wins over ``.env.test``.
+
 Usage::
 
     from config import settings
@@ -18,6 +22,7 @@ Usage::
     url   = settings.elitea_url
 """
 
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -65,6 +70,8 @@ class Settings(BaseSettings):
     # URL prefix for the React app routes.  On deployed environments (DEV/STAGE/NEXT)
     # the React Router has basename="/app", so all routes are under /app.
     # On localhost the Vite dev server has no basename, so the prefix is empty.
+    # Target env (DEV / STAGE2): .agents/testing.md § Target env — the factory
+    # exports ELITEA_URL / APP_PREFIX / project ids / ELITEA_API_TOKEN for it.
     # Default is "" (empty) — all environments must set APP_PREFIX explicitly:
     #   APP_PREFIX=       for localhost
     #   APP_PREFIX=/app   for deployed envs (DEV/STAGE/NEXT)
@@ -216,7 +223,8 @@ class Settings(BaseSettings):
     # a different project already relied on (as a locally-hardcoded constant)
     # by several chat/toolkit tests; conflating the two would silently break
     # this precondition or misrepresent that one. Default "400" ("UI Testing")
-    # preserves current behaviour when the key is unset.
+    # preserves current behaviour when the key is unset. Env-specific: the
+    # factory exports USERS_TEAM_PROJECT_ID for its target env (STAGE2: 48).
     users_team_project_id: str = "400"
 
     # ------------------------------------------------------------------
@@ -229,15 +237,24 @@ class Settings(BaseSettings):
     # ../EliteaUI/src/api/project.js + src/common/constants.js), which is 1 on
     # the DEV backend — confirmed live 2026-08-26 from the UI's own request.
     # Config-driven so a deployed env with a different public project id needs
-    # no code change; no .env.test key or CI secret is required today.
+    # no code change; no .env.test key or CI secret is required today (the
+    # factory exports PUBLIC_PROJECT_ID for its target env — 1 on DEV and STAGE2).
     public_project_id: int = 1
 
     # ------------------------------------------------------------------
-    # Default LLM settings for API-created agents / pipelines
-    # Using gpt-5.2 as cheap default model for cost efficiency in tests
+    # Default LLM model for tests (env: DEFAULT_MODEL_NAME / DEFAULT_MODEL_DISPLAY_NAME)
+    # default_model_name: the API id written into llm_settings.model_name of
+    #   API-created agents / pipelines.
+    # default_model_display_name: the SAME model's label as the UI renders it
+    #   (model selector option, answer model chip) — for UI tests that select
+    #   or assert a model by name.
+    # Both MUST name a model the target env serves:
+    #   GET /api/v2/configurations/models/{project_id}?include_shared=true
+    #   (items[].name / items[].display_name). Override per env, keep them paired.
     # model_project_id=1 matches UI-created agents (0 may cause issues)
     # ------------------------------------------------------------------
-    default_model_name: str = "gpt-5.2"
+    default_model_name: str = "global.anthropic.claude-haiku-5-5"
+    default_model_display_name: str = "Anthropic Claude Haiku 5.5"
     default_model_project_id: int = 1
 
     # ------------------------------------------------------------------
@@ -270,7 +287,12 @@ class Settings(BaseSettings):
         file_secret_settings,
     ):
         # dotenv_settings (the .env.test file) is placed before env_settings
-        # (system environment) so the file always takes precedence.
+        # (system environment) so the file always takes precedence — EXCEPT in a
+        # factory session: FACTORY_TARGET_ENV means the loop exported the target
+        # env's URL / project ids / token (factory/target.sh), and a local
+        # .env.test pointing at another env must not silently retarget the run.
+        if os.environ.get("FACTORY_TARGET_ENV"):
+            return (init_settings, env_settings, dotenv_settings, file_secret_settings)
         return (init_settings, dotenv_settings, env_settings, file_secret_settings)
 
 

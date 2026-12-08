@@ -414,14 +414,17 @@ class ConversationAPI:
             return f"{base}/{conversation_id}"
         return base
 
-    def list_conversations(self) -> dict:
+    def list_conversations(self, limit: Optional[int] = None) -> dict:
         """Return ``{"total": int, "rows": [...]}``.
+
+        ``limit`` (optional) is sent as the ``limit`` query param — the API pages ungrouped chats by 10
+        by default. Omitted, the request is unchanged.
 
         Raises ``requests.HTTPError`` on non-2xx status.
         """
         url = self._conversations_url()
-        logger.debug("LIST conversations %s", url)
-        resp = self._session.get(url)
+        logger.debug("LIST conversations %s limit=%s", url, limit)
+        resp = self._session.get(url, params={"limit": limit} if limit is not None else None)
         _raise_for_status(resp)
         return resp.json()
 
@@ -482,6 +485,76 @@ class ConversationAPI:
         resp = self._session.get(url, params={"summary": "true"})
         _raise_for_status(resp)
         return resp.json()
+
+    def get_message_traces(self, conversation_id: int) -> dict:
+        """Return ``{"total", "rows"}`` from ``GET .../message_traces/prompt_lib/{pid}/{conv}`` (ELITEA-4953).
+
+        Rows carry ``kind`` (``tool_call`` / ``thinking_step``); tool rows add ``tool_name``.
+        """
+        url = f"{self.base_url}/elitea_core/message_traces/prompt_lib/{self.project_id}/{conversation_id}"
+        logger.debug("GET message traces %s", url)
+        resp = self._session.get(url)
+        _raise_for_status(resp)
+        return resp.json()
+
+    def has_running_task(self, conversation_id: int) -> bool:
+        """Return the conversation list row's ``has_running_task`` flag (ELITEA-4953)."""
+        url = self._conversations_url()
+        resp = self._session.get(url, params={"limit": 100})
+        _raise_for_status(resp)
+        for row in resp.json().get("rows", []):
+            if str(row.get("id")) == str(conversation_id):
+                return bool(row.get("has_running_task"))
+        raise LookupError(f"conversation {conversation_id} not in the first 100 list rows")
+
+    def wait_until_run_ended(self, conversation_id: int, timeout_s: float = 90.0, interval_s: float = 1.0) -> None:
+        """Poll ``has_running_task`` until False; AssertionError after *timeout_s* (ELITEA-4954)."""
+        import time
+
+        deadline = time.monotonic() + timeout_s
+        while self.has_running_task(conversation_id):
+            if time.monotonic() >= deadline:
+                raise AssertionError(f"conversation {conversation_id} still has a running task after {timeout_s}s")
+            time.sleep(interval_s)  # API-oracle poll interval, not a UI wait
+
+    def stop_running_task(self, conversation_id: int) -> bool:
+        """Stop the conversation's in-flight run, if any (best-effort teardown helper, ELITEA-4955).
+
+        The task id is the ``uuid`` of the conversation's still-streaming message group (the same id the
+        UI passes to ``DELETE .../elitea_core/task/prompt_lib/{pid}/{uuid}``). Returns True if a stop was sent.
+        """
+        streaming = [g for g in self.get_message_groups(conversation_id) if g.get("is_streaming")]
+        if not streaming:
+            return False
+        group_uuid = streaming[-1].get("uuid")
+        if not group_uuid:
+            raise LookupError(f"streaming message group of conversation {conversation_id} has no uuid")
+        url = f"{self.base_url}/elitea_core/task/prompt_lib/{self.project_id}/{group_uuid}"
+        logger.debug("DELETE task %s", url)
+        _raise_for_status(self._session.delete(url))
+        return True
+
+    def has_conversation(self, conversation_id: int) -> bool:
+        """Return True while the conversation is still listed (first 100 rows)."""
+        resp = self._session.get(self._conversations_url(), params={"limit": 100})
+        _raise_for_status(resp)
+        return any(str(r.get("id")) == str(conversation_id) for r in resp.json().get("rows", []))
+
+    def add_agent_participant(self, conversation_id: int, agent_id: int) -> None:
+        """Attach an agent as a participant of a conversation (ELITEA-4957).
+
+        ``POST .../elitea_core/participants/prompt_lib/{pid}/{conv}``. The participant is attached but
+        NOT yet the composer's active one — the UI must activate it before sending.
+        """
+        url = f"{self.base_url}/elitea_core/participants/prompt_lib/{self.project_id}/{conversation_id}"
+        body = [{
+            "entity_name": "application",
+            "entity_meta": {"id": int(agent_id), "project_id": int(self.project_id)},
+            "entity_settings": {"variables": [], "icon_meta": {}},
+        }]
+        logger.debug("ADD participant %s agent=%s", url, agent_id)
+        resp = self._session.post(url, json=body)
+        _raise_for_status(resp)
 
     def delete_conversation(self, conversation_id: int) -> None:
         """Delete a conversation.  Returns ``None`` on success (HTTP 204).
@@ -1019,6 +1092,7 @@ class PipelineAPI:
         *,
         tools: Optional[list[dict]] = None,
         state: Optional[dict] = None,
+        extra_top_level: Optional[dict] = None,
     ) -> dict:
         """Create a pipeline with custom nodes.
 
@@ -1041,6 +1115,9 @@ class PipelineAPI:
                 merged into the generated ``instructions`` YAML. Omitted by
                 default — same no-``state:``-key shape every existing caller
                 already gets.
+            extra_top_level: Optional extra pipeline-level YAML keys (e.g.
+                ``{"interrupt_before": ["Printer 1"]}``) emitted after ``nodes``.
+                Omitted by default (additive; ELITEA-4716).
 
         Returns:
             Created pipeline JSON.
@@ -1050,6 +1127,8 @@ class PipelineAPI:
         pipeline_dict: dict = {"entry_point": entry_point, "nodes": nodes}
         if state:
             pipeline_dict = {"state": state, **pipeline_dict}
+        if extra_top_level:
+            pipeline_dict = {**pipeline_dict, **extra_top_level}
         instructions_yaml = _yaml.dump(
             pipeline_dict,
             default_flow_style=False,
@@ -2218,6 +2297,26 @@ class ToolkitAPI:
         logger.debug("DELETE toolkit %s", url)
         resp = self._session.delete(url)
         _raise_for_status(resp)
+
+    def link_toolkit_to_agent(
+        self, toolkit_id: int, agent_id: int, agent_version_id: int, selected_tools: list[str]
+    ) -> dict:
+        """Attach an existing toolkit to an agent version with *selected_tools* (ELITEA-4953).
+
+        ``PATCH /elitea_core/tool/prompt_lib/{pid}/{toolkit_id}`` — the same relation write the UI makes.
+        """
+        url = self._toolkits_url(toolkit_id)
+        payload = {
+            "entity_id": agent_id,
+            "entity_version_id": agent_version_id,
+            "entity_type": "agent",
+            "has_relation": True,
+            "selected_tools": selected_tools,
+        }
+        logger.debug("LINK toolkit %s -> agent %s", toolkit_id, agent_id)
+        resp = self._session.patch(url, json=payload)
+        _raise_for_status(resp)
+        return resp.json()
 
     def get_toolkit(self, toolkit_id: int) -> dict:
         """Fetch a single toolkit's full JSON representation.

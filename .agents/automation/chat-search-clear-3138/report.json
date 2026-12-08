@@ -1,0 +1,64 @@
+{
+  "batch": "chat-search-clear-3138",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-chat-search-clear-3138",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      33.66,
+      33.24,
+      35.14
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2164",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "ruff is missing from .venv (../.venv/bin/ruff not found), so lint could not be run locally."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on `git diff main...tests/ELITEA-2164-chat-search-clear-x -- automation/pages automation/tests` for get_by_*/page.locator/.locator(/.nth(/locator=/fallback=: 0 hits. The unit adds no page-object changes. It reuses the existing ChatPage declarations (search_conversations_input, search_conversations_clear_button, search_conversations_button, FOLDER_ITEMS constant `[data-testi… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_search_clear_x_restores_default_view.py"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation of case, AFS and diff. Step 1 asserts the match is visible and the non-match has count 0. Step 2 asserts the input and the X are both removed (count 0). Step 3 asserts both rows are visible and the folder count equals the pre-search baseline. Step 4 (no filter applied) reuses the non-match visibility check, which the AFS declares as collapsed with step 3. Step 5 asserts the magnifier… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: case step 3 mentions date groups. The AFS justifies skipping a date-group assertion because the 'Today' header has no testid. The folder baseline could also be 0 on some accounts, which would make the folder check vacuous. The two seeded rows still prove the restore, so this is not blocking."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the pre-step setup (seed, navigate, baseline capture) sits outside any allure.step. The AFS rule is one step per AFS step, so this is acceptable."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l2_chat-search-clear-x-restores-default-view_ELITEA-2164.md",
+      "branch": "tests/ELITEA-2164-chat-search-clear-x",
+      "pr": 3176,
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          33.66,
+          33.24,
+          35.14
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

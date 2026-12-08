@@ -183,8 +183,9 @@ class BasePage:
         option.wait_for(state="visible", timeout=timeout)
         option.click()
         self.wait_for_network(timeout=timeout)
-        # Wait for page content to reload after project switch
-        self.page.wait_for_timeout(1000)
+        # Wait for page content to reload after project switch: the option list closes, the selector is back
+        option.wait_for(state="hidden", timeout=timeout)
+        self.project_selector_trigger.wait_for(state="visible", timeout=timeout)
         logger.info("Switched to project id=%s", project_id)
 
     def navigate(self, path: str) -> None:
