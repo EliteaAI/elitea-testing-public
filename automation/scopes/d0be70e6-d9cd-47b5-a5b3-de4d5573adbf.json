@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "d0be70e6-d9cd-47b5-a5b3-de4d5573adbf",
+  "intent": "automation",
+  "batch": "elitea-4965-compare-files",
+  "cases": [
+    "ELITEA-4965"
+  ],
+  "declaredAt": "2026-12-08T15:10:06.229Z",
+  "updatedAt": "2026-12-08T15:33:01.369Z",
+  "outcomes": {
+    "ELITEA-4965": {
+      "outcome": "automated",
+      "at": "2026-12-08T15:32:45.631Z"
+    }
+  },
+  "closedAt": "2026-12-08T15:33:01.369Z"
+}
