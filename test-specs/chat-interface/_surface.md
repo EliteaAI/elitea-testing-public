@@ -6,6 +6,10 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Elitea Builder OFF: create/edit/delete (ELITEA-5211, DEV, 2026-12-08)
+
+- `elitea_builder` is OFF by default on a fresh API-created conversation. With it off, "Create/Change/Delete agent" messages get text-only refusals (~10s each) and the only tool call per turn is `Skill Search: search_skills` (chip `chat-answer-tool-chip`; trace row `tool_name=search_skills`, `toolkit_name=skill_search`). Oracle: `ConversationAPI.get_message_traces`. Detail: `l1_elitea-builder-off-create-edit-delete-no-builder-call_ELITEA-5211.md`.
+
 ## Elitea Builder: create all entities in one request (ELITEA-5210, DEV, 2026-12-08)
 
 - With `elitea_builder` ON, a fully specified single message creates agent+pipeline+skill+project context in one reply (~40s): 4 `generated-entity-chip` (labels: agent name, pipeline name, skill slug, "Project Context"). An under-specified message ("...a short text", name `Reg-Skill`) triggers sequential ask_user cards (`input[placeholder="Your option"]`, stepper 1/2..3/3, Skip/Continue) and the model rejects capitalised skill names (lowercase-hyphen only).
