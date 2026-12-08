@@ -1,0 +1,138 @@
+{
+  "batch": "elitea-4966-compare-save",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-4966-compare-save",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      43.3,
+      44.2,
+      44.2
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-4966",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "Case step 3 assumes guide.md is listed in the Files step. With identical base/v2 and Only changed ON, the step shows 'No differences in files' and no rows, so the test must uncheck the switch first.",
+          "ref": "ELITEA-4966"
+        },
+        {
+          "kind": "note",
+          "note": "Compare dialog Instructions editors are contenteditable divs with no testid (TextDiffHighlight). Left and right can only be told apart by DOM order, so the implementer needs a declared left/right locator or must raise it as a question. A testid hint was recorded."
+        },
+        {
+          "kind": "note",
+          "note": "The Save tooltip appears only when hovering the wrapper span around the disabled Save button, not the button itself."
+        },
+        {
+          "kind": "note",
+          "note": "The base-version Files tab (guide.md without REG-FILE) was not probed. The implementer should assert it."
+        },
+        {
+          "kind": "note",
+          "note": "Instructions editors in the Compare modal have no testid and no per-side container (verified by DOM ancestry probe). Test uses DOM-order .nth(0/1), declared as an improvisation, with suggested_testid compare-instructions-editor-{}. A real testid would remove the positional pick."
+        },
+        {
+          "kind": "note",
+          "note": "ruff is not installed in .venv (python -m ruff fails), so lint could not be run on this unit."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text step 3 assumes guide.md is listed; with identical base/v2 'Only changed' ON lists nothing, so the test unchecks the switch (as noted in the AFS). Case step 10 (remove markers) is replaced by deleting the per-test skill.",
+          "ref": "ELITEA-4966"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case<->AFS<->diff: all 10 case steps have a real assertion at their own step. Step 1 has Save text and disabled checks. Step 2 has V2 enabled and BASE disabled. Step 3 has the file value and the Save states. Step 4 has the exact toast text and V2 Save disabled. Step 5 has BASE Save disabled and the exact tooltip text. Step 6 has the dialog title and body. Step 7 has the BASE editor c… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/skills/test_skill_compare_header_save.py"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical grep command: git diff main...tests/elitea-4966-compare-save-unit -- automation/pages automation/tests | grep -nE '^[+].*(get_by_role|get_by_label|get_by_text|get_by_placeholder|get_by_title|get_by_alt_text|get_by_test_id|query_selector|page\\.locator|\\.locator\\(|\\.nth\\(|locator=|fallback=)'. It had 2 hits, both non-compliant: diff line 58 `return self.instruction_editors.nth({\"left\": 0,… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: Step 1 says there is no Save under the fields, but the test never asserts it. Count the Save buttons in the compare dialog and expect 2.",
+          "ref": "automation/tests/ui/skills/test_skill_compare_header_save.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: Step 5 does not assert that the BASE editor is actually empty after clear_instructions. The disabled Save and the tooltip are asserted, but an empty-editor expect would pin down the blank state.",
+          "ref": "automation/tests/ui/skills/test_skill_compare_header_save.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the header_save_left declaration line may exceed the ruff 120-character limit. I did not run ruff because the review is static, so run ruff before re-review.",
+          "ref": "automation/pages/skill_compare_versions_page.py"
+        },
+        {
+          "kind": "question",
+          "note": "The AFS Handles Reference allowed `.nth(0/1)` only if the editors were declared as left/right columns, and otherwise told the implementer to raise a question. The policy in .agents/testing.md and role-overrides.md bans positional picks outright. Neither the AFS nor the diff declares this as an improvisation. If no per-side scope exists, declare a canon-gap improvisation, or have the lead decide. O… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/skill_compare_versions_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "The dispatch task text was truncated after the second blocking finding ('...declare the improvisation explicitly in the Run Report and landing commit per'). Only the two visible findings were addressed. If more existed, re-dispatch with the full list."
+        },
+        {
+          "kind": "note",
+          "note": "Declared improvisation: no sanctioned shape exists for per-side scoping when the two compare columns have no testid. Chose a relative-xpath ScopedLocator anchored on the side's 'Copy Instructions from version <name>' aria-label, because it is the only per-side anchor in the Instructions column and is not positional. The reviewer should verify the reasoning. The suggested_testid hint is compare-ins… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Session cleanup logs a 403 when deleting leaked credential 466 on DEV. This is unrelated to this unit."
+        },
+        {
+          "kind": "note",
+          "note": "Nit: lines 78 and 95 are 122 chars and test_skill_compare_header_save.py:3 is 132 chars. Ruff E501 at line-length 120 will flag them. I could not run ruff here (no .venv/bin/ruff in this clone), so I measured with awk. Wrap them before landing.",
+          "ref": "automation/pages/skill_compare_versions_page.py:78"
+        },
+        {
+          "kind": "note",
+          "note": "Prior blocker 1 is fixed. The discard text is now the class-level `unsaved_changes_text` descriptor (declared xpath, with description and suggested_testid), and the spec uses that field. The spec has no raw locators.",
+          "ref": "automation/pages/skill_compare_versions_page.py:109"
+        },
+        {
+          "kind": "note",
+          "note": "Prior blocker 2 is fixed. The `.nth()` pick is gone. `INSTRUCTION_EDITOR` is a ScopedLocator that anchors on each side's own 'Copy Instructions from version <name>' tooltip span and climbs two levels to the field section. I checked EliteaUI origin/main, CompareInstructionsStep.jsx lines 62 and 96. The MUI Tooltip puts that aria-label on the span, and span -> fieldHeader -> fieldSection contains th… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/skill_compare_versions_page.py:97"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the case's Step 1 says 'no Save under the fields'. The spec asserts only both header Saves disabled and 2 editors, not that the dialog holds exactly two Save buttons. This is weak but not blocking, because the AFS only claims the header Saves.",
+          "ref": "automation/tests/ui/skills/test_skill_compare_header_save.py:67"
+        },
+        {
+          "kind": "clarification",
+          "note": "Clarification: the case-text drifts are declared in the AFS and the spec docstring. They are the identical-versions fixture with 'Only changed' switched off, and cleanup by deleting the skill instead of removing the markers. They are consistent with the live product and are not masking.",
+          "ref": "test-specs/skills/_surface.md"
+        }
+      ],
+      "afs": "test-specs/skills/lcritical_compare-versions-header-save-instructions-and-file-edits-blank-guard-discard-warning_ELITEA-4966.md",
+      "branch": "tests/elitea-4966-compare-save-unit",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          43.3,
+          44.2,
+          44.2
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
