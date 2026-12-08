@@ -1366,6 +1366,18 @@ class ChatPage(BasePage):
         testid="share-close",
         description="Close (X) button of the 'Share Chat' modal.",
     )
+    share_tab_externally = LocatorDescriptor(
+        testid="share-tab-externally",
+        description="'Externally' tab of the Share Chat modal (owner/editor mode of a Team chat, setting enabled).",
+    )
+    share_tab_externally_count = LocatorDescriptor(
+        testid="share-tab-externally-count",
+        description="Active-link count badge inside the 'Externally' tab.",
+    )
+    share_generate_link_button = LocatorDescriptor(
+        testid="share-generate-link",
+        description="Primary button of the link form; disabled until the chat has a message.",
+    )
 
     # ------------------------------------------------------------------
     # Export-chat modal (ELITEA-3784) — ExportConversationModal.jsx.
