@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "69819820-9e9c-4717-ab29-027785275541",
+  "intent": "automation",
+  "batch": "elitea-4922-skill-zip-package",
+  "cases": [
+    "ELITEA-4922"
+  ],
+  "declaredAt": "2026-12-08T07:05:02.440Z",
+  "updatedAt": "2026-12-08T07:36:48.453Z",
+  "outcomes": {
+    "ELITEA-4922": {
+      "outcome": "automated",
+      "at": "2026-12-08T07:36:48.411Z"
+    }
+  },
+  "closedAt": "2026-12-08T07:36:48.453Z"
+}
