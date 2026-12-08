@@ -549,6 +549,92 @@ class SkillDetailPage(SkillFormPage):
         description="Confirm button of the delete-version confirmation dialog",
     )
 
+    # ELITEA-4893: split-layout handles (EL-7573) - Instructions pane, Copy, Test column, fullscreen, sections.
+    instructions_pane = LocatorDescriptor(
+        testid="skill-instructions-pane",
+        description="Right-hand Instructions (SKILL.md) pane of the split layout",
+    )
+    instructions_copy_button = LocatorDescriptor(
+        testid="skill-instructions-copy",
+        description="Copy-to-clipboard button in the Instructions header (code mode only)",
+    )
+    instructions_line_numbers = ScopedLocator(
+        css=".cm-lineNumbers",
+        suggested_testid="skill-instructions-editor-line-numbers",
+        description="CodeMirror line-number gutter inside the editor wrapper "
+        "(third-party internal, terminal css rung - testing.md exception)",
+    )
+    run_settings_header = LocatorDescriptor(
+        role="button",
+        name="Run settings",
+        exact=True,
+        suggested_testid="skill-run-settings-header",
+        description="Run settings accordion header button (aria-expanded carries the state; the section testid "
+        "sits on the wrapper, not the button)",
+    )
+    information_header = LocatorDescriptor(
+        role="button",
+        name="Information",
+        exact=True,
+        suggested_testid="skill-information-header",
+        description="Information accordion header button (aria-expanded carries the state; the section testid "
+        "sits on the wrapper, not the button)",
+    )
+    general_section = LocatorDescriptor(
+        role="button",
+        name="General",
+        exact=True,
+        suggested_testid="skill-general-section",
+        description="General accordion header button (rendered uppercase by CSS) (no testid; aria-expanded carries the state)",
+    )
+    test_panel_banner = LocatorDescriptor(
+        testid="skill-test-unsaved-banner",
+        description="'Testing unsaved changes - this run is not saved to history' banner in the Test column",
+    )
+    test_panel_close_button = LocatorDescriptor(
+        testid="skill-test-panel-close",
+        description="Close (X) button of the Test column (aria-label 'Close test panel')",
+    )
+    test_panel_send_button = LocatorDescriptor(
+        testid="chat-send-button",
+        description="Send button of the chat input inside the Test column",
+    )
+    test_panel_message_list = LocatorDescriptor(
+        testid="chat-message-list",
+        description="Chat message list inside the Test column",
+    )
+    test_panel_message_items = LocatorDescriptor(
+        testid="chat-message-item",
+        description="Chat message items inside the Test column",
+    )
+    fullscreen_button = LocatorDescriptor(
+        role="button",
+        name="Fullscreen mode",
+        exact=True,
+        suggested_testid="skill-test-panel-fullscreen-button",
+        description="Test column Fullscreen button (no testid on DEV; unique on the page)",
+    )
+    exit_fullscreen_button = LocatorDescriptor(
+        role="button",
+        name="Exit fullscreen mode",
+        exact=True,
+        suggested_testid="skill-test-panel-exit-fullscreen-button",
+        description="Test column Exit fullscreen button (no testid on DEV; unique on the page)",
+    )
+
+    def is_left_of(self, left, right) -> bool:
+        """True when `left`'s bounding box starts left of `right`'s (layout-position check)."""
+        lb, rb = left.bounding_box(), right.bounding_box()
+        return bool(lb and rb and lb["x"] < rb["x"])
+
+    def type_test_message(self, message: str, timeout: int = 10000):
+        """Type `message` into the Test column chat input and send it (condition waits only)."""
+        self.test_panel_input.wait_for(state="visible", timeout=timeout)
+        self.test_panel_input.click()
+        self.test_panel_input.press_sequentially(message)
+        expect(self.test_panel_send_button).to_be_enabled(timeout=timeout)
+        self.test_panel_send_button.click()
+
     @action("Delete the open skill version via the menu")
     def delete_open_version_via_menu(self, timeout: int = 10000):
         """Overflow menu -> VERSION Delete -> confirm; waits for the confirm dialog to close."""
