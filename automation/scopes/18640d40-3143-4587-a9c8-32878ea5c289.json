@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "18640d40-3143-4587-a9c8-32878ea5c289",
+  "intent": "automation",
+  "batch": "elitea-4923-skill-files-in-chat",
+  "cases": [
+    "ELITEA-4923"
+  ],
+  "declaredAt": "2026-12-08T07:47:02.925Z",
+  "updatedAt": "2026-12-08T09:36:52.197Z",
+  "outcomes": {
+    "ELITEA-4923": {
+      "outcome": "automated",
+      "at": "2026-12-08T09:36:52.153Z"
+    }
+  },
+  "closedAt": "2026-12-08T09:36:52.197Z"
+}
