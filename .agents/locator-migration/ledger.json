@@ -1969,6 +1969,54 @@
       "updated": "2026-11-18",
       "history": []
     },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.DIALOG_BUTTON": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 28,
+      "kind": "role",
+      "selector": "button[name='{}']",
+      "suggested_testid": "compare-dialog-button-{}",
+      "description": "Dialog footer button by exact name (Compare / Next / Previous / Finish); resolve within compare_dialog",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.DIFFERING": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 69,
+      "kind": "css",
+      "selector": "[data-differing=\"true\"]",
+      "suggested_testid": "skill-compare-file-highlight-differing",
+      "description": "Differing word span under the highlights overlay (attribute on app span, terminal css rung)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.compare_dialog": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 23,
+      "kind": "role",
+      "selector": "dialog",
+      "suggested_testid": "compare-versions-dialog",
+      "description": "Compare versions modal (MUI dialog, no testid on the target env); only one dialog is open",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.only_changed_switch": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 51,
+      "kind": "role",
+      "selector": "switch[name='Only changed']",
+      "suggested_testid": "skill-compare-files-only-changed-switch",
+      "description": "'Only changed' MUI switch input of the Files step",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
     "pages/skill_detail_page.py::SkillDetailPage.FILE_CODE_CONTENT": {
       "file": "pages/skill_detail_page.py",
       "line": 1294,
@@ -2524,21 +2572,21 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1698,
-    "declared_testid": 1491,
-    "declared_non_testid": 207,
-    "non_testid_with_hint": 186,
+    "declared_total": 1717,
+    "declared_testid": 1506,
+    "declared_non_testid": 211,
+    "non_testid_with_hint": 190,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 64,
+      "css": 65,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 76,
-      "testid": 1491,
+      "role": 79,
+      "testid": 1506,
       "xpath": 44
     },
-    "locator_debt": 0.1219,
+    "locator_debt": 0.1229,
     "unmanaged_handles": 309
   }
 }
