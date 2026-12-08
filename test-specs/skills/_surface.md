@@ -1001,3 +1001,13 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Export (`export-version-menuitem`) on a skill with files downloads `<skill>.zip`, entries nested under `<skill>/`.
 - Save As Version and Fork both preserve `Files – 2`. Fork wizard project dropdown on DEV listed ids 821 and 470; fork opens at `/skills/all/{id}?viewMode=owner&name=...`.
 - Announcement dialog (`platform-banner-close`) and tooltips can intercept clicks on `skills-add-button`; dismiss banner / move mouse away.
+
+## Skill files in chat (ELITEA-4923, DEV, 2026-12-08)
+
+- Skill ZIP with 5 files imports to `Files - 5`; attach to agent via API needs the skill VERSION id (`get_skill(id)["version_details"]["id"]`, differs from skill id).
+- Agent needs `meta.internal_tools=["attachments"]` or `chat-attach-menuitem-button` stays disabled (create_agent default does not set it).
+- Chat tool chips (`chat-answer-tool-chip`): `Attachments: read_multiple_files`, `Skill: <name>`, `Skills: read_skill_file`, `Skills: run_skill_script`; they sit inside the collapsed `chat-answer-thought-accordion` after reload.
+- Clicking the `Skill:` chip opens a panel with INPUT `{"skill": ...}` and OUTPUT containing `Skill "<name>" is now active`, the instructions, `<skill_files>` list; no testid on the panel.
+- Output files: `chat-artifact-file-card[data-name]` in `chat-artifact-file-list` (two `result.txt` cards observed); click does not download.
+- `.sh` refused ("only executes .py"); `net.py` prints `URLError <urlopen error unknown url type: https>`.
+- "What's New in ELITEA 2.0.8" modal ("Got it") can cover the chat and block clicks, including send.

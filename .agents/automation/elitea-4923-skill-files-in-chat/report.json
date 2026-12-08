@@ -1,0 +1,10 @@
+{
+  "batch": "elitea-4923-skill-files-in-chat",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-4923-skill-files-in-chat",
+  "gate": {"verdict": "green", "runs": 3, "seconds": [67.5, 69.7, 66.4], "failures": [],
+    "note": "3 separate invocations on DEV of the spec + unit test at e4a5b85d. Earlier gate rounds (2 red on the run.sh marker: 'hello' quoted from source, then computed 42738 hand-evaluated by the model) led to the non-derivable SHRAN-$RANDOM token; reviewer CHANGES_REQUESTED on d22061be (empty $RANDOM) fixed by SHRAN-+\\d+."},
+  "cases": [{"id": "ELITEA-4923", "outcome": "automated", "note": "merge agent failed on a model-access 403 (haiku); lead merged the reviewed branch into the trunk by hand", "afs": "test-specs/skills/lcritical_skill-files-in-chat-reference-script-output-file-and-blocked-sh-network_ELITEA-4923.md", "branch": "tests/ELITEA-4923-skill-files-in-chat"}],
+  "totals": {"automated": 1}
+}
