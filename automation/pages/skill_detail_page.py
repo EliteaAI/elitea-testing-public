@@ -585,7 +585,8 @@ class SkillDetailPage(SkillFormPage):
         name="General",
         exact=True,
         suggested_testid="skill-general-section",
-        description="General accordion header button (rendered uppercase by CSS) (no testid; aria-expanded carries the state)",
+        description="General accordion header button "
+        "(rendered uppercase by CSS; no testid, aria-expanded carries the state)",
     )
     test_panel_banner = LocatorDescriptor(
         testid="skill-test-unsaved-banner",

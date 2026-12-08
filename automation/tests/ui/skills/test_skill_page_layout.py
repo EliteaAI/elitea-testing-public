@@ -71,7 +71,9 @@ class TestSkillPageLayout:
                 skill_id = int(detail.get_skill_id())
                 detail.dismiss_banner_if_present()
 
-            with allure.step("Step 1 — Settings active, Files - N and Edit with AI, sections, Instructions right in preview"):
+            with allure.step(
+                "Step 1 — Settings active, Files - N and Edit with AI, sections, Instructions right in preview"
+            ):
                 expect(detail.skill_view_settings_tab).to_have_attribute(
                     "aria-pressed", "true", timeout=NAVIGATION_TIMEOUT
                 )
@@ -95,7 +97,9 @@ class TestSkillPageLayout:
                 expect(detail.instructions_copy_button).to_have_count(0)
                 expect(detail.fullscreen_button).to_have_count(0)
 
-            with allure.step("Step 3 — Code mode: line numbers, frontmatter, Copy left of Test; marker enables Save/Discard"):
+            with allure.step(
+                "Step 3 — Code mode: line numbers, frontmatter, Copy left of Test; marker enables Save/Discard"
+            ):
                 detail.instructions_edit_mode_button.click()
                 expect(detail.instructions_edit_mode_button).to_have_attribute("aria-pressed", "true")
                 expect(detail.instructions_line_numbers.within(detail.instructions_editor)).to_have_count(1)
