@@ -66,11 +66,82 @@ class SkillCompareVersionsPage(BasePage):
     FILE_HIGHLIGHTS = ScopedLocator(
         testid="skill-compare-file-highlights", description="Highlight overlay of a text side"
     )
+    FILE_FIELD = ScopedLocator(
+        testid="skill-compare-file-field", description="Editable textarea of a text file side (within a side)"
+    )
     DIFFERING = ScopedLocator(
         css='[data-differing="true"]',
         suggested_testid="skill-compare-file-highlight-differing",
         description="Differing word span under the highlights overlay (attribute on app span, terminal css rung)",
     )
+
+    header_save_left = LocatorDescriptor(testid="compare-header-save-left", description="BASE version header Save button")
+    header_save_right = LocatorDescriptor(testid="compare-header-save-right", description="V2 header Save button")
+    SAVE_WRAPPER = ScopedLocator(
+        xpath="..",
+        suggested_testid="compare-header-save-wrapper-{}",
+        description="Wrapper span of a header Save button: the disabled button swallows hover, so the "
+        "tooltip is triggered on its parent (rungs 1-4 cannot address a parent of a testid element)",
+    )
+    save_tooltip = LocatorDescriptor(
+        role="tooltip",
+        suggested_testid="compare-header-save-tooltip",
+        description="MUI tooltip popper of the disabled Save; one tooltip is open at a time",
+    )
+    instruction_editors = LocatorDescriptor(
+        css='[role="dialog"] [contenteditable="true"]',
+        suggested_testid="compare-instructions-editor-{}",
+        description="Both Instructions editors of the Instructions step (BASE then V2 in DOM order); the two "
+        "editors share one container apart from their headers, so no per-side scope exists",
+    )
+    discard_title = LocatorDescriptor(
+        role="heading",
+        name="Discard unsaved changes?",
+        suggested_testid="compare-discard-dialog-title",
+        description="Title of the discard-unsaved-changes confirmation (BaseModal, no testid on the target env)",
+    )
+    discard_confirm_button = LocatorDescriptor(
+        role="button",
+        name="Discard and continue",
+        suggested_testid="compare-discard-confirm-button",
+        description="Confirm button of the discard confirmation",
+    )
+    discard_keep_button = LocatorDescriptor(
+        role="button",
+        name="Keep editing",
+        suggested_testid="compare-discard-keep-button",
+        description="Cancel button of the discard confirmation",
+    )
+
+    def instruction_editor(self, side: str):
+        """Instructions editor of ``side`` (left = BASE, right = V2); DOM order is the only discriminator."""
+        return self.instruction_editors.nth({"left": 0, "right": 1}[side])
+
+    def append_instructions(self, side: str, text: str) -> None:
+        """Click into the side's editor, jump to the end and insert ``text`` atomically."""
+        editor = self.instruction_editor(side)
+        editor.click()
+        editor.press("ControlOrMeta+End")
+        self.page.keyboard.insert_text(text)
+
+    def clear_instructions(self, side: str) -> None:
+        """Select all text of the side's editor and delete it."""
+        editor = self.instruction_editor(side)
+        editor.click()
+        editor.press("ControlOrMeta+A")
+        editor.press("Delete")
+
+    def append_file_text(self, side: str, text: str) -> None:
+        """Append ``text`` to the open text file field of ``side`` (editable textarea)."""
+        field = self.FILE_FIELD.within(self.side("text", side))
+        field.click()
+        field.press("ControlOrMeta+End")
+        self.page.keyboard.insert_text(text)
+
+    def hover_save(self, side: str) -> None:
+        """Hover a Save button through its wrapper span (a disabled button swallows hover)."""
+        save = self.header_save_left if side == "left" else self.header_save_right
+        self.SAVE_WRAPPER.within(save, side).hover()
 
     def open_compare(self, detail) -> None:
         """Open Compare versions (defaults base/v2 are kept) and confirm with 'Compare'."""
