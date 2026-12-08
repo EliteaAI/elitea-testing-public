@@ -971,6 +971,13 @@ class AgentDetailPage(AgentFormPage):
         row.wait_for(state="visible", timeout=timeout)
         row.click()
 
+    @action("Hover module info icon")
+    def hover_module_info_icon(self, key: str, timeout: int = 10000) -> None:
+        """Hover the (i) tooltip icon on a module's row in the open dropdown."""
+        row = self.page.locator(self.MODULES_MENU_ITEM.format(key))
+        row.wait_for(state="visible", timeout=timeout)
+        self.modules_menu_item_info_icon.within(row).hover()
+
     @action("Toggle module by its name area")
     def toggle_module_at_name(self, key: str, timeout: int = 10000) -> None:
         """Flip a module's switch by clicking the LEFT part of its row.

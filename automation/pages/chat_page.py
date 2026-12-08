@@ -507,6 +507,7 @@ class ChatPage(BasePage):
     # ------------------------------------------------------------------
     MODULES_TOGGLE_SWITCH = '[data-testid="modules-toggle-{}"]'
     MODULES_TOGGLE_SWITCH_PREFIX = '[data-testid^="modules-toggle-"]'
+    MODULES_ROW_PREFIX = '[data-testid^="modules-row-"]'
 
     # (tool_key, accessible name) — DOM/case order, live-confirmed. "ask_user"
     # ("Ask User") added 2026-08-07 (ELITEA-2464 exploration) — live product
@@ -4424,6 +4425,18 @@ class ChatPage(BasePage):
             "els => els.map(e => e.getAttribute('data-testid'))"
         )
         return [i[len(prefix):] for i in ids if i and i.startswith(prefix)]
+
+    def get_module_row_titles(self) -> dict[str, str]:
+        """Return {module key: row title (first text line)} for every Modules-panel row, in DOM order.
+
+        Rows are ``modules-row-<key>`` list items (ModuleRow.jsx); inner text is
+        "<title>\\n<description>". Used to assert how many rows carry a given title.
+        """
+        prefix = "modules-row-"
+        rows = self.page.locator(self.MODULES_ROW_PREFIX).evaluate_all(
+            "els => els.map(e => [e.getAttribute('data-testid'), e.innerText])"
+        )
+        return {tid[len(prefix):]: (text or "").strip().split("\n")[0] for tid, text in rows if tid}
 
     def verify_module_toggle_order(self, timeout: int = 5000):
         """Assert all MODULE_TOGGLE_ORDER switches are visible, each with
