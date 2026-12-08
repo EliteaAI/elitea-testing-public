@@ -865,3 +865,11 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - Discard flow: `discard-button` -> `discard-confirm-modal` ("Are you sure you want to discard changes?") with Cancel (no testid; role=button name=Cancel inside the modal) and `discard-confirm-button`. Cancel keeps the draft and Save/Discard enabled; confirm reverts to saved text and keeps the INSTRUCTIONS section in Edit mode (aria-pressed true).
 - After Save As Version the section stays in the current mode; after a later version switch it may be in Preview - always set mode explicitly.
 - Delete version: `agent-actions-menu-button` -> `delete-version-menuitem` -> `delete-confirm-button` / `delete-confirm-cancel-button`; DELETE `v2/elitea_core/version/prompt_lib/{project}/{agent}/{version}`.
+
+
+## Agent .agent.zip with file skills — export, cross-project import, run (ELITEA-4924, DEV, 2026-12-08)
+
+- Agent with a file skill exports `<agent>.agent.zip`: `<agent>.agent.md` + `skills/<skill>/<files...>` (no SKILL.md entry; frontmatter `skills:` has `files_folder` + `files[]`).
+- Import dialog (Agents list) has `agent-import-wizard-project-select-combobox` -> `select-option-{id}`, `agent-import-skills-summary` ("1 of 1 skills selected"), complete dialog lists `agent-import-complete-list-agents/-skills`.
+- After Got it the URL is `/app/<projectB>/agents/all/<id>?viewMode=owner&name=...`; `AgentDetailPage.navigate(id)` fails for another project. Skills counter reads `0/50` for ~seconds before `1/50` — condition-wait.
+- Embedded Test Agent panel (`open_test_agent_panel`/`send_chat_message`/`wait_for_chat_response`/`get_last_chat_response_text`) works for an imported agent with a file skill; answer honoured reference file markers.
