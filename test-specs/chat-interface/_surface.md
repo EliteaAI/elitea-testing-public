@@ -6,6 +6,11 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Elitea Builder safety: cross-project refusal + delete confirm card (ELITEA-5212, DEV, 2026-12-08)
+
+- Builder ON, "create agent in project Elitea Automation (470)" from 575: text-only refusal ("works only in current project, switch to 470"), no chip, nothing created. No viewer-role user exists (470 roles admin/editor only; no TEST_USER_B env) -> case blocked on step 1.
+- "Delete the agent X": tool chips `..._builder_find` + `..._builder_propose`, then card `builder-changeset-card` ("Confirm change", `Delete agent "X"`) with `builder-changeset-apply-button` / Cancel; agent still exists until Apply (then deleted ~<15s, card gone, reply "I deleted the agent..."). Typing a confirm message while the card is pending did not send. Detail: `lblocked_elitea-builder-safety-viewer-other-project-delete-confirmation_ELITEA-5212.md`.
+
 ## Elitea Builder OFF: create/edit/delete (ELITEA-5211, DEV, 2026-12-08)
 
 - `elitea_builder` is OFF by default on a fresh API-created conversation. With it off, "Create/Change/Delete agent" messages get text-only refusals (~10s each) and the only tool call per turn is `Skill Search: search_skills` (chip `chat-answer-tool-chip`; trace row `tool_name=search_skills`, `toolkit_name=skill_search`). Oracle: `ConversationAPI.get_message_traces`. Detail: `l1_elitea-builder-off-create-edit-delete-no-builder-call_ELITEA-5211.md`.
