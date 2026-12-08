@@ -603,6 +603,22 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.agents.test_agent_file_skill_zip_export_import.TestAgentFileSkillZipExportImport.test_agent_file_skill_zip_export_import",
+      "markers": [
+        "agents",
+        "p0",
+        "regression",
+        "skills",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4924"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/skills/ELITEA-4924_agent-with-file-skill-exports-agent-zip-imports-into-another-project-with-files-skill-works.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.agents.test_agent_icon_management.TestAgentIconManagement.test_agent_icon_change_persists_on_list_card",
       "markers": [
         "agents",
