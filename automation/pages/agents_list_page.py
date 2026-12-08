@@ -124,6 +124,14 @@ class AgentsListPage(BasePage):
                      "instructions text (visible only once its card is expanded)"
     )
 
+    import_project_select_trigger = LocatorDescriptor(
+        testid="agent-import-wizard-project-select-combobox",
+        description="Import parameters dialog — target Project selector combobox (ELITEA-4924)",
+    )
+
+    # Project option inside the Import parameters project selector, keyed by numeric project id
+    IMPORT_PROJECT_OPTION = '[data-testid="select-option-{}"]'
+
     import_confirm_button = LocatorDescriptor(
         testid="agent-import-confirm-button",
         description="'Import parameters' dialog's scoped Import (confirm) button"
@@ -635,6 +643,15 @@ class AgentsListPage(BasePage):
         logger.info(
             "Expanded %d 'Show details' toggle(s) in import dialog", expanded_count,
         )
+
+    @action("Select import target project")
+    def select_import_target_project(self, project_id: int, timeout: int = 10000):
+        """Pick the target project in the Import parameters dialog (ELITEA-4924)."""
+        self.import_project_select_trigger.click()
+        option = self.page.locator(self.IMPORT_PROJECT_OPTION.format(project_id))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
+        logger.info("Import target project id=%d selected", project_id)
 
     @action("Confirm agent import in dialog")
     def confirm_agent_import(self, timeout: int = 15000):
