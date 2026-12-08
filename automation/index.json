@@ -4800,6 +4800,21 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.skills.test_skill_compare_files_step.TestSkillCompareFilesStep.test_compare_versions_files_step",
+      "markers": [
+        "p0",
+        "regression",
+        "skills",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4965"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/skills/ELITEA-4965_compare-skill-versions-files-step-chips-summary-only-changed-and-cards.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.skills.test_skill_copy_link.TestSkillCopyLink.test_copy_link_copies_valid_url_to_correct_skill_and_version",
       "markers": [
         "new_verified",
