@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "session": "0e580101-a254-442b-a159-24da80cc4ea0",
+  "intent": "automation",
+  "batch": "elitea-5209-builder-module",
+  "cases": [
+    "ELITEA-5209"
+  ],
+  "declaredAt": "2026-12-08T11:06:53.043Z",
+  "updatedAt": "2026-12-08T11:36:59.074Z",
+  "closedAt": "2026-12-08T11:36:59.074Z"
+}
