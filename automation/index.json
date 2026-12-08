@@ -4819,6 +4819,22 @@
       ]
     },
     {
+      "automation_test_id": "tests.ui.skills.test_skill_files_in_chat.TestSkillFilesInChat.test_skill_files_in_chat",
+      "markers": [
+        "chat",
+        "p0",
+        "regression",
+        "skills",
+        "ui"
+      ],
+      "tms_case_ids": [
+        "ELITEA-4923"
+      ],
+      "tms_case_links": [
+        "https://github.com/EliteaAI/onetest-ai-tm-Elitea/blob/main/tests/automated-full-regression-ui/skills/ELITEA-4923_skill-with-files-in-chat-follows-reference-file-runs-python-script-non-python-and-network-blocked.md"
+      ]
+    },
+    {
       "automation_test_id": "tests.ui.skills.test_skill_instructions_default_mode.TestSkillInstructionsDefaultMode.test_instructions_default_mode_new_edit_saved_preview",
       "markers": [
         "flaky",
