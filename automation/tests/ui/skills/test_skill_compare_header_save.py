@@ -66,7 +66,7 @@ class TestSkillCompareHeaderSave:
                 expect(compare.header_save_right).to_have_text("Save")
                 expect(compare.header_save_left).to_be_disabled()
                 expect(compare.header_save_right).to_be_disabled()
-                expect(compare.instruction_editors).to_have_count(2)
+                expect(compare.instructions_editors).to_have_count(2)
 
             with allure.step("Step 2 — Append REG-INSTR to V2 Instructions: V2 Save enabled, BASE Save disabled"):
                 compare.append_instructions("right", INSTR)
@@ -108,7 +108,7 @@ class TestSkillCompareHeaderSave:
             with allure.step("Step 6 — Select versions: discard warning appears"):
                 compare.select_versions_button.click()
                 expect(compare.discard_title).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
-                expect(page.get_by_text("You have unsaved changes in the compared versions")).to_be_visible()
+                expect(compare.unsaved_changes_text).to_be_visible()
                 expect(compare.discard_keep_button).to_be_visible()
 
             with allure.step("Step 7 — Discard and continue, Compare again: BASE shows saved text, not blank"):

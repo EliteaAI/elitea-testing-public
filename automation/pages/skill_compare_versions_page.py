@@ -88,11 +88,23 @@ class SkillCompareVersionsPage(BasePage):
         suggested_testid="compare-header-save-tooltip",
         description="MUI tooltip popper of the disabled Save; one tooltip is open at a time",
     )
-    instruction_editors = LocatorDescriptor(
-        css='[role="dialog"] [contenteditable="true"]',
+    INSTRUCTION_EDITOR = ScopedLocator(
+        xpath='//span[@aria-label="Copy Instructions from version {}"]/../..//*[@contenteditable="true"]',
         suggested_testid="compare-instructions-editor-{}",
-        description="Both Instructions editors of the Instructions step (BASE then V2 in DOM order); the two "
-        "editors share one container apart from their headers, so no per-side scope exists",
+        description="Instructions editor of one side, reached from the side's own 'Copy Instructions from "
+        "version <name>' tooltip wrapper (same field section); rungs 1-4 cannot scope per side, the column has no testid",
+    )
+    instructions_editors = LocatorDescriptor(
+        css='[role="dialog"] [contenteditable="true"]',
+        suggested_testid="compare-instructions-editors",
+        description="Every Instructions editor of the step (used only for the two-editors count)",
+    )
+    unsaved_changes_text = LocatorDescriptor(
+        xpath='//*[contains(normalize-space(.), "You have unsaved changes in the compared versions")]'
+        '[not(*[contains(normalize-space(.), "You have unsaved changes in the compared versions")])]',
+        suggested_testid="compare-discard-dialog-content",
+        description="Body text of the discard confirmation (BaseModal content, no testid, text is not a ladder "
+        "rung); innermost element carrying the sentence",
     )
     discard_title = LocatorDescriptor(
         role="heading",
@@ -113,9 +125,11 @@ class SkillCompareVersionsPage(BasePage):
         description="Cancel button of the discard confirmation",
     )
 
+    SIDE_VERSION = {"left": "base", "right": "v2"}
+
     def instruction_editor(self, side: str):
-        """Instructions editor of ``side`` (left = BASE, right = V2); DOM order is the only discriminator."""
-        return self.instruction_editors.nth({"left": 0, "right": 1}[side])
+        """Instructions editor of ``side`` (left = BASE, right = V2), scoped through its own copy button."""
+        return self.INSTRUCTION_EDITOR.within(self.page, self.SIDE_VERSION[side])
 
     def append_instructions(self, side: str, text: str) -> None:
         """Click into the side's editor, jump to the end and insert ``text`` atomically."""
