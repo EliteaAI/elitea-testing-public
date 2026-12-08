@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "690a29d2-cacf-4354-ac18-0d041d3f56bb",
+  "intent": "automation",
+  "batch": "elitea-4893-skill-layout",
+  "cases": [
+    "ELITEA-4893"
+  ],
+  "declaredAt": "2026-12-08T13:49:42.390Z",
+  "updatedAt": "2026-12-08T14:12:18.969Z",
+  "outcomes": {
+    "ELITEA-4893": {
+      "outcome": "automated",
+      "at": "2026-12-08T14:12:04.874Z"
+    }
+  },
+  "closedAt": "2026-12-08T14:12:18.969Z"
+}
