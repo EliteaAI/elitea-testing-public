@@ -1265,7 +1265,9 @@ class SkillDetailPage(SkillFormPage):
         testid="skill-file-header",
         description="Header of the open file: name + Instructions + Test (Instructions hidden while the panel is open)",
     )
-    skill_file_editor = LocatorDescriptor(testid="skill-file-editor", description="Read-only text viewer of the open file")
+    skill_file_editor = LocatorDescriptor(
+        testid="skill-file-editor", description="Read-only text viewer of the open file"
+    )
     skill_file_binary = LocatorDescriptor(
         testid="skill-file-binary", description="Binary-file notice with the Download button"
     )
@@ -1276,7 +1278,9 @@ class SkillDetailPage(SkillFormPage):
     skill_instructions_close = LocatorDescriptor(
         testid="skill-instructions-close", description="X button closing the Instructions pane beside the file"
     )
-    skill_files_empty = LocatorDescriptor(testid="skill-files-empty", description="Empty state of a skill with no files")
+    skill_files_empty = LocatorDescriptor(
+        testid="skill-files-empty", description="Empty state of a skill with no files"
+    )
     skill_files_upload = LocatorDescriptor(
         testid="skill-files-upload", description="'Upload files' button of the empty state"
     )

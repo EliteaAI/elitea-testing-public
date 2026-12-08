@@ -113,7 +113,9 @@ class TestSkillFilesTab:
 
             with allure.step("Step 2 — Open Files: Files - 4 active, folders listed before README.txt"):
                 detail.skill_files_bar_action.click()
-                expect(detail.skill_view_files_tab).to_have_attribute("aria-pressed", "true", timeout=UI_ELEMENT_TIMEOUT)
+                expect(detail.skill_view_files_tab).to_have_attribute(
+                    "aria-pressed", "true", timeout=UI_ELEMENT_TIMEOUT
+                )
                 expect(detail.skill_view_files_tab).to_have_text(re.compile(r"Files\s*[–-]\s*4"))
                 assert _query(page).get("view") == ["files"], f"URL lacks view=files: {page.url}"
                 expect(detail.skill_file_tree).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
@@ -189,7 +191,9 @@ class TestSkillFilesTab:
             with allure.step("Step 7 — Reload restores view, file and panel from the URL"):
                 page.reload()
                 detail.dismiss_banner_if_present()
-                expect(detail.skill_view_files_tab).to_have_attribute("aria-pressed", "true", timeout=NAVIGATION_TIMEOUT)
+                expect(detail.skill_view_files_tab).to_have_attribute(
+                    "aria-pressed", "true", timeout=NAVIGATION_TIMEOUT
+                )
                 query = _query(page)
                 assert query.get("view") == ["files"], f"view lost: {page.url}"
                 assert query.get("file") == [RUN], f"file lost: {page.url}"
@@ -200,11 +204,15 @@ class TestSkillFilesTab:
 
             with allure.step("Step 8 — Settings preview link opens the Files tab with guide.md"):
                 detail.skill_view_settings_tab.click()
-                expect(detail.skill_view_settings_tab).to_have_attribute("aria-pressed", "true", timeout=UI_ELEMENT_TIMEOUT)
+                expect(detail.skill_view_settings_tab).to_have_attribute(
+                    "aria-pressed", "true", timeout=UI_ELEMENT_TIMEOUT
+                )
                 detail.instructions_preview_mode_button.click()
                 expect(detail.instructions_preview_saved).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
                 detail.instructions_preview_link.within(detail.instructions_preview_saved, "the guide").click()
-                expect(detail.skill_view_files_tab).to_have_attribute("aria-pressed", "true", timeout=UI_ELEMENT_TIMEOUT)
+                expect(detail.skill_view_files_tab).to_have_attribute(
+                    "aria-pressed", "true", timeout=UI_ELEMENT_TIMEOUT
+                )
                 expect(detail.skill_file_header).to_contain_text("guide.md", timeout=UI_ELEMENT_TIMEOUT)
                 query = _query(page)
                 assert query.get("file") == [GUIDE] and query.get("view") == ["files"], f"URL wrong: {page.url}"
@@ -212,7 +220,9 @@ class TestSkillFilesTab:
             with allure.step("Step 9 — Skill B: Files - 0 opens the empty state with Upload files"):
                 page.goto(f"{page.url.split('/skills/')[0]}/skills/all/{id_b}")
                 detail.dismiss_banner_if_present()
-                expect(detail.skill_view_files_tab).to_have_text(re.compile(r"Files\s*[–-]\s*0"), timeout=NAVIGATION_TIMEOUT)
+                expect(detail.skill_view_files_tab).to_have_text(
+                    re.compile(r"Files\s*[–-]\s*0"), timeout=NAVIGATION_TIMEOUT
+                )
                 detail.skill_view_files_tab.click()
                 assert _query(page).get("view") == ["files"], f"URL lacks view=files: {page.url}"
                 expect(detail.skill_files_empty).to_contain_text("No files yet", timeout=UI_ELEMENT_TIMEOUT)
