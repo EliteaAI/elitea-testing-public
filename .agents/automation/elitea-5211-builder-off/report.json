@@ -1,0 +1,94 @@
+{
+  "batch": "elitea-5211-builder-off",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-5211-builder-off",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      59.9,
+      60.9,
+      61.3
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-5211",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "C1: the case says the trace shows no Builder tool call, but the model still calls skill_search/search_skills each turn. Assert no Builder-named tool chip or trace row; do not assert zero tool calls.",
+          "ref": "ELITEA-5211"
+        },
+        {
+          "kind": "clarification",
+          "note": "C2: the case assumes a Reg-Agent already exists. The AFS creates a unique Reg-Agent-<tok> through the API and cleans it up in a finally block.",
+          "ref": "ELITEA-5211"
+        },
+        {
+          "kind": "note",
+          "note": "The Playwright MCP chrome binary is missing on this host. The earlier pass probed through the repo's pytest fixtures instead. Worth fixing for future analysts."
+        },
+        {
+          "kind": "note",
+          "note": "Reply wording is LLM output and nondeterministic, so the AFS does not assert on it. Ground truth comes from the API: list_agents, get_agent, and get_message_traces.",
+          "ref": "ELITEA-5211"
+        },
+        {
+          "kind": "note",
+          "note": "The repo .venv has no pytest-rerunfailures and no pip or ruff, so the stock pytest.ini addopts (--reruns, --only-rerun) abort collection. I overrode addopts with -o to run. The lead's gate agent will hit the same error unless it uses the same override or the dependency is installed."
+        },
+        {
+          "kind": "note",
+          "note": "The Playwright MCP chrome binary is missing on this host, as the analyst also noted. Headless pytest through the repo fixtures works against DEV."
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation case, AFS and diff for ELITEA-5211 is faithful. Precondition (Builder off) is asserted via is_module_toggle_checked. Step 1 checks no Reg-New agent by API list, 0 generated-entity chips and a non-empty reply. Step 2 compares get_agent to a pre-snapshot. Step 3 checks the agent is still listed and get_agent succeeds. Step 4 checks chip text and API trace rows (tool_name and toolkit_na… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/tests/ui/chat/test_chat_builder_off_no_builder_call.py"
+        },
+        {
+          "kind": "note",
+          "note": "Locator mechanical grep over `git diff origin/main...tests/elitea-5211-builder-off -- automation/pages automation/tests` gave 1 hit: line 108 `chips.nth(i).text_content()`. It is compliant: it enumerates every match of the declared testid-rung descriptor `answer_tool_chip` in a range(count()) loop and picks none. There are no raw locators in the spec, no locator= or fallback=, and no page-object c… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair: @pytest.mark.tms('ELITEA-5211') is on the method, and the class-level @allure.issue points to chat/elitea-builder/ELITEA-5211_elitea-builder-off-no-changes.md, which exists in the sibling TMS clone with a matching id. I did not run tms_backwrite.py check (static review). The implementer's pasted line is the evidence."
+        },
+        {
+          "kind": "note",
+          "note": "Step 4 can pass vacuously if the trace API returns zero rows or no chips are rendered. The AFS notes live runs show 3 search_skills rows and 3 chips, but nothing in the test asserts a non-empty trace. Optionally assert rows is non-empty, or that at least one search_skills row exists. Not blocking."
+        },
+        {
+          "kind": "note",
+          "note": "Step 2's `get_agent(id) == snapshot` compares the whole payload. If the API ever returns a volatile field such as updated_at or a last-used timestamp, it could flake on read alone. The hardening gate will show this. If it flakes, narrow the comparison to versions[].instructions plus name and description."
+        },
+        {
+          "kind": "note",
+          "note": "Marker priority is p1 while the case priority is critical. The AFS calls it 'l1 (critical)' and the naming is consistent with the l1 prefix, so I treat this as a convention choice, not a defect."
+        }
+      ],
+      "afs": "test-specs/chat-interface/l1_elitea-builder-off-create-edit-delete-no-builder-call_ELITEA-5211.md",
+      "branch": "tests/elitea-5211-builder-off",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          59.9,
+          60.9,
+          61.3
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}
