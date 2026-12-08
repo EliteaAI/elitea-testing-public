@@ -938,6 +938,30 @@ class ChatPage(BasePage):
         open_btn.click(timeout=timeout)
         logger.info("Opened generated-entity chip (label filter=%r)", entity_label)
 
+    LAST_MESSAGE_LINK = ScopedLocator(
+        css="a[href]",
+        suggested_testid="chat-message-link",
+        description="Any anchor rendered inside a message body; resolve via .within(message). ELITEA-5210.",
+    )
+
+    @action("Count anchors inside the last message body")
+    def count_links_in_last_message(self) -> int:
+        """Number of ``<a href>`` elements inside the last message (ELITEA-5210: no entity URL link)."""
+        return self.LAST_MESSAGE_LINK.within(self.messages_container.last).count()
+
+    @action("Delete a generated-entity chip's entity (hover, Delete entity, confirm)")
+    def delete_generated_entity_chip(self, entity_label: str, timeout: int = 10000):
+        """Hover the chip labelled *entity_label*, click 'Delete entity' and confirm the dialog (ELITEA-5210)."""
+        chip = self.generated_entity_chip.filter(has_text=entity_label).first
+        chip.wait_for(state="visible", timeout=timeout)
+        chip.hover()
+        delete_btn = self.GENERATED_ENTITY_CHIP_DELETE_BUTTON.within(chip)
+        delete_btn.wait_for(state="visible", timeout=timeout)
+        delete_btn.click(timeout=timeout)
+        self.delete_confirm_dialog.wait_for(state="visible", timeout=timeout)
+        self.delete_confirm_button.click(timeout=timeout)
+        self.delete_confirm_dialog.wait_for(state="hidden", timeout=timeout)
+
     # ------------------------------------------------------------------
     # HITL sensitive-action authorization card — direct toolkit call, no
     # agent (ELITEA-2211..2214). Same underlying ChatHitlActions.jsx
