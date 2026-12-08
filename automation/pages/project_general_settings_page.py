@@ -69,6 +69,16 @@ class ProjectGeneralSettingsPage(BasePage):
         suggested_testid="settings-default-modules-column-header-{}",
     )
 
+    MODULE_TITLE = ScopedLocator(
+        css=':text-is("{}")',
+        description="Default Modules row title text (exact), e.g. 'Elitea Builder'; rows carry no testid on DEV",
+        suggested_testid="settings-default-modules-row-title-{}",
+    )
+
+    def default_module_title(self, title: str):
+        """Row-title text nodes matching ``title`` exactly inside the Default Modules section."""
+        return self.MODULE_TITLE.within(self.default_modules_section, title)
+
     @property
     def web_search_row(self):
         """Web Search row inside the Default Modules section."""
