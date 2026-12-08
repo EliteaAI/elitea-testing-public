@@ -1890,3 +1890,9 @@ on DEV.** Three load-bearing findings this pass:
 - Toggle -> PUT /elitea_core/conversation/prompt_lib/<pid>/<id>; GET meta.internal_tools == ["elitea_builder"]; off -> []. New conversations have no internal_tools key.
 - Agent editor Modules dropdown: 11 rows incl. attachments, code_mode; (i) `[data-info-tooltip]` + `[role=tooltip]` text on hover.
 - Stale: pages/internal_tools.py enums ("Agent & Pipeline Builder").
+
+## External chat sharing admin switch (ELITEA-5259, DEV, 2026-12-08)
+
+- Admin: `{elitea_url}/admin/app/features` > "Chat Sharing" accordion (text, no testid) > `chat-sharing-external-switch` (testid on MUI switchBase span; `input[role=switch]` child holds checked state). Save = role button "Save", toast "Configuration saved successfully". New chat-app page load needed to pick up the change.
+- OFF: Team chat Share modal has NO tabs (only team view); Private chat context menu has NO share item. ON: Private modal is tab-less links-only form (`share-generate-link`, disabled until chat has messages); Team modal has `share-tab-team`/`share-tab-externally`. Link POST `/api/v2/elitea_core/shared_chat_links/prompt_lib/<pid>/<conv>` -> `{token}`; public URL `/app/shared/chat/<token>` shows "Shared chat · Read only", survives switch OFF.
+- No second (Editor) user credential on DEV (`TEST_USER_B_*` unset). Detail: `l1_external-chat-sharing-admin-setting-owner-editor_ELITEA-5259.md`.
