@@ -1935,7 +1935,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.TEST_PANEL_ALERT": {
       "file": "pages/skill_detail_page.py",
-      "line": 91,
+      "line": 105,
       "kind": "role",
       "selector": "alert",
       "suggested_testid": "skill-test-panel-alert",
@@ -1947,7 +1947,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.discard_button": {
       "file": "pages/skill_detail_page.py",
-      "line": 496,
+      "line": 510,
       "kind": "role",
       "selector": "button[name='Discard']",
       "suggested_testid": "skill-discard-button",
@@ -1959,7 +1959,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.discard_confirm_button": {
       "file": "pages/skill_detail_page.py",
-      "line": 522,
+      "line": 536,
       "kind": "role",
       "selector": "button[name='Discard']",
       "suggested_testid": "discard-confirm-button",
@@ -1971,7 +1971,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.model_settings_max_tokens_custom_radio": {
       "file": "pages/skill_detail_page.py",
-      "line": 157,
+      "line": 171,
       "kind": "role",
       "selector": "radio[name='Custom']",
       "suggested_testid": "model-settings-max-tokens-custom-radio",
@@ -1983,7 +1983,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.model_settings_max_tokens_input": {
       "file": "pages/skill_detail_page.py",
-      "line": 163,
+      "line": 177,
       "kind": "css",
       "selector": "#max_tokens",
       "suggested_testid": "model-settings-max-tokens-input",
@@ -1995,7 +1995,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.model_settings_reasoning_slider_input": {
       "file": "pages/skill_detail_page.py",
-      "line": 169,
+      "line": 183,
       "kind": "role",
       "selector": "slider[name='Reasoning level']",
       "suggested_testid": "model-settings-reasoning-slider-input",
@@ -2007,7 +2007,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.open_tooltips": {
       "file": "pages/skill_detail_page.py",
-      "line": 214,
+      "line": 228,
       "kind": "role",
       "selector": "tooltip",
       "suggested_testid": "chat-copy-tooltip",
@@ -2019,7 +2019,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.run_history_analytics_menuitem": {
       "file": "pages/skill_detail_page.py",
-      "line": 261,
+      "line": 275,
       "kind": "role",
       "selector": "menuitem[name='Analytics']",
       "suggested_testid": "run-history-analytics-menuitem",
@@ -2031,7 +2031,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.run_history_menu_items": {
       "file": "pages/skill_detail_page.py",
-      "line": 277,
+      "line": 291,
       "kind": "role",
       "selector": "menuitem",
       "suggested_testid": "run-history-menu-item-{}",
@@ -2043,7 +2043,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.run_history_restore_chat_menuitem": {
       "file": "pages/skill_detail_page.py",
-      "line": 271,
+      "line": 285,
       "kind": "role",
       "selector": "menuitem[name='Restore chat']",
       "suggested_testid": "run-history-restore-chat-menuitem",
@@ -2055,7 +2055,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.unsaved_modal": {
       "file": "pages/skill_detail_page.py",
-      "line": 503,
+      "line": 517,
       "kind": "role",
       "selector": "dialog",
       "suggested_testid": "unsaved-modal",
@@ -2067,7 +2067,7 @@
     },
     "pages/skill_detail_page.py::SkillDetailPage.unsaved_modal_cancel_button": {
       "file": "pages/skill_detail_page.py",
-      "line": 508,
+      "line": 522,
       "kind": "role",
       "selector": "button[name='Cancel']",
       "suggested_testid": "unsaved-modal-cancel-button",
@@ -2163,7 +2163,7 @@
     },
     "pages/skills_list_page.py::SkillsListPage.ROW_ACTION_BUTTON": {
       "file": "pages/skills_list_page.py",
-      "line": 242,
+      "line": 253,
       "kind": "css",
       "selector": "button[id=\"{}-skill-action\"]",
       "suggested_testid": "skill-row-action-menu-button-{}",
@@ -2175,7 +2175,7 @@
     },
     "pages/skills_list_page.py::SkillsListPage.ROW_RUN_MENU_ITEM": {
       "file": "pages/skills_list_page.py",
-      "line": 250,
+      "line": 261,
       "kind": "role",
       "selector": "menuitem[name='Run']",
       "suggested_testid": "skill-row-run-menu-item",
@@ -2183,6 +2183,18 @@
       "state": "raw",
       "added": "2026-11-11",
       "updated": "2026-11-11",
+      "history": []
+    },
+    "pages/skills_list_page.py::SkillsListPage.import_dialog": {
+      "file": "pages/skills_list_page.py",
+      "line": 68,
+      "kind": "role",
+      "selector": "dialog",
+      "suggested_testid": "skill-import-dialog",
+      "description": "Import parameters dialog (MUI dialog); its text carries the 'Files (N):' heading of the ZIP package",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
       "history": []
     },
     "pages/support_assistant_page.py::SupportAssistantPage.attach_button": {
@@ -2354,23 +2366,23 @@
       "history": []
     }
   },
-  "last_sync": "2026-12-07",
+  "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1657,
-    "declared_testid": 1464,
-    "declared_non_testid": 193,
-    "non_testid_with_hint": 172,
+    "declared_total": 1662,
+    "declared_testid": 1468,
+    "declared_non_testid": 194,
+    "non_testid_with_hint": 173,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 58,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 69,
-      "testid": 1464,
+      "role": 70,
+      "testid": 1468,
       "xpath": 43
     },
-    "locator_debt": 0.1165,
+    "locator_debt": 0.1167,
     "unmanaged_handles": 309
   }
 }
