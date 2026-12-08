@@ -6,6 +6,12 @@ a time; last confirmed by: qa-engineer analyst, ELITEA-3315, 2026-10-17
 (supersedes nothing below — new section, other sections unchanged; previous
 confirmer: ELITEA-3369, 2026-10-17).
 
+## Elitea Builder: create all entities in one request (ELITEA-5210, DEV, 2026-12-08)
+
+- With `elitea_builder` ON, a fully specified single message creates agent+pipeline+skill+project context in one reply (~40s): 4 `generated-entity-chip` (labels: agent name, pipeline name, skill slug, "Project Context"). An under-specified message ("...a short text", name `Reg-Skill`) triggers sequential ask_user cards (`input[placeholder="Your option"]`, stepper 1/2..3/3, Skip/Continue) and the model rejects capitalised skill names (lowercase-hyphen only).
+- Chip `Open entity` opens a right-pane canvas with tabs for every created entity (URL stays `/chat/<id>`). Chip `Delete entity` -> dialog "Delete confirmation / Are you sure to delete the <name>? It can't be restored." Cancel/Delete; chips persist after reload.
+- Final reply: summary sentence + bullet per entity, no URL/anchor. Detail: `l1_elitea-builder-create-all-entities-one-request-chips-result-format_ELITEA-5210.md`.
+
 ## Pin two folders independently (ELITEA-2161, STAGE2, 2026-12-04)
 
 - Pinning two folders via UI: each gets `chat-folder-pin-button` (total 2), still ONE `chat-conversation-group-header-pinned`. Newest-pinned folder sorts first (DOM + y: header 299, f1 335, f0 443). Folders with children stay `data-expanded=true` after pin, rows intact, order identical after reload. `data-expanded` attr read once gave `[object Object]` - use row visibility. Setup API calls can time out once (10s) - transient. Detail: `l3_chat-multiple-folders-pinned-independently_ELITEA-2161.md`.
