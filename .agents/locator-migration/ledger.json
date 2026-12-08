@@ -1983,11 +1983,35 @@
     },
     "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.DIFFERING": {
       "file": "pages/skill_compare_versions_page.py",
-      "line": 69,
+      "line": 72,
       "kind": "css",
       "selector": "[data-differing=\"true\"]",
       "suggested_testid": "skill-compare-file-highlight-differing",
       "description": "Differing word span under the highlights overlay (attribute on app span, terminal css rung)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.INSTRUCTION_EDITOR": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 91,
+      "kind": "xpath",
+      "selector": "//span[@aria-label=\"Copy Instructions from version {}\"]/../..//*[@contenteditable=\"true\"]",
+      "suggested_testid": "compare-instructions-editor-{}",
+      "description": "Instructions editor of one side, reached from the side's own 'Copy Instructions from version <name>' tooltip wrapper (same field section); rungs 1-4 cannot scope per side, the column has no testid",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.SAVE_WRAPPER": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 80,
+      "kind": "xpath",
+      "selector": "..",
+      "suggested_testid": "compare-header-save-wrapper-{}",
+      "description": "Wrapper span of a header Save button: the disabled button swallows hover, so the tooltip is triggered on its parent (rungs 1-4 cannot address a parent of a testid element)",
       "state": "raw",
       "added": "2026-12-08",
       "updated": "2026-12-08",
@@ -2005,6 +2029,54 @@
       "updated": "2026-12-08",
       "history": []
     },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.discard_confirm_button": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 115,
+      "kind": "role",
+      "selector": "button[name='Discard and continue']",
+      "suggested_testid": "compare-discard-confirm-button",
+      "description": "Confirm button of the discard confirmation",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.discard_keep_button": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 121,
+      "kind": "role",
+      "selector": "button[name='Keep editing']",
+      "suggested_testid": "compare-discard-keep-button",
+      "description": "Cancel button of the discard confirmation",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.discard_title": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 109,
+      "kind": "role",
+      "selector": "heading[name='Discard unsaved changes?']",
+      "suggested_testid": "compare-discard-dialog-title",
+      "description": "Title of the discard-unsaved-changes confirmation (BaseModal, no testid on the target env)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.instructions_editors": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 97,
+      "kind": "css",
+      "selector": "[role=\"dialog\"] [contenteditable=\"true\"]",
+      "suggested_testid": "compare-instructions-editors",
+      "description": "Every Instructions editor of the step (used only for the two-editors count)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
     "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.only_changed_switch": {
       "file": "pages/skill_compare_versions_page.py",
       "line": 51,
@@ -2012,6 +2084,30 @@
       "selector": "switch[name='Only changed']",
       "suggested_testid": "skill-compare-files-only-changed-switch",
       "description": "'Only changed' MUI switch input of the Files step",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.save_tooltip": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 86,
+      "kind": "role",
+      "selector": "tooltip",
+      "suggested_testid": "compare-header-save-tooltip",
+      "description": "MUI tooltip popper of the disabled Save; one tooltip is open at a time",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_compare_versions_page.py::SkillCompareVersionsPage.unsaved_changes_text": {
+      "file": "pages/skill_compare_versions_page.py",
+      "line": 102,
+      "kind": "xpath",
+      "selector": "//*[contains(normalize-space(.), \"You have unsaved changes in the compared versions\")][not(*[contains(normalize-space(.), \"You have unsaved changes in the compared versions\")])]",
+      "suggested_testid": "compare-discard-dialog-content",
+      "description": "Body text of the discard confirmation (BaseModal content, no testid, text is not a ladder rung); innermost element carrying the sentence",
       "state": "raw",
       "added": "2026-12-08",
       "updated": "2026-12-08",
@@ -2572,21 +2668,21 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1717,
-    "declared_testid": 1506,
-    "declared_non_testid": 211,
-    "non_testid_with_hint": 190,
+    "declared_total": 1728,
+    "declared_testid": 1509,
+    "declared_non_testid": 219,
+    "non_testid_with_hint": 198,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 65,
+      "css": 66,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 79,
-      "testid": 1506,
-      "xpath": 44
+      "role": 83,
+      "testid": 1509,
+      "xpath": 47
     },
-    "locator_debt": 0.1229,
+    "locator_debt": 0.1267,
     "unmanaged_handles": 309
   }
 }
