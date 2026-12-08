@@ -1,0 +1,83 @@
+{
+  "batch": "elitea-4924-agent-file-skill-zip",
+  "base": "origin/main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-elitea-4924-agent-file-skill-zip",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "note": "lead gate on trunk c4ae6781, 3 separate invocations, fresh alluredir, 0 broken/failed in allure"
+  },
+  "cases": [
+    {
+      "id": "ELITEA-4924",
+      "outcome": "automated",
+      "note": "merged; lead 3x gate green after stabilise (source-agent skills counter reload)",
+      "findings": [
+        {
+          "kind": "note",
+          "note": "The AFS was already analysed and committed to the trunk, so this dispatch only verified the trunk state. The AFS flags that the skills counter on the agent page reads 0/50 for a few seconds after import, so the implementer must use a condition wait. It also says AgentDetailPage.navigate(id) does not work for another project, so the implementer should use the URL that the Got it click lands on."
+        },
+        {
+          "kind": "clarification",
+          "note": "The AFS's skill-files-card inner text read just 'Files:' in the analyst probe. Assert 'References 1 \u00b7 Scripts 1' on skill-files-bar and re-verify it at implementation."
+        },
+        {
+          "kind": "clarification",
+          "note": "Case text expects WORDS= 4 in the answer. The model paraphrases the script output, so the spec asserts the REF-OK: and -- qa7185 markers plus \\b4\\b. The AFS already records this.",
+          "ref": "ELITEA-4924"
+        },
+        {
+          "kind": "note",
+          "note": "The skills counter reads 0/50 for the first seconds after the import lands. The spec waits for 1/50 with wait_for_skills_counter. A single read would flake."
+        },
+        {
+          "kind": "note",
+          "note": "ruff is not installed in .venv, so the E501 check was done by hand with awk. One line (95) may still be over 120 characters; run ruff on it."
+        },
+        {
+          "kind": "note",
+          "note": "If the test fails between Import and Got it, the imported agent and skill in the target project (ELITEA_TEAM_PROJECT_ID) are not cleaned up. This is a known nit from the review."
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on `main...tests/elitea-4924-agent-file-skill-zip -- automation/pages automation/tests` gave one hit, at the diff's line 28 (`option = self.page.locator(self.IMPORT_PROJECT_OPTION.format(project_id))`). It is compliant: IMPORT_PROJECT_OPTION is an UPPER_CASE class constant defined as `[data-testid=\"select-option-{}\"]`. The new `import_project_select_trigger` is a class-leve\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/agents_list_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "TMS pair OK. The trunk's `scripts/tms_backwrite.py check` printed 'TMS links OK' (357 of 359 UI tests linked). The @allure.issue file name exists in the TMS clone. Every step is wrapped in allure.step.",
+          "ref": "automation/tests/ui/agents/test_agent_file_skill_zip_export_import.py"
+        },
+        {
+          "kind": "note",
+          "note": "Per-step triangulation of case, AFS and diff passes. Step 1 asserts the exact `.agent.zip` file name and the exact 3-entry namelist. Step 2 asserts Type: agent, the agent name, '1 of 1 skills selected', the skill name and the checked checkbox. Step 3 asserts the agents and skills lists on Import Complete. Step 4 asserts the new agent id, the 1/50 counter via a condition wait, the attached skill, '\u2026 [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "clarification",
+          "note": "Step 5 relaxes the case's literal `WORDS= 4` to `\\b4\\b`. The AFS declares this in Clarification 1. The REF-OK: and -- qa7185 markers still prove the imported reference file was read. If the 3x gate shows the model reliably echoing `WORDS= 4`, tighten the assertion.",
+          "ref": "automation/tests/ui/agents/test_agent_file_skill_zip_export_import.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: the AFS lists 'after choosing B the PROJECT line shows B's name' as a Step 2 verify, but the spec does not assert it. The cross-project outcome is covered indirectly: Step 4 reads the agent through `target_agent_api.get_agent` and the recreated skill through `target_skill_api` against the target project. Optional to add.",
+          "ref": "automation/tests/ui/agents/test_agent_file_skill_zip_export_import.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit: if the test fails between the confirm-import click and the agent-id parse, the imported agent and skill in project B are not cleaned up, because the ids are None at that point. The cleanup try/finally is otherwise sound and non-fatal. An optional hardening is to look the imported entities up by name in project B in the finally block.",
+          "ref": "automation/tests/ui/agents/test_agent_file_skill_zip_export_import.py"
+        }
+      ],
+      "afs": "test-specs/agents/lcritical_agent-with-file-skill-exports-agent-zip-and-imports-into-another-project_ELITEA-4924.md",
+      "branch": "tests/elitea-4924-agent-file-skill-zip"
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

@@ -2380,8 +2380,8 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1664,
-    "declared_testid": 1469,
+    "declared_total": 1666,
+    "declared_testid": 1471,
     "declared_non_testid": 195,
     "non_testid_with_hint": 174,
     "non_testid_without_hint": 21,
@@ -2391,10 +2391,10 @@
       "label": 2,
       "locator": 1,
       "role": 70,
-      "testid": 1469,
+      "testid": 1471,
       "xpath": 44
     },
-    "locator_debt": 0.1172,
+    "locator_debt": 0.117,
     "unmanaged_handles": 309
   }
 }

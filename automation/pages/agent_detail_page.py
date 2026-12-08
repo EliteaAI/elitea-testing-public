@@ -2695,6 +2695,29 @@ class AgentDetailPage(AgentFormPage):
             counter_text = self.get_skills_counter_text(timeout=1000)
         return counter_text
 
+    def wait_for_skills_counter_with_reload(
+        self, expected_prefix: str, attempt_timeout: int = 8000, attempts: int = 3
+    ) -> str:
+        """wait_for_skills_counter that recovers from a stale RTK Query cache.
+
+        A skill attached out-of-band (API) right before navigation can leave the Skills counter
+        stuck at "0/N" because the cached agent payload predates the attachment; only a fresh
+        fetch clears it. Poll for *expected_prefix*; if it does not appear within
+        ``attempt_timeout``, reload the page (with load-error recovery) and poll again, up to
+        ``attempts`` times. Returns the last observed counter text (the caller asserts on it).
+        """
+        counter_text = ""
+        for attempt in range(1, attempts + 1):
+            counter_text = self.wait_for_skills_counter(expected_prefix, timeout=attempt_timeout)
+            if counter_text.startswith(expected_prefix):
+                return counter_text
+            logger.warning("Skills counter %r (attempt %d/%d) lacks %r; reloading",
+                           counter_text, attempt, attempts, expected_prefix)
+            if attempt < attempts:
+                self.reload_with_recovery()
+                self.wait_for_page_load()
+        return counter_text
+
     def is_add_skill_button_disabled(self, timeout: int = 5000) -> bool:
         """Return True if the Skills section "+ Skill" button is disabled.
 
