@@ -1011,3 +1011,11 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Output files: `chat-artifact-file-card[data-name]` in `chat-artifact-file-list` (two `result.txt` cards observed); click does not download.
 - `.sh` refused ("only executes .py"); `net.py` prints `URLError <urlopen error unknown url type: https>`.
 - "What's New in ELITEA 2.0.8" modal ("Got it") can cover the chat and block clicks, including send.
+
+## Skill detail split layout (ELITEA-4893, DEV 2026-12-08)
+
+- Settings tab default (`skill-view-settings` `aria-pressed=true`), `skill-view-files` text `Files – N`; GENERAL accordion expanded (no testid), `skill-run-settings-section` / `skill-information-section` collapsed (`aria-expanded=false`). Right pane `skill-instructions-pane` > `skill-instructions-header` (`skill-test-button`, `markdown-preview-mode-toggle`, `markdown-edit-mode-toggle`); saved skill opens in preview (`skill-instructions-preview`).
+- Code mode adds `skill-instructions-copy` (aria "Copy to clipboard"; toast `The instructions have been copied to the clipboard.`; clipboard = full source incl. frontmatter). Not rendered in preview. No fullscreen button for instructions.
+- Test column: `skill-test-panel` + `skill-test-unsaved-banner` + `skill-test-panel-close`; "Fullscreen mode"/"Exit fullscreen mode" buttons have no testid and hide Settings+Instructions panes. Test opening sends nothing. Discard button has no testid; its confirm dialog ("Are you sure you want to discard changes?") has Cancel/Discard, no testids.
+- Skill overflow menu item for delete is NOT `delete-skill-menuitem` on DEV (not resolved; delete via API).
+- MCP Chrome absent on this host (`/opt/google/chrome`); scripted Playwright chromium with `.playwright-mcp/target-storage-state.json` works.
