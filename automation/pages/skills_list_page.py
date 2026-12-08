@@ -60,6 +60,17 @@ class SkillsListPage(BasePage):
         description="Import parameters dialog — previewed skill instructions (expanded details)"
     )
 
+    import_preview_files = LocatorDescriptor(
+        testid="skill-import-preview-files",
+        description="Import parameters dialog — 'Files (N)' block listing the ZIP package's file paths"
+    )
+
+    import_dialog = LocatorDescriptor(
+        role="dialog",
+        description="Import parameters dialog (MUI dialog); its text carries the 'Files (N):' heading of the ZIP package",
+        suggested_testid="skill-import-dialog",
+    )
+
     import_success_toast_message = LocatorDescriptor(
         testid="toast-message",
         description="App-wide Toast component's message container"
