@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "f7b9e6a7-ef20-466f-af59-b817b7a8fe9e",
+  "intent": "automation",
+  "batch": "elitea-4924-agent-file-skill-zip",
+  "cases": [
+    "ELITEA-4924"
+  ],
+  "declaredAt": "2026-12-08T09:52:05.376Z",
+  "updatedAt": "2026-12-08T10:55:48.716Z",
+  "outcomes": {
+    "ELITEA-4924": {
+      "outcome": "automated",
+      "at": "2026-12-08T10:55:42.762Z"
+    }
+  },
+  "closedAt": "2026-12-08T10:55:48.716Z"
+}
