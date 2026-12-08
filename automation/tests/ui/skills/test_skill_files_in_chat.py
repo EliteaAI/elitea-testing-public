@@ -75,6 +75,10 @@ def _build_skill_zip(directory: Path, skill_name: str) -> Path:
     return path
 
 
+# Sum "5" must not match the 5 inside 42.5 (CSV total) - lookarounds exclude digit and decimal neighbours but allow a sentence-final "5.".
+ADD_RESULT_PATTERN = r"(?<![\d])(?<!\d\.)5(?!\d)(?!\.\d)|47\.5"
+
+
 class TestSkillFilesInChat:
     """ELITEA-4923 — skill files (reference, script, output file) work in chat; .sh and network blocked."""
 
@@ -142,7 +146,7 @@ class TestSkillFilesInChat:
                 conversation_id = chat.get_current_conversation_id()
                 answer = chat.get_last_message_text()
                 assert "42.5" in answer, f"Answer must contain the CSV total 42.5: {answer}"
-                assert re.search(r"\b5\b|47\.5", answer), f"Answer must contain the sum 5 (or 47.5): {answer}"
+                assert re.search(ADD_RESULT_PATTERN, answer), f"Answer must contain the sum 5 (or 47.5): {answer}"
                 assert answer.strip().endswith(RULES_MARKER), f"Answer must end with the rules marker: {answer[-120:]}"
                 chat.expand_thought_accordion(timeout=UI_ELEMENT_TIMEOUT)
                 expect(chat.get_tool_chips_with_text("Attachments: read_multiple_files").first).to_be_visible(
