@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "session": "a7f11584-3ab7-4860-a4d9-e0c965a87420",
+  "intent": "automation",
+  "batch": "elitea-5259",
+  "cases": [
+    "ELITEA-5259"
+  ],
+  "declaredAt": "2026-12-08T16:12:29.135Z",
+  "updatedAt": "2026-12-08T17:01:27.451Z",
+  "outcomes": {
+    "ELITEA-5259": {
+      "outcome": "blocked",
+      "at": "2026-12-08T17:01:27.451Z"
+    }
+  }
+}
