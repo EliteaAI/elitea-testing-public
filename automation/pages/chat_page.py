@@ -8192,3 +8192,48 @@ class ChatPage(BasePage):
         """Append *text* at the caret of the contenteditable composer (keeps mention chips) and press Enter."""
         self.message_input.press_sequentially(text, delay=40)
         self.message_input.press("Enter")
+
+    # ------------------------------------------------------------------
+    # Skill files in chat — artifact cards + tool-output panel text (ELITEA-4923)
+    # ------------------------------------------------------------------
+
+    MESSAGE_ARTIFACT_CARD = ScopedLocator(
+        testid="chat-artifact-file-card",
+        description="Output-file card rendered inside one message (data-name = file name).",
+    )
+
+    TOOL_OUTPUT_TEXT = ScopedLocator(
+        xpath=".//*[contains(normalize-space(text()), '{}')]",
+        suggested_testid="chat-tool-output-panel-text-{}",
+        description=(
+            "Element whose own text contains {} in the right-hand tool-output panel opened by a tool chip. "
+            "The panel container carries no testid on DEV, so it is resolved by its text from the page."
+        ),
+    )
+
+    def get_last_message_artifact_cards(self):
+        """Output-file cards (``chat-artifact-file-card``) inside the last message."""
+        return self.MESSAGE_ARTIFACT_CARD.within(self.messages_container.last)
+
+    def get_tool_chips_with_text(self, text: str):
+        """Tool chips whose text contains *text* (all messages)."""
+        return self.answer_tool_chip.filter(has_text=text)
+
+    def get_tool_output_text(self, text: str):
+        """Locator for panel text containing *text* (tool-output panel opened by a chip click)."""
+        return self.TOOL_OUTPUT_TEXT.within(self.page, text)
+
+    @action("Send a message and wait for the full AI answer")
+    def send_and_wait_for_answer(self, text: str, timeout: int = 120000):
+        """Send *text*, wait for the new assistant message to start, then for generation to finish."""
+        self.wait_for_input_ready()
+        before = self.messages_container.count()
+        self.send_message(text, use_enter=True)
+        deadline = time.monotonic() + timeout / 1000.0
+        while self.messages_container.count() <= before:
+            if time.monotonic() > deadline:
+                raise TimeoutError(
+                    f"Message never appeared after sending (count stayed {before}): {text[:60]}"
+                )
+            self.page.wait_for_timeout(500)
+        self.wait_for_generation_complete(timeout=timeout)
