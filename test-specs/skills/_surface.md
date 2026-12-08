@@ -1033,3 +1033,11 @@ Full: `test-specs/skills/l1_run-catalog-skill-from-catalog-and-message-exchange_
 - Fixture recipe: import ZIP, `save_as_version("v2")`, then mutate v2 via `context.request` PUT (multipart `file`) / DELETE `{api}/elitea_core/skill_file/prompt_lib/{pid}/{skill}/{version}/{path}`; version ids from `GET .../skill/prompt_lib/{pid}/{skill}` -> `versions`. Skill delete 204.
 
 **Added during ELITEA-4965 implementation:** page object `pages/skill_compare_versions_page.py` (`SkillCompareVersionsPage`). Fixture realities: `save_as_version` right after `confirm_import` reads the stale `Skill imported successfully.` toast (shared `toast-message`), so navigate to the skill (`detail.navigate(id)` + `wait_for_page_load`) before saving the version. Dialog has no testid (role=dialog rung, hint `compare-versions-dialog`).
+
+## Compare versions - header Save, blank guard, discard (ELITEA-4966, verified DEV 2026-12-08)
+- Header Saves: `compare-header-save-left` (base) / `-right` (v2), disabled until that side is dirty; Saving updates only its version, toast `Version "v2" has been updated.` (`toast-message`), Save disabled again ~2s later. Skill steps use `compare-header-save-*` too (Instructions + Files steps share dirty state).
+- Instructions editors in compare dialog: `[contenteditable="true"]` x2 (no testid; order base, v2); type via click + `ControlOrMeta+End` + `keyboard.insert_text`. Files text: `<textarea data-testid=skill-compare-file-field>` under `skill-compare-file-text-{side}` (editable). With identical versions Files step says `No differences in files` and Only changed ON lists nothing - uncheck switch.
+- Blank Instructions -> Save disabled; tooltip `Instructions cannot be empty.` on hover of the Save's wrapper span (hover the button itself does not work), `[role=tooltip]`.
+- `compare-select-versions` with dirty edits -> modal `Discard unsaved changes?` buttons `Keep editing` / `Discard and continue` (no testids); discard returns to selection phase, re-Compare shows saved texts. Escape closes the compare dialog.
+- Read back: `detail.pick_version_option("v2")` after reload; `skill-instructions-pane` text; Files tab + `skill-file-row-{path}` + `skill-file-editor`.
+
