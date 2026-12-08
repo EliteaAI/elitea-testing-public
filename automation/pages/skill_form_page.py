@@ -12,7 +12,7 @@ import yaml
 from playwright.sync_api import Page
 
 from .base_page import BasePage
-from .locator_descriptor import LocatorDescriptor
+from .locator_descriptor import LocatorDescriptor, ScopedLocator
 from utils.actions import action
 
 
@@ -59,6 +59,51 @@ class SkillFormPage(BasePage):
     instructions_preview_content = LocatorDescriptor(
         testid="skill-instructions-preview-content",
         description="Instructions Preview-mode rendered Markdown container (ELITEA-2432)"
+    )
+
+    # ELITEA-4745: the Preview container testid differs between the create form and a saved skill
+    # (instructions_preview_content above matches neither on STAGE2; left untouched - shared by merged callers).
+    instructions_preview_create = LocatorDescriptor(
+        testid="create-skill-instructions-preview",
+        description="Instructions Preview container on the unsaved create form"
+    )
+
+    instructions_preview_saved = LocatorDescriptor(
+        testid="skill-instructions-preview",
+        description="Instructions Preview container on a saved skill"
+    )
+
+    instructions_char_counter = LocatorDescriptor(
+        xpath="//*[text()[contains(., 'characters left')]]",
+        suggested_testid="skill-instructions-char-counter-text",
+        description="Instructions 'N characters left' counter (CreateSkillForm.jsx bodySmall Typography, no testid; "
+        "rungs 1-4 failed: bare text element without role/label, only MUI css-* classes)"
+    )
+
+    # react-markdown output under the Preview container: permanent css rung, resolve with .within(container)
+    preview_h1 = ScopedLocator(
+        css="h1", suggested_testid="skill-instructions-preview-h1",
+        description="Rendered h1 (react-markdown output under the preview testid)",
+    )
+    preview_h2 = ScopedLocator(
+        css="h2", suggested_testid="skill-instructions-preview-h2",
+        description="Rendered h2 (react-markdown output under the preview testid)",
+    )
+    preview_ordered_item = ScopedLocator(
+        css="ol > li", suggested_testid="skill-instructions-preview-ordered-item",
+        description="Rendered numbered list item (react-markdown output)",
+    )
+    preview_bullet_item = ScopedLocator(
+        css="ul > li", suggested_testid="skill-instructions-preview-bullet-item",
+        description="Rendered bullet list item (react-markdown output)",
+    )
+    preview_bold = ScopedLocator(
+        css="strong", suggested_testid="skill-instructions-preview-bold",
+        description="Rendered bold text (react-markdown output)",
+    )
+    preview_inline_code = ScopedLocator(
+        css="code", suggested_testid="skill-instructions-preview-inline-code",
+        description="Rendered inline code (react-markdown output)",
     )
 
     save_button = LocatorDescriptor(

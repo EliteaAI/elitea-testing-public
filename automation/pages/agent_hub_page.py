@@ -32,6 +32,9 @@ from utils.actions import action
 from .base_page import BasePage
 from .locator_descriptor import LocatorDescriptor
 
+#: Budget for the empty-state title to render after the category chip is selected.
+_EMPTY_SETTLE_TIMEOUT = 5000
+
 logger = logging.getLogger("elitea.pages.agent_hub")
 
 _CATEGORY_SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -61,8 +64,36 @@ class AgentHubPage(BasePage):
     """
 
     page_heading = LocatorDescriptor(
-        testid="catalog-page-heading",
-        description="'Welcome to ELITEA Catalog!' heading (EliteaCatalog.jsx).",
+        testid="agents-page-header",
+        description="'Agents' page header of the Explore > Agents page (replaced the 'Welcome to ELITEA Catalog!' heading).",
+    )
+
+    sidebar_explore_button = LocatorDescriptor(
+        testid="sidebar-explore",
+        description="Sidebar 'Explore' trigger; opens sidebar-explore-menu on hover.",
+    )
+
+    sidebar_explore_agents_item = LocatorDescriptor(
+        testid="sidebar-explore-agents",
+        description="'Agents' entry of the Explore menu (links to /agents/all).",
+    )
+
+    discover_tab = LocatorDescriptor(
+        testid="agents-mode-discover",
+        description="'Discover' toggle next to 'Yours' on the Agents page (/agents/discover).",
+    )
+
+    mode_project_tab = LocatorDescriptor(
+        testid="agents-mode-project",
+        description="'Yours' toggle next to 'Discover' on the Agents page (/agents/all).",
+    )
+
+    filters_button = LocatorDescriptor(
+        testid="agents-filters-button",
+        description=(
+            "Filter icon at the right end of the 'Search agents' bar; toggles the right-hand category rail "
+            "(aria-label 'Show filters' / 'Hide filters')."
+        ),
     )
 
     search_input = LocatorDescriptor(
@@ -323,20 +354,98 @@ class AgentHubPage(BasePage):
     def __init__(self, page: Page):
         super().__init__(page)
 
-    @action("Navigate to Catalog")
-    def navigate(self):
-        """Navigate to the Catalog page and wait for it to be ready."""
-        super().navigate("/elitea-catalog")
-        self.wait_for_page_load()
-        self.expect_agents_tab_active()
+    @action("Navigate to Agents Discover (Explore > Agents > Discover)")
+    def navigate(self, timeout: int = 15000):
+        """Open Agents Discover via the sidebar Explore menu, then the Discover tab.
+
+        STAGE2 intermittently serves a route error (e.g. "Unable to preload CSS ...EditorPanel-*.css") or
+        never renders the Discover tab after the Explore click. Each attempt is a full reload of the app
+        root followed by the menu hover+click; if the Discover tab does not appear, the page state is
+        saved as a diagnostic screenshot and the whole sequence is retried once on a fresh load.
+        """
+        last_error: Exception | None = None
+        for attempt in (1, 2):
+            try:
+                self._open_discover_once(timeout)
+                return
+            except Exception as exc:  # noqa: BLE001 - re-raised after the final attempt
+                last_error = exc
+                logger.warning("Agents Discover navigation attempt %d failed: %s", attempt, str(exc)[:200])
+                try:
+                    self.page.screenshot(path=f"screenshots/agent_hub_navigate_attempt{attempt}.png")
+                    logger.warning(
+                        "Page state at failure: url=%s body=%r",
+                        self.page.url,
+                        self.page.inner_text("body", timeout=2000)[:300],
+                    )
+                except Exception:  # noqa: BLE001 - diagnostics must never mask the real failure
+                    pass
+        raise last_error  # type: ignore[misc]
+
+    def _open_discover_once(self, timeout: int):
+        super().navigate("/")
+        self.dismiss_banner_if_present()  # platform banner intercepts the hover otherwise
+        self.sidebar_explore_button.wait_for(state="visible", timeout=timeout)
+        # The hover menu is occasionally dismissed before the click lands; retry the hover+click once.
+        for menu_attempt in (1, 2):
+            self.sidebar_explore_button.hover()
+            self.sidebar_explore_agents_item.wait_for(state="visible", timeout=timeout)
+            # A MUI alert toast can sit over the menu and intercept pointer events (mui-patterns: overlay).
+            self.sidebar_explore_agents_item.click(force=True)
+            try:
+                self.discover_tab.wait_for(state="visible", timeout=timeout // 2)
+                break
+            except Exception:
+                if menu_attempt == 2:
+                    raise
+        self.discover_tab.click()
+        self.wait_for_page_load(timeout=timeout)
+
+    @action("Open the filter rail via the search-bar filter icon")
+    def open_filter_rail(self, timeout: int = 10000):
+        """Click the filter icon unless the rail is already open ('Hide filters' state)."""
+        self.filters_button.wait_for(state="visible", timeout=timeout)
+        if self.filters_button.get_attribute("aria-label") == "Show filters":
+            self.filters_button.click()
+        self.get_visible_category_filter_chips().first.wait_for(state="visible", timeout=timeout)
+
+    def expect_discover_tab_active(self, timeout: int = 10000):
+        """Assert the Discover toggle is the pressed one (``aria-pressed="true"``)."""
+        expect(self.discover_tab).to_have_attribute("aria-pressed", "true", timeout=timeout)
+
+    @action("Find a category chip that yields the empty state")
+    def find_empty_category(self, labels, timeout: int = 10000) -> str | None:
+        """Click each category chip in turn; return the label of the first that renders the
+        'No agents found' empty state (chip left SELECTED), or None (all chips left unselected)."""
+        for label in labels:
+            chip = self.get_category_filter_chip(label)
+            if chip.count() == 0:
+                continue
+            # Stale unfiltered cards stay in the DOM until the filter applies, so never judge from
+            # the cards: wait for the chip to be selected, then give the empty title a web-first
+            # window to appear (it renders only once the filtered result is empty).
+            self.click_category_filter_chip(label, timeout=timeout)
+            expect(self.get_category_filter_chip(label)).to_have_attribute("data-selected", "true", timeout=timeout)
+            try:
+                expect(self.no_results_title).to_be_visible(timeout=_EMPTY_SETTLE_TIMEOUT)
+                return label
+            except AssertionError:
+                pass  # this category has agents -- toggle it off and try the next chip
+            self.click_category_filter_chip(label, timeout=timeout)  # toggle off
+            expect(self.get_category_filter_chip(label)).not_to_have_attribute(
+                "data-selected", "true", timeout=timeout
+            )
+            self.wait_for_any_agent_card(timeout=timeout)
+        return None
 
     def expect_agents_tab_active(self, timeout: int = 10000):
         """Assert the Catalog opened on the Agents tab (``aria-selected="true"``), not Skills (#2899)."""
         expect(self.agents_tab).to_have_attribute("aria-selected", "true", timeout=timeout)
 
     def wait_for_page_load(self, timeout: int = 15000):
-        """Wait for the Catalog heading to become visible."""
+        """Wait for the Agents page header and the Discover search bar."""
         self.page_heading.wait_for(state="visible", timeout=timeout)
+        self.search_input.wait_for(state="visible", timeout=timeout)
         logger.info("Catalog page loaded")
 
     def is_category_section_visible(self, category_slug: str, timeout: int = 10000) -> bool:
@@ -561,8 +670,7 @@ class AgentHubPage(BasePage):
             )
 
         with self.page.expect_response(_is_categories_response, timeout=response_timeout) as response_info:
-            super().navigate("/elitea-catalog")
-        self.wait_for_page_load(timeout=timeout)
+            self.navigate(timeout=timeout)
         return [category["name"] for category in response_info.value.json().get("categories", [])]
 
     def get_visible_category_heading_texts(self) -> list[str]:
@@ -718,7 +826,9 @@ class AgentHubPage(BasePage):
     # --- Like/unlike (ELITEA-2354) ---
 
     @action("Navigate to Catalog and capture the initial applications snapshot")
-    def navigate_and_capture_applications(self, timeout: int = 15000) -> list[dict]:
+    def navigate_and_capture_applications(
+        self, timeout: int = 15000, *, response_timeout: int = CATALOG_RESPONSE_TIMEOUT
+    ) -> list[dict]:
         """Navigate to the Catalog page (same target as :meth:`navigate`) and
         additionally capture the initial bulk "all applications" response body
         (``GET /public_applications/prompt_lib/...`` — source:
@@ -742,9 +852,8 @@ class AgentHubPage(BasePage):
                 and "my_liked" not in response.url
             )
 
-        with self.page.expect_response(_is_all_applications_response, timeout=timeout) as response_info:
-            super().navigate("/elitea-catalog")
-        self.wait_for_page_load(timeout=timeout)
+        with self.page.expect_response(_is_all_applications_response, timeout=response_timeout) as response_info:
+            self.navigate(timeout=timeout)
         return response_info.value.json().get("rows", [])
 
     @staticmethod

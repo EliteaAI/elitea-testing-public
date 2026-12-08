@@ -492,6 +492,74 @@ class SkillDetailPage(SkillFormPage):
         ':not([data-testid^="version-option-set-default-"])'
     )
 
+    # ELITEA-4746: unsaved-changes handles (mirror AgentDetailPage; STAGE2 serves no testid for Cancel/Discard).
+    discard_button = LocatorDescriptor(
+        role="button",
+        name="Discard",
+        exact=True,
+        suggested_testid="skill-discard-button",
+        description='Tab-bar "Discard" changes button (no testid on STAGE2; unique on the saved-skill page)',
+    )
+    unsaved_modal = LocatorDescriptor(
+        role="dialog",
+        suggested_testid="unsaved-modal",
+        description="Unsaved-changes warning dialog (only dialog open when a VERSION switch is attempted dirty)",
+    )
+    unsaved_modal_cancel_button = LocatorDescriptor(
+        role="button",
+        name="Cancel",
+        exact=True,
+        suggested_testid="unsaved-modal-cancel-button",
+        description='Unsaved-changes warning - "Cancel" (stay) button; unique while the modal aria-hides the page',
+    )
+    unsaved_modal_leave_button = LocatorDescriptor(
+        testid="alert-dialog-confirm-button",
+        description='Unsaved-changes warning - "Leave" confirm button (shared AlertDialog)',
+    )
+
+    # ELITEA-4747: Discard confirmation dialog (shared unsaved_modal dialog field; Cancel reuses
+    # unsaved_modal_cancel_button) + delete-version flow.
+    discard_confirm_button = ScopedLocator(
+        role="button",
+        name="Discard",
+        exact=True,
+        suggested_testid="discard-confirm-button",
+        description='"Discard" confirm button inside the discard dialog (no testid on STAGE2); scoped to the dialog',
+    )
+    delete_version_menuitem = LocatorDescriptor(
+        testid="delete-version-menuitem",
+        description="VERSION-group Delete item in the skill controls overflow menu",
+    )
+    delete_version_confirm_button = LocatorDescriptor(
+        testid="delete-confirm-button",
+        description="Confirm button of the delete-version confirmation dialog",
+    )
+
+    @action("Delete the open skill version via the menu")
+    def delete_open_version_via_menu(self, timeout: int = 10000):
+        """Overflow menu -> VERSION Delete -> confirm; waits for the confirm dialog to close."""
+        self.controls_menu_button.evaluate("el => el.click()")
+        self.delete_version_menuitem.click()
+        self.delete_version_confirm_button.click()
+        self.delete_version_confirm_button.wait_for(state="hidden", timeout=timeout)
+
+    def append_instructions(self, text: str):
+        """Append raw text after the existing Instructions (editor must be open): one atomic insert_text."""
+        self.instructions_editor_content.click()
+        self.instructions_editor_content.press("ControlOrMeta+End")
+        self.page.keyboard.insert_text(text)
+
+    def read_instructions_editor_text(self) -> str:
+        """Raw editor text WITHOUT switching modes; CodeMirror renders empty lines doubled, so reduce by one."""
+        return re.sub(r"\n(\n+)", r"\1", self.instructions_editor_content.inner_text())
+
+    def pick_version_option(self, version_name: str, timeout: int = 10000):
+        """Open the VERSION dropdown and click an option WITHOUT waiting for the switch (a dirty form raises a warning)."""
+        self.version_selector.click()
+        option = self.page.locator(self.VERSION_OPTION.format(version_name))
+        option.wait_for(state="visible", timeout=timeout)
+        option.click()
+
     def __init__(self, page: Page):
         super().__init__(page)
 

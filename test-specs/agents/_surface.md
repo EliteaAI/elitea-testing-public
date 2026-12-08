@@ -841,3 +841,27 @@ Every disposable-agent fixture in this area uses `reasoning_effort: "none"` and 
 - Create form: `Cancel` button (role+name, no testid) -> dialog "Are you sure you want to discard changes?" with `Cancel`/`Discard` (no testids). `discard-button` absent on create.
 
 **Resolved/added during ELITEA-4863 implementation:** the Agents list `+` is `agents-add-button` -> `agents-add-new` (the old `sidebar-create-button` no longer exists on DEV); added `AgentsListPage.open_new_agent_form_via_add_menu()`. Limit APIs read via `page.request` (cookie auth). Create-form discard dialog `role=dialog` has no accessible name; the confirm button `role=button name=Discard` is the handle. Local env lacked `APP_PREFIX`/`.env.test`, run with `APP_PREFIX=/app`.
+
+## Instructions Edit/Preview default mode (ELITEA-4741 run, 2026-12-07, STAGE2)
+- Toggle testids `markdown-edit-mode-toggle` / `markdown-preview-mode-toggle` carry `aria-pressed`; `agent-instructions-input` exists only in Edit, `agent-instructions-preview` only in Preview.
+- Defaults: `/agents/create` AND the in-chat "+ Create New Agent" canvas open in Edit; after Save (and after reload / return) Preview.
+- CodeMirror auto-continues lists on Enter: type markdown with `keyboard.insert_text`, never `press_sequentially`.
+- Preview render: fenced code = `pre` (no `code`), table has an extra "Download as xlsx" control, links are `target=_blank`.
+- STAGE2 `platform-banner-center` dialog intercepts clicks: dismiss `platform-banner-close` first.
+
+**Adjusted ELITEA-2356..2360 (issue #3195):** the Catalog is reached via Explore > Agents > Discover (`/agents/discover`); copy-link URL is `<app>/agents/discover?agentId={id}`. Supersedes the `/elitea-catalog` paths above.
+
+## Unsaved-changes guard / Preview-Edit draft (ELITEA-4742 run, 2026-12-07, STAGE2)
+- `UnsavedModal.jsx` (release/2.0.9) = route blocker (`useBlocker`) + `beforeunload`. Modal: title "Warning", text "There are unsaved changes. Are you sure you want to leave?", buttons Close/Cancel/Leave. Only `alert-dialog-confirm-button` (Leave) has a testid; Cancel = role button.
+- Preview<->Edit toggling keeps the Formik draft, fires no mutation, Save/Discard stay enabled.
+- F5 with a draft -> native `beforeunload` dialog (Playwright `page.reload()` hangs unless a dialog handler is registered).
+- VERSION switch with dirty draft: warning shows, but editor draft is already wiped and Cancel does not restore it (#3198).
+- Save As Version creates AND switches to the new version; reselect `base` via trigger + `version-option-base`.
+- CodeMirror list auto-continuation: append after a list line continues the list; put a blank line before an appended heading.
+
+**Added during ELITEA-4742 implementation (implementer):** `AgentDetailPage.unsaved_modal` (role=dialog), `unsaved_modal_cancel_button` (role=button "Cancel", hint `unsaved-modal-cancel-button`), `unsaved_modal_leave_button` (`alert-dialog-confirm-button`), `pick_version_option(name)` (opens VERSION dropdown + clicks, no reload). `AgentFormPage.append_instructions(text)`. Preview `h2`/`li` ScopedLocators resolve ALL headings: use list `to_contain_text([...])`, not single-element. Reload dirty: register `page.on("dialog")` then `page.evaluate("location.reload()")`; `expect.poll` is not available in this Playwright version. Spec is RED by design on #3198 (step 7).
+
+## Discard modal + Save As Version + Delete version with Instructions editor (ELITEA-4743 run, 2026-12-07, STAGE2)
+- Discard flow: `discard-button` -> `discard-confirm-modal` ("Are you sure you want to discard changes?") with Cancel (no testid; role=button name=Cancel inside the modal) and `discard-confirm-button`. Cancel keeps the draft and Save/Discard enabled; confirm reverts to saved text and keeps the INSTRUCTIONS section in Edit mode (aria-pressed true).
+- After Save As Version the section stays in the current mode; after a later version switch it may be in Preview - always set mode explicitly.
+- Delete version: `agent-actions-menu-button` -> `delete-version-menuitem` -> `delete-confirm-button` / `delete-confirm-cancel-button`; DELETE `v2/elitea_core/version/prompt_lib/{project}/{agent}/{version}`.

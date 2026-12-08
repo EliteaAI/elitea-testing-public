@@ -1,0 +1,3 @@
+{"run":1,"env":"STAGE2","specs":4,"passed":1,"failed":4,"failure_cause":"#3197 CSP console assertion only"}
+{"run":2,"env":"STAGE2","specs":4,"passed":1,"failed":4,"failure_cause":"#3197 CSP console assertion only"}
+{"run":3,"env":"STAGE2","specs":4,"passed":1,"failed":4,"failure_cause":"#3197 CSP console assertion only"}
