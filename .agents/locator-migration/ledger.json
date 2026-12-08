@@ -763,6 +763,18 @@
       "updated": "2026-11-27",
       "history": []
     },
+    "pages/chat_page.py::ChatPage.TOOL_OUTPUT_TEXT": {
+      "file": "pages/chat_page.py",
+      "line": 8205,
+      "kind": "xpath",
+      "selector": ".//*[contains(normalize-space(text()), '{}')]",
+      "suggested_testid": "chat-tool-output-panel-text-{}",
+      "description": "Element whose own text contains {} in the right-hand tool-output panel opened by a tool chip. The panel container carries no testid on DEV, so it is resolved by its text from the page.",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
     "pages/chat_page.py::ChatPage.USER_MESSAGE_AVATAR": {
       "file": "pages/chat_page.py",
       "line": 1665,
@@ -2368,10 +2380,10 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1662,
-    "declared_testid": 1468,
-    "declared_non_testid": 194,
-    "non_testid_with_hint": 173,
+    "declared_total": 1664,
+    "declared_testid": 1469,
+    "declared_non_testid": 195,
+    "non_testid_with_hint": 174,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 58,
@@ -2379,10 +2391,10 @@
       "label": 2,
       "locator": 1,
       "role": 70,
-      "testid": 1468,
-      "xpath": 43
+      "testid": 1469,
+      "xpath": 44
     },
-    "locator_debt": 0.1167,
+    "locator_debt": 0.1172,
     "unmanaged_handles": 309
   }
 }
