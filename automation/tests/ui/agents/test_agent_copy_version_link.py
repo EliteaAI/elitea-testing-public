@@ -104,6 +104,9 @@ def _copy_link_via_menuitem(page, detail_page: AgentDetailPage, menuitem, timeou
     ``grant_permissions`` was skipped; polling this way still relies on the
     granted permission but never blocks on an interactive prompt.
     """
+    # A previous copy's toast may still be on screen; wait for it to go away so
+    # the toast we wait on below is unambiguously THIS copy's (strict mode).
+    detail_page.toast_message.wait_for(state="hidden", timeout=timeout)
     page.evaluate("() => navigator.clipboard.writeText('')")
     menuitem.click()
     detail_page.toast_message.wait_for(state="visible", timeout=timeout)
