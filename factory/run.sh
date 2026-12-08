@@ -71,15 +71,29 @@ TRACKING_REPO="${TRACKING_REPO#/}"; TRACKING_REPO="${TRACKING_REPO%.git}"
 # for every session this process starts — loops are separate processes, so
 # another loop's env is untouched. Unknown env or empty secret = refuse to
 # dispatch: a session against the wrong (or no) env burns attempts on every card.
+# TARGET_EXPORTS=0 (loop env): take only the target's facts + per-loop
+# overrides — no test-env exports, no secret check (verify: its kit reads the
+# env's own <NAME>_<ENV> keys, which setup checks per VERIFY_ENVS).
 if [ -n "${TARGET_ENV:-}" ]; then
   # shellcheck source=target.sh
   . "$FACTORY/target.sh"
-  factory_target "$TARGET_ENV" \
-    || { echo "[$LOOP] FATAL: target env \"$TARGET_ENV\" not usable (see above) — refusing to dispatch" >&2; exit 2; }
-  echo "[$LOOP] target env: $FACTORY_TARGET_ENV ($FACTORY_TARGET_APP_URL, project $ELITEA_PROJECT_ID, UI ref $FACTORY_TARGET_UI_REF)"
+  if [ "${TARGET_EXPORTS:-1}" = "0" ]; then
+    factory_target_facts "$TARGET_ENV" \
+      || { echo "[$LOOP] FATAL: target env \"$TARGET_ENV\" unknown (see above) — refusing to dispatch" >&2; exit 2; }
+    echo "[$LOOP] target env: $FACTORY_TARGET_ENV ($FACTORY_TARGET_APP_URL) — facts only"
+  else
+    factory_target "$TARGET_ENV" \
+      || { echo "[$LOOP] FATAL: target env \"$TARGET_ENV\" not usable (see above) — refusing to dispatch" >&2; exit 2; }
+    echo "[$LOOP] target env: $FACTORY_TARGET_ENV ($FACTORY_TARGET_APP_URL, project $ELITEA_PROJECT_ID, UI ref $FACTORY_TARGET_UI_REF)"
+  fi
+  # Per-loop overrides from the target file (TARGET_<LOOP>_<VAR>): e.g. the
+  # verify loop's trigger column and queue labels differ per env.
+  factory_target_loop "$LOOP"
 fi
 # Loop prompts may name the target with {{TARGET_ENV}}, {{TARGET_URL}},
-# {{TARGET_APP_URL}}, {{TARGET_UI_REF}}, {{TARGET_BUG_ENV}} — filled in here,
+# {{TARGET_APP_URL}}, {{TARGET_UI_REF}}, {{TARGET_BUG_ENV}} (+ the loop's own
+# {{STATUS_READY}} / {{ENV_RULE}} / {{ESCALATE_LABEL}}, which a target may
+# override) — filled in here,
 # so a prompt never hardcodes an env. A loop without TARGET_ENV leaves them as is.
 loop_prompt() {
   local t; t="$(cat "$FACTORY/loops/$LOOP.md")"
@@ -89,6 +103,9 @@ loop_prompt() {
     t="${t//\{\{TARGET_APP_URL\}\}/$FACTORY_TARGET_APP_URL}"
     t="${t//\{\{TARGET_UI_REF\}\}/$FACTORY_TARGET_UI_REF}"
     t="${t//\{\{TARGET_BUG_ENV\}\}/$FACTORY_TARGET_BUG_ENV}"
+    t="${t//\{\{STATUS_READY\}\}/${STATUS_READY:-}}"
+    t="${t//\{\{ENV_RULE\}\}/${ENV_RULE:-}}"
+    t="${t//\{\{ESCALATE_LABEL\}\}/${ESCALATE_LABEL:-}}"
   fi
   printf '%s' "$t"
 }
@@ -399,7 +416,7 @@ escalate() {
   if [ -n "${ESCALATE_LABEL:-}" ]; then
     local retry_how="remove the label to retry"
     [ -n "${QUEUE_LABEL:-}" ] && retry_how="add \`$QUEUE_LABEL\` again to retry"
-    [ -n "${QUEUE_EXCLUDE_PREFIX:-}" ] && retry_how="remove \`$ESCALATE_LABEL\` to retry"
+    [ -n "${QUEUE_EXCLUDE_PREFIX:-}${QUEUE_EXCLUDE_LABELS:-}" ] && retry_how="remove \`$ESCALATE_LABEL\` to retry"
     if park_label "$1"; then
       gh issue comment "$1" -R "$TRACKING_REPO" \
         -b "🚫 **Factory** ($AGENT): $MAX_ATTEMPTS sessions ended without a published result (interrupted: crash, restart, network or model-gateway error). Labelled \`$ESCALATE_LABEL\` — a human should look, then $retry_how." \
@@ -448,8 +465,13 @@ in_retry_wait()   { [ "$(cat "$STATE/retry-after-$LOOP-$1" 2>/dev/null || echo 0
 #                              separated markers that never dequeue: verify's
 #                              ai-verify:by-loop). Any other p: label — a
 #                              verdict, a stop, an opt-out — takes it out.
+#   QUEUE_EXCLUDE_LABELS="a b" queued while the issue carries NONE of these exact
+#                              labels — for a queue whose done-marker is not a
+#                              prefix family (verify on STAGE2: the bug already
+#                              carries its DEV verdict, ai-verify-env:STAGE2
+#                              decides). Combinable with QUEUE_EXCLUDE_PREFIX.
 # → 0 open + queued, 1 not (closed or dequeued), 2 unreadable.
-label_queued() { [ -n "${QUEUE_LABEL:-}${QUEUE_EXCLUDE_PREFIX:-}" ]; }
+label_queued() { [ -n "${QUEUE_LABEL:-}${QUEUE_EXCLUDE_PREFIX:-}${QUEUE_EXCLUDE_LABELS:-}" ]; }
 has_queue_label() {
   local l lbl ms
   # line 1: milestone title ("" = none) — may contain spaces, so it gets its
@@ -465,6 +487,8 @@ has_queue_label() {
     return 1
   fi
   for lbl in ${l#* }; do
+    case " ${QUEUE_EXCLUDE_LABELS:-} " in *" $lbl "*) return 1 ;; esac
+    [ -n "${QUEUE_EXCLUDE_PREFIX:-}" ] || continue
     case "$lbl" in
       "$QUEUE_EXCLUDE_PREFIX"*)
         case " ${QUEUE_MARKER_LABELS:-} " in *" $lbl "*) ;; *) return 1 ;; esac ;;
