@@ -2005,6 +2005,66 @@
       "updated": "2026-12-07",
       "history": []
     },
+    "pages/skill_detail_page.py::SkillDetailPage.exit_fullscreen_button": {
+      "file": "pages/skill_detail_page.py",
+      "line": 618,
+      "kind": "role",
+      "selector": "button[name='Exit fullscreen mode']",
+      "suggested_testid": "skill-test-panel-exit-fullscreen-button",
+      "description": "Test column Exit fullscreen button (no testid on DEV; unique on the page)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.fullscreen_button": {
+      "file": "pages/skill_detail_page.py",
+      "line": 611,
+      "kind": "role",
+      "selector": "button[name='Fullscreen mode']",
+      "suggested_testid": "skill-test-panel-fullscreen-button",
+      "description": "Test column Fullscreen button (no testid on DEV; unique on the page)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.general_section": {
+      "file": "pages/skill_detail_page.py",
+      "line": 583,
+      "kind": "role",
+      "selector": "button[name='General']",
+      "suggested_testid": "skill-general-section",
+      "description": "General accordion header button (rendered uppercase by CSS; no testid, aria-expanded carries the state)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.information_header": {
+      "file": "pages/skill_detail_page.py",
+      "line": 575,
+      "kind": "role",
+      "selector": "button[name='Information']",
+      "suggested_testid": "skill-information-header",
+      "description": "Information accordion header button (aria-expanded carries the state; the section testid sits on the wrapper, not the button)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.instructions_line_numbers": {
+      "file": "pages/skill_detail_page.py",
+      "line": 561,
+      "kind": "css",
+      "selector": ".cm-lineNumbers",
+      "suggested_testid": "skill-instructions-editor-line-numbers",
+      "description": "CodeMirror line-number gutter inside the editor wrapper (third-party internal, terminal css rung - testing.md exception)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
+      "history": []
+    },
     "pages/skill_detail_page.py::SkillDetailPage.model_settings_max_tokens_custom_radio": {
       "file": "pages/skill_detail_page.py",
       "line": 171,
@@ -2087,6 +2147,18 @@
       "state": "raw",
       "added": "2026-11-11",
       "updated": "2026-11-11",
+      "history": []
+    },
+    "pages/skill_detail_page.py::SkillDetailPage.run_settings_header": {
+      "file": "pages/skill_detail_page.py",
+      "line": 567,
+      "kind": "role",
+      "selector": "button[name='Run settings']",
+      "suggested_testid": "skill-run-settings-header",
+      "description": "Run settings accordion header button (aria-expanded carries the state; the section testid sits on the wrapper, not the button)",
+      "state": "raw",
+      "added": "2026-12-08",
+      "updated": "2026-12-08",
       "history": []
     },
     "pages/skill_detail_page.py::SkillDetailPage.unsaved_modal": {
@@ -2404,21 +2476,21 @@
   },
   "last_sync": "2026-12-08",
   "metric": {
-    "declared_total": 1669,
-    "declared_testid": 1472,
-    "declared_non_testid": 197,
-    "non_testid_with_hint": 176,
+    "declared_total": 1682,
+    "declared_testid": 1479,
+    "declared_non_testid": 203,
+    "non_testid_with_hint": 182,
     "non_testid_without_hint": 21,
     "by_kind": {
-      "css": 60,
+      "css": 61,
       "fallback": 20,
       "label": 2,
       "locator": 1,
-      "role": 70,
-      "testid": 1472,
+      "role": 75,
+      "testid": 1479,
       "xpath": 44
     },
-    "locator_debt": 0.118,
+    "locator_debt": 0.1207,
     "unmanaged_handles": 309
   }
 }

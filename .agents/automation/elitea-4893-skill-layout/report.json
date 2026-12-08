@@ -1,0 +1,33 @@
+{
+ "batch": "elitea-4893-skill-layout",
+ "base": "main",
+ "cases": [
+  {
+   "id": "ELITEA-4893",
+   "outcome": "automated",
+   "spec": "automation/tests/ui/skills/test_skill_page_layout.py",
+   "review": "APPROVED (round 2: E501 formatting fix 5f30950e)",
+   "afs": "test-specs/skills/lcritical_skill-page-settings-layout-instructions-code-copy-and-test-column_ELITEA-4893.md"
+  }
+ ],
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "seconds": [
+   27.3,
+   28.2,
+   26.6
+  ],
+  "failures": []
+ },
+ "note": "workflow reporter/triage dispatches failed (haiku model not permitted); lead classified: R2 cap was formatting+handle-name fixes by implementer, resolved after static review.",
+ "pr_unit": "trunk",
+ "integration_branch": "tests/batch-elitea-4893-skill-layout",
+ "totals": {
+  "automated": 1
+ },
+ "quality_flags": [],
+ "quota_halted": false,
+ "expected_red": [],
+ "parked": []
+}
