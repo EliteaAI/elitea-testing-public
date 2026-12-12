@@ -1,0 +1,1 @@
+WARNING  elitea.tests.skills:test_skill_save_as_version_discard.py:184 Console errors observed: ['Failed to load resource: the server responded with a status of 404 ()']

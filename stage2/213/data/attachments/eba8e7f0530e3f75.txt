@@ -1,0 +1,5 @@
+
+🍪 Using fresh cookies from browser context: 4 cookies
+🔗 CredentialAPI: base_url=https://stage2.elitea.ai/api/v2 project_id=99
+📊 Raw API response: {'total': 1, 'items': [{'id': 211, 'uuid': '2b86d197-2fc1-4a84-ac30-8d2aa8d2c5c0', 'project_id': 99, 'elitea_title': 'autotest_jira_1796968158', 'label': 'AutoTest Jira 1796968158', 'type': 'jira', 'section': 'credentials', 'data': {'api_key': '{{secret.163bbb495df84faa866a4aaba95706ec}}', 'hosting': 'Auto', 'base_url': 'https://epamelitea.atlassian.net', 'username': 'aliaksei_breilian@epam.com'}, 'meta': {}, 'shared': False, 'status_ok': False, 'status_logs': None, 'source': 'user', 'author_id': 144, 'created_at': '2026-12-11T05:49:35.396502', 'updated_at': None, 'is_pinned': False, 'folder_id': None, 'folder_name': None, 'options': {}}], 'offset': 0, 'limit': 20}
+✅ API returned 1 credentials total

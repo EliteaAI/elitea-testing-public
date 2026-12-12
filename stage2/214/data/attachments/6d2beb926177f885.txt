@@ -1,0 +1,9 @@
+WARNING  elitea.api_auth:api_auth.py:202 Could not find login form in HTML
+ERROR    elitea.api_auth:api_auth.py:111 Login failed - still on auth page: https://ai-auth.elitea.ai/auth/realms/stage2/protocol/openid-connect/auth
+ERROR    elitea.api_auth:api_auth.py:112 Response status: 502
+ERROR    elitea.api_auth:api_auth.py:129 API login failed
+Traceback (most recent call last):
+  File "/home/runner/work/elitea-testing-public/elitea-testing-public/automation/api_auth.py", line 113, in login
+    raise RuntimeError(f"Login failed: {resp.status_code} {resp.url}")
+RuntimeError: Login failed: 502 https://ai-auth.elitea.ai/auth/realms/stage2/protocol/openid-connect/auth
+ERROR    elitea.automation.fixtures.session:session_fixtures.py:108 API authentication failed: Login failed: Login failed: 502 https://ai-auth.elitea.ai/auth/realms/stage2/protocol/openid-connect/auth
