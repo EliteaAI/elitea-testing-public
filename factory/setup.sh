@@ -147,11 +147,19 @@ for f in "$FACTORY"/loops/*.env; do
   case "$name" in EXAMPLE-*) continue ;; esac
   # one line of facts per loop, resolved the way run.sh resolves them
   # (\037 delimiter: a whitespace IFS would collapse EMPTY fields and shift them)
-  facts="$( . "$f"; printf '%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s' \
+  # TARGET_ENV: apply the target's TARGET_<LOOP>_* overrides the way run.sh does
+  # (trigger column, queue labels per env) — facts only, no secrets needed.
+  facts="$( . "$f"
+            if [ -n "${TARGET_ENV:-}" ] && [ -f "$FACTORY/targets/$(printf '%s' "$TARGET_ENV" | tr '[:lower:]' '[:upper:]').env" ]; then
+              . "$FACTORY/targets/$(printf '%s' "$TARGET_ENV" | tr '[:lower:]' '[:upper:]').env"
+              . "$FACTORY/target.sh"; FACTORY_TARGET_ENV="$TARGET_ENV" factory_target_loop "$name" >/dev/null
+            fi
+            printf '%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s\037%s' \
             "${TRACKING_REPO:-}" "${PROJECT_OWNER:-}" "${PROJECT_NUMBER:-}" \
             "${STATUS_READY:-}" "${ESCALATE_LABEL:-}" "${WORKDIR:-}|${REQUIRES:-}" "${QUEUE_LABEL:-}" \
-            "${QUEUE_EXCLUDE_PREFIX:-}" "${QUEUE_MARKER_LABELS:-}" "${LOOP_MARKER_LABEL:-}" "${QUERY:-}" "${MILESTONE:-}" )"
-  IFS=$'\037' read -r l_repo l_owner l_num l_ready l_esc l_req l_queue l_prefix l_markers l_mark l_query l_ms <<<"$facts"
+            "${QUEUE_EXCLUDE_PREFIX:-}" "${QUEUE_MARKER_LABELS:-}" "${LOOP_MARKER_LABEL:-}" "${QUERY:-}" "${MILESTONE:-}" \
+            "${QUEUE_EXCLUDE_LABELS:-}" )"
+  IFS=$'\037' read -r l_repo l_owner l_num l_ready l_esc l_req l_queue l_prefix l_markers l_mark l_query l_ms l_xlabels <<<"$facts"
   l_repo="${l_repo#/}"; l_repo="${l_repo%.git}"
   if [ "$l_owner/$l_num" != "$PROJECT_OWNER/$PROJECT_NUMBER" ]; then
     if st=$(gh project field-list "$l_num" --owner "$l_owner" --format json 2>/dev/null \
@@ -196,6 +204,17 @@ for f in "$FACTORY"/loops/*.env; do
       && pass "loop \"$name\": QUERY negates every ${l_prefix}* outcome label in $l_repo" \
       || fail "loop \"$name\": QUERY does not negate:$missing — add -label:<name> to QUERY in loops/$name.env"
   fi
+  # Exact-label queues (QUEUE_EXCLUDE_LABELS): the search must not nominate
+  # cards that already carry one, and each label must be negated in QUERY.
+  if [ -n "$l_xlabels" ]; then
+    missing=""
+    for xl in $l_xlabels; do
+      case " $l_query " in *" -label:$xl "*) ;; *) missing="$missing $xl" ;; esac
+    done
+    [ -z "$missing" ] \
+      && pass "loop \"$name\": QUERY negates every QUEUE_EXCLUDE_LABELS label" \
+      || fail "loop \"$name\": QUERY does not negate:$missing — add -label:<name> (target file or loops/$name.env)"
+  fi
   # MILESTONE: a typo (R-2.0.10 for R-2.1.0) would silently empty the queue —
   # it must name an OPEN milestone of the tracking repo.
   if [ -n "$l_ms" ]; then
@@ -208,7 +227,7 @@ for f in "$FACTORY"/loops/*.env; do
     # misses an existing label (seen live, 2026-11-23)
     gh api "repos/$l_repo/labels/$(printf '%s' "$l_esc" | jq -sRr @uri)" --jq .name 2>/dev/null | grep -qxF "$l_esc" \
       && pass "loop \"$name\": escalation label \"$l_esc\" exists in $l_repo" \
-      || fail "loop \"$name\": escalation label missing — run: gh label create '$l_esc' -R $l_repo"
+      || fail "loop \"$name\": escalation label missing — run: env -u GITHUB_TOKEN gh label create '$l_esc' -R $l_repo"
   fi
   l_dir="${l_req%%|*}"; l_paths="${l_req#*|}"
   for r in $l_paths; do
