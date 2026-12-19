@@ -1,0 +1,5 @@
+
+🍪 Using fresh cookies from browser context: 4 cookies
+🔗 CredentialAPI: base_url=https://stage2.elitea.ai/api/v2 project_id=99
+📊 Raw API response: {'total': 1, 'items': [{'id': 362, 'uuid': '677c0dbc-b400-4acf-b235-5d6e508f899f', 'project_id': 99, 'elitea_title': 'autotest_github_1797700140', 'label': 'AutoTest GitHub 1797700140', 'type': 'github', 'section': 'credentials', 'data': {'app_id': None, 'base_url': 'https://api.github.com', 'password': None, 'username': None, 'access_token': '{{secret.a3a16d3028d047f39216e212e1f50983}}', 'app_private_key': None}, 'meta': {}, 'shared': False, 'status_ok': False, 'status_logs': None, 'source': 'user', 'author_id': 144, 'created_at': '2026-12-19T17:09:10.965260', 'updated_at': None, 'is_pinned': False, 'folder_id': None, 'folder_name': None, 'options': {}}], 'offset': 0, 'limit': 20}
+✅ API returned 1 credentials total
