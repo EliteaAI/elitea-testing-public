@@ -13,8 +13,8 @@ tests the multi-select accumulation behavior: after the first chip click,
 the second chip click does NOT deselect the first — both remain selected and
 both categories' agents render together (confirmed live during this
 dispatch's exploration: `data-selected="true"` on both chips, content-list
-headings `["Business Analyst", "Elitea"]` in that order; dataset re-verified 2026-10-23: 7 agent cards total
-— 4 Business Analyst + 3 Elitea).
+headings `["Business Analyst", "Elitea"]` in that order; dataset re-verified 2026-12-23: 8 agent cards total
+— 5 Business Analyst + 3 Elitea).
 
 Each step's expected result is asserted immediately within that step's own
 `allure.step` block, not deferred to a later step — in particular Step 3's
@@ -74,6 +74,7 @@ def _is_known_1434_montserrat_font_404(msg) -> bool:
 # Business Analyst category has these agents (confirmed live during analysis and
 # re-confirmed live during this implementer dispatch).
 BUSINESS_ANALYST_AGENTS = {
+    "AB test",  # added to the category on DEV (re-verified live 2026-12-23, #3270): 5 cards
     "Elitea Feature Story Generator",
     "User Story Creator",
     "AI Platform Design Advisor",
@@ -112,6 +113,11 @@ class TestAgentHubFilterMultipleCategories:
                 agent_hub.navigate()
                 assert agent_hub.page_heading.is_visible(), "Catalog page heading should be visible"
 
+            with allure.step(
+                f"Step 2 — Click the filter icon in the search bar, then select category {FIRST_CATEGORY!r}"
+            ):
+                agent_hub.open_filter_rail(timeout=UI_ELEMENT_TIMEOUT)
+
                 for label in (
                     "Trending",
                     "My Liked",
@@ -129,7 +135,6 @@ class TestAgentHubFilterMultipleCategories:
                         f"Category filter-rail chip {label!r} should be visible"
                     )
 
-            with allure.step(f"Step 2 — Click the {FIRST_CATEGORY!r} category filter-rail chip"):
                 agent_hub.click_category_filter_chip(FIRST_CATEGORY, timeout=UI_ELEMENT_TIMEOUT)
 
                 assert agent_hub.is_category_filter_chip_selected(
@@ -137,9 +142,10 @@ class TestAgentHubFilterMultipleCategories:
                 ), f"{FIRST_CATEGORY!r} chip should be marked selected (data-selected='true') after click"
 
             with allure.step(
-                f"Step 3 — Click the {SECOND_CATEGORY!r} category filter-rail chip while "
-                f"{FIRST_CATEGORY!r} remains selected"
+                f"Step 3 — Click the filter icon in the search bar again, then select category "
+                f"{SECOND_CATEGORY!r} while {FIRST_CATEGORY!r} remains selected"
             ):
+                agent_hub.open_filter_rail(timeout=UI_ELEMENT_TIMEOUT)
                 agent_hub.click_category_filter_chip(SECOND_CATEGORY, timeout=UI_ELEMENT_TIMEOUT)
 
                 assert agent_hub.is_category_filter_chip_selected(
@@ -156,6 +162,9 @@ class TestAgentHubFilterMultipleCategories:
                 f"Step 4 — Verify both {FIRST_CATEGORY!r} and {SECOND_CATEGORY!r} category sections "
                 "are displayed, and no others"
             ):
+                # Condition wait: the sections render after the filter request resolves.
+                agent_hub.is_category_section_visible("business-analyst", timeout=UI_ELEMENT_TIMEOUT)
+                agent_hub.is_category_section_visible("elitea", timeout=UI_ELEMENT_TIMEOUT)
                 visible_headings = agent_hub.get_visible_category_heading_texts()
                 assert len(visible_headings) == 2, (
                     "Expected exactly two content-list category sections after the accumulated "
@@ -211,9 +220,9 @@ class TestAgentHubFilterMultipleCategories:
                 # EliteaAI/elitea-testing-public#1212); not asserted here (reverse-masking guard).
 
             with allure.step("Step 7 — Verify zero console errors during the multi-click filter interaction"):
-                # Known defect: #2537 — Step 7 stays red until fixed (sanctioned RED, deterministic):
-                # application_icon 404s (the default-icon CSP violation seen earlier is gone on DEV as of 2026-11-10) on Catalog cards.
-                # Assertion intentionally stays strict (no filtering of these errors).
+                # Known defect: #3269 (DEV: googletagmanager gtag.js blocked by CSP script-src) —
+                # Step 7 stays red (sanctioned RED, deterministic). #2537 (icon CSP/404s) is closed
+                # and no longer fires on DEV. Assertion intentionally stays strict (no filtering).
                 # Known defect: elitea-testing-public#1434 — the app-wide Montserrat
                 # webfont CDN 404 (see _is_known_1434_montserrat_font_404 docstring
                 # above); filtered by resource URL, not a blanket 404 exclusion.
