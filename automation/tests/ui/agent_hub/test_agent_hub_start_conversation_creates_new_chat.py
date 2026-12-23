@@ -1,39 +1,23 @@
-"""Catalog — start conversation creates a new chat and redirects to the
+"""Agents Discover — start conversation creates a new chat and redirects to the
 Chat page, with the welcome message displayed (ELITEA-2360).
 
-Opens a Catalog agent's detail modal, starts a chat via "Start Chat", and
-verifies the SPA redirects to `/chat` with the blank-conversation welcome
-greeting visible.
+Follows the case's 7 steps: Explore > Agents, Discover tab, open the FIRST
+agent card found (no agent name is hard-coded), click the start-chat button,
+then verify the new conversation, the redirect to Chat and the welcome greeting.
 
 Spec: test-specs/agent-hub/l2_agent-hub-start-conversation-creates-new-chat-and-redirects_ELITEA-2360.md
 
-Reuses ``AgentHubPage`` (Catalog listing + preview modal, ELITEA-2356/2075)
-and ``ChatPage.new_conversation_greeting`` (ELITEA-2167/2368) as-is — no new
-page-object work; every locator this case touches already exists.
+Reuses ``AgentHubPage`` (``wait_for_first_agent_card`` / ``open_first_agent`` /
+``click_start_chat``) and ``ChatPage.new_conversation_greeting`` as-is.
 
-Case-text drift (CLARIFICATION, already tracked, not re-filed — AFS §
-Known Defects / EliteaAI/elitea-testing-public#1042, which explicitly names
-the agent-hub start-conversation family as affected siblings): case text
-"Start conversation" -> live product reads "Start Chat". Asserted against
-the live copy, not the case's literal text.
+Case-text drift (CLARIFICATION, already tracked, not re-filed —
+EliteaAI/elitea-testing-public#1042): case text "Start conversation" -> live
+product reads "Start Chat". Asserted against the live copy.
 
-Root-caused this dispatch (debug task ahead of this implementation, AFS §
-Known Defects/Amendments): known defect
-EliteaAI/elitea-testing-public#1043 — the Catalog agent-preview modal's
-"Start Chat" button reads `agentDetails.version_details.*` from a
-`useState(null)` populated by an async fetch; clicking before it commits
-throws an uncaught TypeError inside the click handler (before
-`navigate()` ever runs) and silently no-ops — the modal just stays open,
-no exception surfaces to Playwright. Confirmed live via a scripted repro
-matching this suite's own fixtures: 0/3 navigations succeed at <=200ms
-post-modal-open, 3/3 succeed at >=300ms. This was the root cause blocking
-three prior implementation attempts at this case family (ELITEA-2360/61/62)
-— each omitted the wait at the call site. Fixed by moving the wait INSIDE
-``AgentHubPage.click_start_chat()`` (see its docstring for the full
-analysis) so every caller is protected, not just ones that remember to add
-it inline. This is test synchronization for an unobservable async gap, not
-defect masking — the underlying product gap (no ``disabled={isFetching}``
-guard on the button) stays tracked, untouched, on #1043.
+Known defect EliteaAI/elitea-testing-public#1043 — the agent-preview modal's
+"Start Chat" button reads async-fetched agent details; an early click silently
+no-ops. ``AgentHubPage.click_start_chat()`` owns the synchronization wait (test
+synchronization for an unobservable async gap, not defect masking).
 """
 
 import re
@@ -50,15 +34,17 @@ pytestmark = [pytest.mark.ui, pytest.mark.chat, pytest.mark.p2, pytest.mark.regr
 UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
 
-CATALOG_AGENT_NAME = "Prompt creator engineer"
-
 
 class TestAgentHubStartConversationCreatesNewChat:
-    """ELITEA-2360: Catalog — start conversation creates new chat and redirects (l2, medium)."""
+    """ELITEA-2360: Agents Discover — start conversation creates new chat and redirects (l2, medium)."""
 
     @allure.issue(
         "https://github.com/EliteaAI/elitea-testing-public/issues/3197",
         "Known defect — default icons blocked by CSP on STAGE2 (console errors)",
+    )
+    @allure.issue(
+        "https://github.com/EliteaAI/elitea-testing-public/issues/3269",
+        "Known defect — Google Tag Manager gtag.js blocked by CSP script-src on DEV (console errors)",
     )
     @pytest.mark.tms("ELITEA-2360")
     @allure.issue(
@@ -67,7 +53,7 @@ class TestAgentHubStartConversationCreatesNewChat:
         "onetest-ai Test Case link",
     )
     def test_agent_hub_start_conversation_creates_new_chat(self, page: Page, _browser_cookies):
-        """Starting a conversation from a Catalog agent's detail modal creates a
+        """Starting a conversation from an agent's detail modal creates a
         new chat and redirects the user to the Chat interface with the
         blank-conversation welcome message displayed."""
         agent_hub = AgentHubPage(page)
@@ -81,50 +67,49 @@ class TestAgentHubStartConversationCreatesNewChat:
         page.on("response", lambda resp: failed_responses.append(resp.status) if resp.status >= 400 else None)
 
         try:
-            with allure.step("Step 1 — Hover over Explore, select Agents, click the Discover tab"):
+            with allure.step("Step 1 — Hover over Explore in the left sidebar and select Agents"):
                 agent_hub.navigate()
-                assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
+                assert agent_hub.page_heading.is_visible(), "Agents page header should be visible"
+                assert agent_hub.mode_project_tab.is_visible(), "'Yours' tab should be visible on the Agents page"
+                assert agent_hub.discover_tab.is_visible(), "'Discover' tab should be visible on the Agents page"
 
-            with allure.step(f"Step 2 — Click on the {CATALOG_AGENT_NAME!r} agent card to open the detail modal"):
-                # Condition wait that survives an empty list caused by a 429 on the catalog fetch
-                # (FIX #2743, class D) — the card must still become visible.
-                agent_hub.wait_for_agent_card(CATALOG_AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
-                # open_agent_by_name() waits on the agent-details GET response
-                # (.../public_application/prompt_lib/{id} -> 200) — deterministic
-                # ready-signal, but NOT sufficient on its own to safely click Start
-                # Chat (known defect #1043 — see module docstring). click_start_chat()
-                # now owns the extra wait internally.
-                agent_hub.open_agent_by_name(CATALOG_AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
+            with allure.step("Step 2 — Click the Discover tab"):
+                agent_hub.expect_discover_tab_active(timeout=UI_ELEMENT_TIMEOUT)
+                assert agent_hub.search_input.is_visible(), "Search bar should be visible on Agents Discover"
+                assert agent_hub.filters_button.is_visible(), "Filter icon should be visible in the search bar"
+
+            with allure.step("Step 3 — Open the first agent card found to open the detail modal"):
+                # Condition wait that survives an empty list caused by a 429 on the list fetch (FIX #2743).
+                agent_hub.wait_for_first_agent_card(timeout=NAVIGATION_TIMEOUT)
+                # open_first_agent() waits on the agent-details GET response (known defect #1043 race class).
+                agent_hub.open_first_agent(timeout=NAVIGATION_TIMEOUT)
+                assert (agent_hub.modal_agent_name.text_content() or "").strip(), (
+                    "Preview modal should show a non-empty agent name"
+                )
                 # Known defect: #2537 — recorded here, asserted strictly in the side-channel step below.
                 if console_errors:
                     soft_failures.append(f"Unexpected console errors while opening the modal: {console_errors}")
 
-            with allure.step("Step 3 — Verify the detail modal opens displaying the agent name"):
-                assert agent_hub.modal_agent_name.text_content().strip() == CATALOG_AGENT_NAME, (
-                    f"Preview modal should show the agent name {CATALOG_AGENT_NAME!r}"
-                )
-                # Known defect: #2537 — recorded here, asserted strictly in the side-channel step below.
-                if console_errors:
-                    soft_failures.append(f"Unexpected console errors while reading the modal: {console_errors}")
-
             with allure.step(
-                'Step 4 — Click "Start Chat" (case text: "Start conversation" — drift, '
+                'Step 4 — Click "Start conversation" (live copy: "Start Chat" — drift, '
                 "tracked EliteaAI/elitea-testing-public#1042)"
             ):
                 agent_hub.click_start_chat(timeout=UI_ELEMENT_TIMEOUT)
 
-            with allure.step(
-                "Step 5 — Verify a new chat conversation is created and the user is "
-                "redirected to the Chat interface"
-            ):
-                page.wait_for_url(re.compile(r"/chat"), timeout=NAVIGATION_TIMEOUT)
+            with allure.step("Step 5 — Verify a new chat conversation is created"):
+                # The SPA opens a blank new conversation: it navigates to /chat?create=1 and settles on /chat.
+                page.wait_for_url(re.compile(r"/chat(\?create=1)?$|/chat/\d+"), timeout=NAVIGATION_TIMEOUT)
+                assert "/chat" in page.url, f"A new chat should be opened, got: {page.url}"
+
+            with allure.step("Step 6 — Verify the user is redirected to the Chat interface"):
+                assert "/agents/discover" not in page.url, f"User should have left Agents Discover, got: {page.url}"
                 chat.wait_for_page_load()
                 # Known defect: #2537 (icon 404s) — recorded here, asserted strictly in the side-channel step.
                 if failed_responses:
                     soft_failures.append(f"4xx/5xx responses by the redirect: {failed_responses}")
 
             with allure.step(
-                'Step 6 — Verify the chat welcome message "Hello, [username]! What can I do for you today?" '
+                'Step 7 — Verify the chat welcome message "Hello, [username]! What can I do for you today?" '
                 "is displayed"
             ):
                 chat.new_conversation_greeting.wait_for(state="visible", timeout=UI_ELEMENT_TIMEOUT)
@@ -138,7 +123,7 @@ class TestAgentHubStartConversationCreatesNewChat:
                     soft_failures.append(f"Unexpected console errors on the Chat page: {console_errors}")
 
             with allure.step("Side-channel check — zero console errors, zero 4xx/5xx across the whole flow"):
-                # Known defect: #3197 (STAGE2 CSP regression of #2537) — stays red (sanctioned RED);
+                # Known defect: #3197 (STAGE2) / #3269 (DEV gtag.js CSP) — stays red (sanctioned RED);
                 # assertions strict, errors not filtered.
                 assert not console_errors, f"Unexpected console errors: {console_errors} (earlier: {soft_failures})"
                 assert not failed_responses, f"Unexpected 4xx/5xx responses: {failed_responses}"

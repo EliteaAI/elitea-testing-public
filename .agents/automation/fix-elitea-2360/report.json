@@ -1,0 +1,3 @@
+{"batch":"fix-elitea-2360","session":"9f1d54aa-3879-46fd-af0e-3b3a2c7773aa","generatedAt":"2026-12-23","card":3274,
+ "gate":{"n":3,"verdict":"sanctioned-red","defect":"EliteaAI/elitea-testing-public#3269","detail":"3/3 identical: Steps 1-7 green, only the side-channel console-error assertion fails (gtag.js blocked by CSP script-src on DEV); reruns disabled"},
+ "cases":[{"id":"ELITEA-2360","outcome":"merged-sanctioned-red","review":"APPROVED"}]}

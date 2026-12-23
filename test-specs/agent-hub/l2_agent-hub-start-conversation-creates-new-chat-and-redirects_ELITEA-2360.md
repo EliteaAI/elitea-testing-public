@@ -115,3 +115,12 @@ fixtures: [auth_state, test_user]
 - **Test agent:** 'Prompt creator engineer' (0 chat starters; 'User Story Creator' is absent on STAGE2).
 - **Expected-result changes:** none beyond the navigation.
 - **Known defect:** #3197 (CSP console errors on STAGE2) — sanctioned RED; side-channel console-error assertion stays strict.
+
+---
+
+## Adjustment (issue #3274, fix round)
+
+- The test no longer hard-codes an agent name: it opens the FIRST agent card found on Agents Discover (`wait_for_first_agent_card` / `open_first_agent`), per the updated case. Any "Prompt creator engineer" / "User Story Creator" test-data wording above is superseded.
+- Allure steps follow the case's 7 steps 1:1 (Explore > Agents; Discover tab; open first agent card; click Start conversation ("Start Chat" live — #1042); new chat created; redirected to Chat; welcome message).
+- Live (DEV) redirect: `/chat?create=1` settling on `/chat` — no conversation id in the URL.
+- Known defects: #3197 (STAGE2 CSP icons) and #3269 (DEV gtag.js CSP) console errors — side-channel assertion stays strict (sanctioned RED).

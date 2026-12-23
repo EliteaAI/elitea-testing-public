@@ -1,0 +1,3 @@
+{"at":"2026-12-23T17:00:00Z","branch":"tests/fix-elitea-2360","base":"main","n":3,"run":1,"verdict":"sanctioned-red","detail":"ELITEA-2360 steps 1-7 pass; side-channel RED #3269 identical"}
+{"at":"2026-12-23T17:00:00Z","branch":"tests/fix-elitea-2360","base":"main","n":3,"run":2,"verdict":"sanctioned-red","detail":"ELITEA-2360 steps 1-7 pass; side-channel RED #3269 identical"}
+{"at":"2026-12-23T17:00:00Z","branch":"tests/fix-elitea-2360","base":"main","n":3,"run":3,"verdict":"sanctioned-red","detail":"ELITEA-2360 steps 1-7 pass; side-channel RED #3269 identical"}
