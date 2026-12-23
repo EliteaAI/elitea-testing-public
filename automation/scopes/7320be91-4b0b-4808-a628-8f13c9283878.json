@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "7320be91-4b0b-4808-a628-8f13c9283878",
+  "intent": "automation",
+  "batch": "fix-elitea-2352",
+  "cases": [
+    "ELITEA-2352"
+  ],
+  "declaredAt": "2026-12-23T13:00:02.702Z",
+  "updatedAt": "2026-12-23T13:04:12.441Z",
+  "outcomes": {
+    "ELITEA-2352": {
+      "outcome": "completed",
+      "at": "2026-12-23T13:03:54.887Z"
+    }
+  },
+  "closedAt": "2026-12-23T13:04:12.441Z"
+}
