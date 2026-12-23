@@ -55,3 +55,13 @@ Axis 2 (extra): zero console errors (CSP image warnings excluded), zero 4xx/5xx 
 
 ## Known Defects
 None new. (#1043 Start Chat early-click is handled inside `click_start_chat()`.)
+
+## ADJUST 2026-12-23 (target DEV, https://dev.elitea.ai) — spec red on DEV, case text now matches the product
+Executed live (scripted Chromium, auth state): Discover -> "Business Analyst" card -> modal "CHAT STARTERS / No predefined chat starters - just type your request to begin.", 0 `catalog-agent-modal-starter-item` -> Start Chat -> `/chat`, chip `Business Analyst` + `v2.1` (exactly as the case) -> no x/remove control in chip (C4 stands) -> "hi" -> `/chat/{id}`, 2 `chat-message-item`, AI header "Business Analyst to Message" -> sidebar row `chat-conversation-item-{id}` = "HI Chat" (sidebar collapsed, toggle needed). Console: only the GTM CSP error, no 4xx/5xx.
+Failure of the merged spec on DEV: `NO_STARTERS_CANDIDATES` contains "test"; `get_agent_card("test")` is a substring `has_text` match, so it opens "Pytest: Quality Agent" (modal name != "test") -> `expect(modal_agent_name).to_have_text(agent_name)` fails. The first candidates (STAGE2 data) are absent on DEV.
+Required change (spec/data only, no new handles):
+1. Preferred agent = **"Business Analyst"** (case's own data; 0 starters, v2.1 on DEV). Put it first in the candidate list; keep the run-time fallback to any other 0-starter agent.
+2. Match candidate cards by EXACT name (e.g. compare the opened modal's `catalog-agent-modal-agent-name` text to the candidate; if it differs, close modal and continue) - never trust a substring card filter. Note DEV lists duplicate cards named "Business Analyst" (x2) and "Pytest: Quality Agent" (x2): `.first` is fine, all copies showed 0 starters.
+3. Drop the STAGE2-only names ("Prompt creator engineer", "Agent For Vahe", "PSY", "test") or keep as later fallbacks; DEV 0-starter agents seen: Business Analyst, Reflexion, Pytest: Quality Agent, AB test, Elitea Feature Story Generator, User Story Creator, QA5-team, Sample Agent -webhook, test var.
+4. Banner dialog "Got it" must be dismissed before clicking cards (spec already calls `dismiss_platform_banner_dialog` on /chat; keep it before navigating to Discover).
+Assertions unchanged in strength. Status: ready-for-automation (adjust of the merged spec).
