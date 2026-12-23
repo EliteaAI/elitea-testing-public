@@ -1,0 +1,3 @@
+{"batch":"adjust-elitea-2356","base":"main","pr_unit":"case-branch","integration_branch":"tests/elitea-2356-adjust",
+"gate":{"n":3,"verdict":"sanctioned-red","by":"lead","detail":"3 separate invocations on DEV, identical failure: strict console-error side-channel, CSP block of googletagmanager gtag.js (#3269). Steps 1-8 pass."},
+"cases":[{"id":"ELITEA-2356","outcome":"automated","note":"adjust: follow case steps 1-8, first visible agent card, no 'catalog' wording in spec; reviewer APPROVED round 1; gate 3/3 identical sanctioned RED #3269","findings":[]}]}

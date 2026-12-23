@@ -1,5 +1,8 @@
 # Test Case: Catalog — open agent detail modal
 
+> **Amended 2026-12-23 (adjust, ELITEA-2356):** the test now follows the case steps 1:1 on DEV: Explore > Agents (Yours / Discover tabs) -> Discover tab active (search bar + filter icon) -> open the FIRST visible agent card (no hard-coded agent; "User Story Creator" below was the original analysis example) -> modal overlay -> icon / name / owner / liked state (`data-liked` true|false) / overflow menu / close / description -> "CHAT STARTERS" header -> "Welcome Message" header -> "Start Chat" button text. Section bodies (starters / empty-state text) and the like state are agent-dependent and no longer asserted literally. Side-channel stays strict; DEV red = #3269 (gtag.js CSP). The product surface is "Agents Discover".
+
+
 ## Metadata
 - **TMS ID**: ELITEA-2356
 - **Linked Story**: none (case `requirements: []`)
