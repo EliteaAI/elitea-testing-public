@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "session": "9f1d54aa-3879-46fd-af0e-3b3a2c7773aa",
+  "intent": "automation",
+  "batch": "fix-elitea-2360",
+  "cases": [
+    "ELITEA-2360"
+  ],
+  "declaredAt": "2026-12-23T16:53:22.162Z",
+  "updatedAt": "2026-12-23T16:59:18.758Z",
+  "outcomes": {
+    "ELITEA-2360": {
+      "outcome": "merged-sanctioned-red",
+      "at": "2026-12-23T16:59:18.713Z"
+    }
+  },
+  "closedAt": "2026-12-23T16:59:18.758Z"
+}

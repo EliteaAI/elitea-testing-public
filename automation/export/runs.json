@@ -8209,6 +8209,40 @@
       "scenarios_automated": 1,
       "scenarios_executed": 1,
       "notes": "gate green; outcomes: automated 1. Telemetry cohort: reconstructed from .agents/automation/adjust-elitea-2092/cost.json (v1); batch slug 'adjust-elitea-2092'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
+    },
+    {
+      "work_item_ref": "T-fix-elitea-2360",
+      "work_item_level": "feature",
+      "work_item_brief": "Test-automation batch: 1 TMS case(s) through analyse → implement → review → merge → gate; 1 delivered.",
+      "maturity": "pilot",
+      "sessions": 3,
+      "turns": 43,
+      "subagent_dispatches": 3,
+      "orchestrator_cost_pct": 51.7,
+      "tokens": {
+        "input": 59223,
+        "output": 34438,
+        "cache_read": 6898207,
+        "cache_create": 674429
+      },
+      "primary_model": "1_eu.anthropic.claude-sonnet-5-5",
+      "models_used": [
+        "1_eu.anthropic.claude-sonnet-5-5"
+      ],
+      "tokens_by_model": {
+        "1_eu.anthropic.claude-sonnet-5-5": {
+          "input": 59223,
+          "output": 34438,
+          "cache_read": 6898207,
+          "cache_create": 674429
+        }
+      },
+      "cost_api_equivalent_usd": 2.98,
+      "cache_read_share_pct": 39.1,
+      "scenarios_authored": 1,
+      "scenarios_automated": 1,
+      "scenarios_executed": 1,
+      "notes": "gate sanctioned-red; outcomes: merged-sanctioned-red 1. Telemetry cohort: reconstructed from .agents/automation/fix-elitea-2360/cost.json (v1); batch slug 'fix-elitea-2360'. effort_days unavailable — no scoping verdicts for this batch (run the intake sizing pass). cache_read_share_pct computed from the token quad at public list ratios (in 1x / out 5x / write 1.25x / read 0.1x). scenarios_executed = cases the pipeline analysed live and gated (live execution evidence + N-consecutive gate runs; re-runs not multiplied)."
     }
   ]
 }
