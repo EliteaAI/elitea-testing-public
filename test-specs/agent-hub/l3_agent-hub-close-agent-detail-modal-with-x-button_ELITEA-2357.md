@@ -140,6 +140,16 @@ DEV re-checked: the #2537 CSP violation (default_entity_icons/image_14.png) is G
 - **New navigation (Step 1 split in two):** (a) hover **Explore** in the left sidebar and select **Agents** -> Agents page with Yours / Discover tabs; (b) click the **Discover** tab -> `/agents/discover` with the search bar and filter icon. Category filtering is via the filter icon in the search bar -> select category, not category tabs.
 - **Handles (all `testid on STAGE2 ✓`):** `sidebar-explore` (hover), `sidebar-explore-agents`, `agents-mode-discover`, `agents-page-header` (page-ready), `catalog-search-input`.
 - **Copy-link URL:** now `<app>/agents/discover?agentId={id}` (was `/elitea-catalog?tab=agents&agentId={id}`).
-- **Test agent:** 'Prompt creator engineer' (0 chat starters; 'User Story Creator' is absent on STAGE2).
+- **Test agent:** superseded by the 'Adjustment — name dependency removed' section below — the test opens the first visible agent card (no hard-coded name).
 - **Expected-result changes:** none beyond the navigation.
 - **Known defect:** #3197 (CSP console errors on STAGE2) — sanctioned RED; side-channel console-error assertion stays strict.
+- **Known defect:** #3269 (DEV: CSP script-src blocks `https://www.googletagmanager.com/gtag/js?id=G-3VWF5L0RTF`, console error; distinct from #3197 / #2537) — sanctioned RED, fails identically 3/3; console-error assertion stays strict, errors not filtered.
+
+---
+
+## Adjustment — name dependency removed (card #3268, class A-style test-input change)
+
+- **Change:** the test no longer opens a hard-coded agent ('Prompt creator engineer'); Step 2 clicks **any (first visible) agent card**, matching the case's own wording ("Click on any agent card"). `CATALOG_AGENT_NAME` removed from the test.
+- **Test agent:** none by name — the first rendered `catalog-agent-card-*` card in Explore > Agents > Discover.
+- **Page object:** `AgentHubPage.wait_for_first_agent_card()` (same reload-on-empty-list sync as `wait_for_agent_card`) and `AgentHubPage.open_first_agent()` (same open + `public_application/prompt_lib` GET wait as `open_agent_by_name`); both use `.first` over the existing `AGENT_CARD_PREFIX` testid-prefix constant — declared choice, the case asks for "any card".
+- **Expected-result changes:** none. All assertions, markers and links unchanged.

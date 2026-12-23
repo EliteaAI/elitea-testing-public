@@ -28,8 +28,6 @@ pytestmark = [pytest.mark.ui, pytest.mark.agents, pytest.mark.regression, pytest
 UI_ELEMENT_TIMEOUT = 10_000
 NAVIGATION_TIMEOUT = 15_000
 
-CATALOG_AGENT_NAME = "Prompt creator engineer"
-
 
 class TestAgentHubCloseAgentDetailModal:
     """ELITEA-2357: Catalog — close agent detail modal with X button (l3, medium)."""
@@ -47,6 +45,10 @@ class TestAgentHubCloseAgentDetailModal:
     @allure.issue(
         "https://github.com/EliteaAI/elitea-testing-public/issues/3197",
         "Known defect — default icons blocked by CSP on STAGE2 (console errors)",
+    )
+    @allure.issue(
+        "https://github.com/EliteaAI/elitea-testing-public/issues/3269",
+        "Known defect — Google Tag Manager gtag.js blocked by CSP script-src on DEV (console errors)",
     )
     @pytest.mark.p2
     def test_agent_hub_close_agent_detail_modal(self, page: Page):
@@ -68,15 +70,15 @@ class TestAgentHubCloseAgentDetailModal:
             agent_hub.navigate()
             assert agent_hub.page_heading.is_visible(), "Agents page header should be visible on Agents Discover"
 
-        with allure.step(f"Step 2 — Click on the {CATALOG_AGENT_NAME!r} agent card to open the detail modal"):
+        with allure.step("Step 2 — Click on any (first visible) agent card to open the detail modal"):
             # Catalog list loads asynchronously (bulk agents fetch can be rate-limited on DEV);
             # wait for the card (reloading on an empty list) — it must still be visible.
-            agent_hub.wait_for_agent_card(CATALOG_AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
-            agent_hub.open_agent_by_name(CATALOG_AGENT_NAME, timeout=NAVIGATION_TIMEOUT)
+            agent_hub.wait_for_first_agent_card(timeout=NAVIGATION_TIMEOUT)
+            agent_hub.open_first_agent(timeout=NAVIGATION_TIMEOUT)
 
         with allure.step("Step 3 — Verify the agent detail modal is displayed as an overlay"):
             expect(agent_hub.modal_dialog).to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
-            # Known defect: #2537 — recorded here, asserted strictly in the side-channel step below.
+            # Known defect: #2537, #3269 — recorded here, asserted strictly in the side-channel step below.
             if console_errors:
                 soft_failures.append(f"Unexpected console errors while opening the modal: {console_errors}")
 
@@ -90,7 +92,7 @@ class TestAgentHubCloseAgentDetailModal:
             # After close_modal() returns, the modal should already be in
             # hidden state (the method waits for it). Verify by double-checking.
             expect(agent_hub.modal_dialog).not_to_be_visible(timeout=UI_ELEMENT_TIMEOUT)
-            # Known defect: #2537 — recorded here, asserted strictly in the side-channel step below.
+            # Known defect: #2537, #3269 — recorded here, asserted strictly in the side-channel step below.
             if console_errors:
                 soft_failures.append(f"Unexpected console errors during modal close: {console_errors}")
 
@@ -109,7 +111,8 @@ class TestAgentHubCloseAgentDetailModal:
             assert initial_card_count > 0, "Agent cards should remain visible in the Catalog after modal close"
 
         with allure.step("Side-channel check — zero console errors, zero 4xx/5xx"):
-            # Known defect: #3197 (STAGE2 CSP regression of #2537) — stays red (sanctioned RED);
+            # Known defect: #3197 (STAGE2 CSP regression of #2537) and #3269 (DEV: googletagmanager
+            # gtag.js blocked by CSP script-src) — stays red (sanctioned RED);
             # assertions strict, errors not filtered.
             assert not console_errors, f"Unexpected console errors: {console_errors} (earlier: {soft_failures})"
             assert not failed_responses, f"Unexpected 4xx/5xx responses: {failed_responses}"

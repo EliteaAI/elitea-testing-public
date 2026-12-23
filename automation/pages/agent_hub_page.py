@@ -487,6 +487,25 @@ class AgentHubPage(BasePage):
                 self.page.reload()
                 self.wait_for_page_load()
 
+    def wait_for_first_agent_card(self, timeout: int = 15000, max_reloads: int = 2) -> None:
+        """Wait until the first visible agent card renders, reloading the Catalog when the list came back empty.
+
+        Name-independent twin of ``wait_for_agent_card`` (same reload-on-empty-list rationale: the bulk
+        agents fetch can be answered with HTTP 429 on DEV). Declared intent: "any (first visible) agent
+        card" — uses ``.first`` over the declared ``AGENT_CARD_PREFIX`` constant, as the case asks.
+        """
+        card = self.page.locator(self.AGENT_CARD_PREFIX).first
+        for attempt in range(max_reloads + 1):
+            try:
+                expect(card).to_be_visible(timeout=timeout)
+                return
+            except AssertionError:
+                if attempt == max_reloads or not self.no_results_title.is_visible():
+                    raise
+                logger.warning("Catalog list empty (attempt %s) — reloading to retry the agents fetch", attempt + 1)
+                self.page.reload()
+                self.wait_for_page_load()
+
     def get_agent_card_count(self) -> int:
         """Return the number of agent cards currently rendered in the main content area."""
         return self.page.locator(self.AGENT_CARD_PREFIX).count()
@@ -705,6 +724,22 @@ class AgentHubPage(BasePage):
             timeout=timeout,
         ):
             card.first.click()
+        self.modal_show_instructions_link.wait_for(state="visible", timeout=timeout)
+
+    @action("Open first visible agent preview modal from Catalog")
+    def open_first_agent(self, timeout: int = 15000):
+        """Click the first visible agent card to open its preview modal (name-independent twin of
+        ``open_agent_by_name``) and wait for the modal's own agent-details fetch
+        (``GET .../public_application/prompt_lib/{id}``) to resolve before returning.
+        """
+        logger.info("Opening first visible Catalog agent preview modal")
+        card = self.page.locator(self.AGENT_CARD_PREFIX).first
+        card.wait_for(state="visible", timeout=timeout)
+        with self.page.expect_response(
+            lambda r: "/public_application/prompt_lib/" in r.url and r.request.method == "GET",
+            timeout=timeout,
+        ):
+            card.click()
         self.modal_show_instructions_link.wait_for(state="visible", timeout=timeout)
 
     def get_modal_liked_state(self) -> str:

@@ -1,0 +1,3 @@
+{"batch":"adjust-elitea-2357","base":"main","pr_unit":"case-branch","integration_branch":"tests/adjust-ELITEA-2357-first-card",
+"gate":{"n":3,"verdict":"sanctioned-red","by":"lead","detail":"3 separate invocations on DEV, identical failure: side-channel console-error assertion, CSP block of googletagmanager gtag.js (#3269). Steps 1-6 pass."},
+"cases":[{"id":"ELITEA-2357","outcome":"automated","note":"adjust (class A-style test-input change: first visible agent card instead of named agent); reviewer APPROVED round 1; gate 3/3 identical sanctioned RED #3269","findings":[{"kind":"bug","note":"#3269 gtag CSP console error on DEV (filed this session)"}]}]}
