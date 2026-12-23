@@ -417,3 +417,8 @@ a cluster, so no family-AFS merge was performed here.
 - Sections: `catalog-category-heading-{slug}` text "Trending  (9)" etc. Same app id may appear in two sections. Empty: `catalog-no-results-title`/`-description` ("No agents found" / "Try adjusting your search terms") for both search and an empty category (STAGE2 `test-category` = 0 agents).
 - STAGE2 data: 'User Story Creator' and 'AI Platform Design Advisor' absent; search "story" -> Turtle Story Generator x2, ChecklistWorkflow (description match). Like: reload persists, URL stays `/agents/discover`.
 - Console: CSP image errors on load = #3197. NPS survey toast bottom-right may overlay.
+
+## 2092 adjust on DEV (2026-12-23)
+- DEV Catalog: "Business Analyst" (v2.1, 0 starters) exists, twice; STAGE2-era 0-starter names absent. 0-starter agents on DEV also: Reflexion, Pytest: Quality Agent, AB test, User Story Creator, QA5-team, test var.
+- `get_agent_card(name)` is a SUBSTRING match ("test" opens "Pytest: Quality Agent") - verify modal name equals the candidate.
+- Platform banner "Got it" dialog blocks card clicks on /agents/discover on fresh load.

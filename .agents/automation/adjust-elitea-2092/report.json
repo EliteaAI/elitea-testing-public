@@ -1,0 +1,3 @@
+{"batch":"adjust-elitea-2092","base":"main","pr_unit":"trunk","integration_branch":"tests/batch-adjust-elitea-2092",
+"gate":{"n":3,"verdict":"green","by":"lead","detail":"3 separate invocations on DEV, 1 passed each (23.6s/24.5s/24.6s)"},
+"cases":[{"id":"ELITEA-2092","outcome":"automated","note":"adjust: steps 1-8 1:1, Business Analyst preferred with exact-name guard, test renamed, 'catalog' wording removed; reviewer APPROVED (fresh session, after fix round); gate 3/3 green","findings":[]}]}
