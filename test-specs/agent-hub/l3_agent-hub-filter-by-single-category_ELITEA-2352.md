@@ -102,3 +102,10 @@ None — all 5 case steps were reached and observed live.
 
 - Triage class A (rename Agent Hub -> Catalog; text only) + C for console errors (open #2537, data: agent 528 icon_meta URL still on dev-vm host; 404 application_icon on agents 134/172).
 - Expected-result changes: Step 1 now also states the Catalog opens on the Agents tab (aria-selected=true on `catalog-agents-tab`, verified on DEV: Agents (66) selected, Skills (50) not).
+
+## Adjustment (#3271)
+
+- Triage class A (test skipped case steps 2-3: Discover tab / search-bar filter icon not exercised; chips clicked directly) + data drift (Business Analyst now 5 agents incl. "AB test") + class C for the console-error step (open #3269, googletagmanager gtag.js blocked by CSP — sanctioned RED; the former #2537 comment was stale).
+- Steps now follow the case 1:1: 1 hover Explore -> Agents (Yours/Discover tabs), 2 click Discover (search bar + filter icon), 3 filter icon -> select "Business Analyst", 4 chip selected, 5 only Business Analyst cards (5 incl. "AB test"), 6 section title; 7 zero console errors (strict).
+- Step 6 "reload category items" icon: re-verified absent live on DEV 2026-12-23 and in frontend source (origin/main, no reload/refresh icon in agent-hub UI; only the automatic `useCatalogAutoRefresh`). Still not asserted (#1212, reverse-masking guard).
+- Wording: "Catalog" replaced by "Agents Discover" in the spec; shared `catalog-*` testid strings unchanged.
