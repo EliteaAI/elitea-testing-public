@@ -286,7 +286,7 @@
       ]
     },
     {
-      "automation_test_id": "tests.ui.agent_hub.test_agent_hub_start_chat_no_starters_agent_reply_autoname.TestAgentHubStartChatNoStartersAgent.test_catalog_start_chat_no_starters_agent_preloaded_reply_autoname",
+      "automation_test_id": "tests.ui.agent_hub.test_agent_hub_start_chat_no_starters_agent_reply_autoname.TestAgentHubStartChatNoStartersAgent.test_start_chat_no_starters_agent_preloaded_reply_autoname",
       "markers": [
         "chat",
         "p3",
