@@ -1,0 +1,100 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Activate the attached agent participant in the open chat — Locator expected to contain text 'autotest_runner_ea3351'
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_contain_text" get_by_test_id("chat-switch-participant-button") with timeout 15000ms
+  - waiting for get_by_test_id("chat-switch-participant-button")
+
+Aria snapshot:
+- navigation "side-bar":
+  - button "Collapse sidebar"
+  - img
+  - separator
+  - 'combobox "P Project: Private"'
+  - img
+  - separator
+  - button "New chat":
+    - img
+    - text: New chat
+  - navigation "Main":
+    - listitem:
+      - link "Artifacts":
+        - /url: /app/576/artifacts
+        - img
+        - text: Artifacts
+    - listitem:
+      - button "Explore":
+        - img
+        - text: Explore
+  - separator
+  - region "Chats":
+    - text: Chats
+    - button "Search chats":
+      - img
+    - button "Create folder"
+    - button "Import chat":
+      - img
+    - heading "Today" [level=3]:
+      - button "Today" [expanded]:
+        - img
+        - text: Today
+    - region:
+      - button "autotest_run_C_36ca43":
+        - link "autotest_run_C_36ca43":
+          - /url: /app/576/chat/6257?name=autotest_run_C_36ca43
+      - button "autotest_run_A_36ca43 Generating…":
+        - link "autotest_run_A_36ca43 Generating…":
+          - /url: /app/576/chat/6256?name=autotest_run_A_36ca43
+          - text: autotest_run_A_36ca43
+          - progressbar:
+            - img
+      - button "~animal-joke-1798171390 tell joke":
+        - link "~animal-joke-1798171390 tell joke":
+          - /url: /app/576/chat/6255?name=%7Eanimal-joke-1798171390+tell+joke
+      - button "Need create new ticket Jira":
+        - link "Need create new ticket Jira":
+          - /url: /app/576/chat/6251?name=Need+create+new+ticket+Jira
+    - status
+  - link "Settings":
+    - /url: /app/576/settings/project-general
+    - img
+    - text: Settings
+  - link "Help Center":
+    - /url: /app/576/help-center
+    - img
+  - button "Support Assistant"
+  - img
+- main:
+  - region "scrollable content":
+    - list
+  - 'textbox "Type your message… # for assistants"'
+  - button "attach files":
+    - img
+  - button "plus menu":
+    - img
+  - button "clear the chat" [disabled]
+  - button "Context 0% used":
+    - progressbar:
+      - img
+    - progressbar:
+      - img
+    - text: "0"
+  - button "start voice input":
+    - img
+  - button "enter speaking mode":
+    - img
+  - button "Anthropic Claude Haiku 5.5":
+    - img
+    - paragraph: Anthropic Claude Haiku 5.5
+    - img
+  - button "model settings menu"
+  - text: Participants
+  - button:
+    - img
+  - img
+  - text: Agents autotest_runner_ea3351 base
+  - button "Edit agent"
+  - button "Remove agent"
+- button "Support Assistant":
+  - img
+- tooltip "autotest_runner_ea3351"

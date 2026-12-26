@@ -1,0 +1,6 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Invite users to the open chat via the Share Chat modal — Locator.wait_for: Timeout 5000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("invite-users-menuitem") to be visible
+ERROR    elitea.steps:actions.py:49 Step failed: Invite users to the open chat via the Share Chat modal — Locator.wait_for: Timeout 5000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("invite-users-menuitem") to be visible

@@ -1,0 +1,12 @@
+ERROR    elitea.steps:actions.py:49 Step failed: Navigate to Catalog and capture the agent categories response — Locator.wait_for: Timeout 15000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("catalog-page-heading") to be visible
+ERROR    elitea.steps:actions.py:49 Step failed: Navigate to Catalog and capture the agent categories response — Locator.wait_for: Timeout 15000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("catalog-page-heading") to be visible
+ERROR    elitea.steps:actions.py:49 Step failed: Navigate to Catalog and capture the agent categories response — Locator.wait_for: Timeout 15000ms exceeded.
+Call log:
+  - waiting for get_by_test_id("catalog-page-heading") to be visible
+WARNING  urllib3.connectionpool:connectionpool.py:864 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='stage2.elitea.ai', port=443): Read timed out. (read timeout=60.0)")': /api/v2/elitea_core/applications/prompt_lib/101?agents_type=pipeline&sort_by=created_at&sort_order=desc&query=&limit=50&offset=0
+WARNING  urllib3.connectionpool:connectionpool.py:864 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='stage2.elitea.ai', port=443): Read timed out. (read timeout=60.0)")': /api/v2/elitea_core/applications/prompt_lib/101?agents_type=classic&sort_by=created_at&sort_order=desc&query=&limit=50&offset=0
+WARNING  urllib3.connectionpool:connectionpool.py:864 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='stage2.elitea.ai', port=443): Read timed out. (read timeout=60.0)")': /api/v2/elitea_core/conversations/prompt_lib/101
