@@ -30,7 +30,7 @@ from playwright.sync_api import Page, expect
 from utils.actions import action
 
 from .base_page import BasePage
-from .locator_descriptor import LocatorDescriptor
+from .locator_descriptor import LocatorDescriptor, ScopedLocator
 
 #: Budget for the empty-state title to render after the category chip is selected.
 _EMPTY_SETTLE_TIMEOUT = 5000
@@ -65,7 +65,16 @@ class AgentHubPage(BasePage):
 
     page_heading = LocatorDescriptor(
         testid="agents-page-header",
-        description="'Agents' page header of the Explore > Agents page (replaced the 'Welcome to ELITEA Catalog!' heading).",
+        description="'Agents' page header of the Explore > Agents page (replaced the old welcome heading).",
+    )
+
+    CATEGORY_HEADING_COUNT = ScopedLocator(
+        xpath="following-sibling::span",
+        suggested_testid="agents-discover-category-heading-count-text-{}",
+        description=(
+            "'(N)' count span rendered next to a category heading (ELITEA-2366); no testid/role/label and only "
+            "MUI generated classes. Resolve with .within(<heading locator>)."
+        ),
     )
 
     sidebar_explore_button = LocatorDescriptor(
@@ -691,6 +700,13 @@ class AgentHubPage(BasePage):
         with self.page.expect_response(_is_categories_response, timeout=response_timeout) as response_info:
             self.navigate(timeout=timeout)
         return [category["name"] for category in response_info.value.json().get("categories", [])]
+
+    def get_category_heading_count_text(self, category_slug: str, timeout: int = 10000) -> str:
+        """Return the '(N)' count text next to the *category_slug* heading (ELITEA-2366), e.g. ``"(36)"``."""
+        heading = self.page.locator(self.CATEGORY_HEADING.format(category_slug)).first
+        count = self.CATEGORY_HEADING_COUNT.within(heading).first
+        count.wait_for(state="visible", timeout=timeout)
+        return (count.text_content() or "").strip()
 
     def get_visible_category_heading_texts(self) -> list[str]:
         """Return the text of every currently-rendered content-list category

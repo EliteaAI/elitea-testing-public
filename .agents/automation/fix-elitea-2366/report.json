@@ -1,0 +1,100 @@
+{
+  "batch": "fix-elitea-2366",
+  "base": "main",
+  "pr_unit": "trunk",
+  "integration_branch": "tests/batch-fix-elitea-2366",
+  "gate": {
+    "verdict": "green",
+    "runs": 3,
+    "seconds": [
+      17.33,
+      16.81,
+      17.88
+    ],
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "ELITEA-2366",
+      "outcome": "automated",
+      "note": "",
+      "findings": [
+        {
+          "kind": "clarification",
+          "note": "The case text's 'Reload the category items' icon next to the Trending title does not exist in the product (0 matches for a reload icon, button or aria-label on DEV). This is the same drift as ELITEA-2352, tracked as #1212. The step is not asserted, to avoid reverse-masking.",
+          "ref": "#1212"
+        },
+        {
+          "kind": "note",
+          "note": "The Trending count '(36)' is a separate sibling span with no testid. Assert the pattern `\\(\\d+\\)` and N>=1, never a literal, because the value is dynamic."
+        },
+        {
+          "kind": "note",
+          "note": "The known gtag CSP console error on DEV (#3269) must not be asserted against in this case.",
+          "ref": "#3269"
+        },
+        {
+          "kind": "note",
+          "note": "The branch tests/elitea-2366-trending holds implementation commit 7689c27b, which is not on the trunk. This may be a leftover from an earlier pass."
+        },
+        {
+          "kind": "note",
+          "note": "The venv at .venv lacks pytest-rerunfailures and ruff, so pytest.ini addopts (--reruns, --only-rerun) fail at startup. I worked around it with -o addopts=\"\". The gate agent may hit the same problem."
+        },
+        {
+          "kind": "clarification",
+          "note": "The case text step 6 'Reload the category items' control does not exist in the product (re-verified in the AFS live run). It is not asserted, per the reverse-masking guard. Already tracked as #1212.",
+          "ref": "#1212"
+        },
+        {
+          "kind": "note",
+          "note": "Mechanical locator grep on `git diff main...tests/ELITEA-2366-trending-explore-fix -- automation` (ladder pattern from role-overrides) gave 1 hit: `+ heading = self.page.locator(self.CATEGORY_HEADING.format(category_slug)).first` in `get_category_heading_count_text`. It is compliant under rule (a): CATEGORY_HEADING is an UPPER_CASE class constant defined as `[data-testid=\"catalog-category-heading-… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/agent_hub_page.py"
+        },
+        {
+          "kind": "note",
+          "note": "Declaration check on the new `CATEGORY_HEADING_COUNT = ScopedLocator(xpath=\"following-sibling::span\", suggested_testid=\"catalog-category-heading-count-text-{}\", description=...)`. The rung matches the AFS (css/xpath rung, no testid on the target env). The XPath is relative and non-positional, so it passes `_XPATH_POSITIONAL_RE` and `_XPATH_ABSOLUTE_RE`. The description says why rungs 1-4 failed. T… [clipped; full text in the unit's receipt under .agents/automation/_returns/]",
+          "ref": "automation/pages/agent_hub_page.py:71"
+        },
+        {
+          "kind": "note",
+          "note": "Triangulation, case to AFS to diff, step by step. Steps 1-2 are asserted via page_heading, both tabs, expect_discover_tab_active, search_input and filters_button, the same pattern as the merged sibling ELITEA-2352. Step 3 uses open_filter_rail and click_category_filter_chip. Step 4 asserts data-selected via is_category_filter_chip_selected, which is a real assertion. Step 5 does a condition wait o… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Coverage Map disposition `extend-existing` is valid. The covering spec test_agent_hub_trending_category.py is on main, and the diff rewrites it in place. The old l2_ AFS is deleted and replaced by lextend_, which is consistent. The TMS pair (`@pytest.mark.tms(\"ELITEA-2366\")` and `@allure.issue` pointing at the ELITEA-2366 file) is unchanged and agrees with the case file. All steps are wrapped in `… [clipped; full text in the unit's receipt under .agents/automation/_returns/]"
+        },
+        {
+          "kind": "note",
+          "note": "Nit (non-blocking): Step 5 reads `get_agent_card_count()` as an immediate `.count()` after the heading-visible wait. If cards ever render later than the heading, this could flake at 0. The gate will tell, and the sibling 2352 uses the same pattern. A `card.first.wait_for` would be more robust.",
+          "ref": "automation/tests/ui/agent_hub/test_agent_hub_trending_category.py"
+        },
+        {
+          "kind": "note",
+          "note": "Nit (non-blocking): the spec imports `pages.agent_hub_page` before `playwright.sync_api` without a blank line. Run `ruff check` as the implementer's self-check to confirm the isort rule (I) passes. I did not run it, since this is a static review."
+        },
+        {
+          "kind": "note",
+          "note": "Not verified statically: that #1212 is the right clarification issue number, and the live count `(36)` / 6-card claims (these are analyst observations). The hardening gate will exercise them."
+        }
+      ],
+      "afs": "test-specs/agent-hub/lextend_agent-hub-trending-category-displays-agents_ELITEA-2366.md",
+      "branch": "tests/ELITEA-2366-trending-explore-fix",
+      "gate": {
+        "runs": 3,
+        "seconds": [
+          17.33,
+          16.81,
+          17.88
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "automated": 1
+  },
+  "quality_flags": [],
+  "quota_halted": false,
+  "expected_red": [],
+  "parked": []
+}

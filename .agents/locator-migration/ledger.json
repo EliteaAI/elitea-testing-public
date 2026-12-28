@@ -301,9 +301,21 @@
       "updated": "2026-12-07",
       "history": []
     },
+    "pages/agent_hub_page.py::AgentHubPage.CATEGORY_HEADING_COUNT": {
+      "file": "pages/agent_hub_page.py",
+      "line": 71,
+      "kind": "xpath",
+      "selector": "following-sibling::span",
+      "suggested_testid": "agents-discover-category-heading-count-text-{}",
+      "description": "'(N)' count span rendered next to a category heading (ELITEA-2366); no testid/role/label and only MUI generated classes. Resolve with .within(<heading locator>).",
+      "state": "raw",
+      "added": "2026-12-28",
+      "updated": "2026-12-28",
+      "history": []
+    },
     "pages/agent_hub_page.py::AgentHubPage.skill_run_tooltip": {
       "file": "pages/agent_hub_page.py",
-      "line": 131,
+      "line": 140,
       "kind": "role",
       "selector": "tooltip[name='Run']",
       "suggested_testid": "catalog-skill-run-tooltip",
@@ -2666,12 +2678,12 @@
       "history": []
     }
   },
-  "last_sync": "2026-12-23",
+  "last_sync": "2026-12-28",
   "metric": {
-    "declared_total": 1728,
+    "declared_total": 1729,
     "declared_testid": 1509,
-    "declared_non_testid": 219,
-    "non_testid_with_hint": 198,
+    "declared_non_testid": 220,
+    "non_testid_with_hint": 199,
     "non_testid_without_hint": 21,
     "by_kind": {
       "css": 66,
@@ -2680,9 +2692,9 @@
       "locator": 1,
       "role": 83,
       "testid": 1509,
-      "xpath": 47
+      "xpath": 48
     },
-    "locator_debt": 0.1267,
+    "locator_debt": 0.1272,
     "unmanaged_handles": 309
   }
 }

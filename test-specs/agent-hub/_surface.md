@@ -422,3 +422,6 @@ a cluster, so no family-AFS merge was performed here.
 - DEV Catalog: "Business Analyst" (v2.1, 0 starters) exists, twice; STAGE2-era 0-starter names absent. 0-starter agents on DEV also: Reflexion, Pytest: Quality Agent, AB test, User Story Creator, QA5-team, test var.
 - `get_agent_card(name)` is a SUBSTRING match ("test" opens "Pytest: Quality Agent") - verify modal name equals the candidate.
 - Platform banner "Got it" dialog blocks card clicks on /agents/discover on fresh load.
+
+## DEV Trending via filter rail, ELITEA-2366 fix pass (2026-12-28)
+- Discover initially renders NO `catalog-category-heading-*` sections until a chip is chosen; Trending chip (`..-chip-trending`, `data-selected` false->true) then shows 1 section: heading testid span "Trending" + sibling untagged span "(36)" (count), 6 cards. No reload icon (#1212). Only console error: gtag CSP (#3269).

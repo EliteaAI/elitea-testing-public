@@ -1,0 +1,3 @@
+{"at":"2026-12-28T12:00:00Z","branch":"tests/batch-fix-elitea-2366","base":"main","n":3,"run":1,"verdict":"green","detail":"lead gate, ELITEA-2366 trending spec, DEV, ~14.5s"}
+{"at":"2026-12-28T12:00:00Z","branch":"tests/batch-fix-elitea-2366","base":"main","n":3,"run":2,"verdict":"green","detail":"lead gate, ELITEA-2366 trending spec, DEV, ~14.5s"}
+{"at":"2026-12-28T12:00:00Z","branch":"tests/batch-fix-elitea-2366","base":"main","n":3,"run":3,"verdict":"green","detail":"lead gate, ELITEA-2366 trending spec, DEV, ~14.5s"}
