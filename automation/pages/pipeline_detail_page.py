@@ -10893,7 +10893,8 @@ class PipelineDetailPage(PipelineFormPage):
 
     def select_llm_node_toolkit(self, toolkit_name: str, timeout: int = 10000) -> None:
         """Add *toolkit_name* to the open LLM node's Toolkits multi-select (opens the node panel if needed)."""
-        self._ensure_node_panel_open(self.llm_node_toolkits_select, "llm", timeout=timeout)
+        # The Toolkits select sits inside the LLM panel's collapsed "Advanced" accordion (idempotent expand).
+        self.expand_node_panel_advanced_section(timeout=timeout, node_type="llm")
         self._wait_for_open_popovers_closed(timeout=timeout)
         self.llm_node_toolkits_select.click(timeout=timeout)
         option = self.page.locator(self.LLM_NODE_TOOLKITS_PICKER_OPTION).filter(has_text=toolkit_name).first

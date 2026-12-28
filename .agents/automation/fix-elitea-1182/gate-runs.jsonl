@@ -1,0 +1,3 @@
+{"run":1,"specs":["TestAgentCredentialIndicators","TestPipelineCredentialIndicators"],"result":"pass","secs":101.5}
+{"run":2,"specs":["TestAgentCredentialIndicators","TestPipelineCredentialIndicators"],"result":"pass","secs":102.3}
+{"run":3,"specs":["TestAgentCredentialIndicators","TestPipelineCredentialIndicators"],"result":"pass","secs":100.2}

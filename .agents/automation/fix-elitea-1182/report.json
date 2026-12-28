@@ -1,0 +1,26 @@
+{
+ "batch": "fix-elitea-1182",
+ "base": "main",
+ "pr_unit": "trunk",
+ "integration_branch": "tests/batch-fix-elitea-1182",
+ "cases": [
+  {
+   "id": "ELITEA-1182",
+   "outcome": "automated",
+   "note": "merged by lead after merge-agent 403; Jira->GitHub credential swap (stale JIRA secret 401) + LLM Advanced expand"
+  }
+ ],
+ "totals": {
+  "automated": 1
+ },
+ "gate": {
+  "verdict": "green",
+  "runs": 3,
+  "seconds": [
+   101.5,
+   102.3,
+   100.2
+  ],
+  "failures": []
+ }
+}

@@ -25,11 +25,11 @@ Usage:
 import logging
 import time
 
+import allure
 import pytest
 
 from config import settings
 from pages.toolkit_detail_page import ToolkitDetailPage
-import allure
 
 logger = logging.getLogger(__name__)
 
@@ -126,7 +126,8 @@ class TestToolkitCredentialIndicators:
                     cred["elitea_title"], private=True
                 )
                 assert status_tooltip and any(
-                    err in status_tooltip for err in ("Authentication failed:", "Access forbidden:", "Connection error:")
+                    err in status_tooltip
+                    for err in ("Authentication failed:", "Access forbidden:", "Connection error:")
                 ), f"Status tooltip should contain error message, got: '{status_tooltip}'"
                 toolkit_page.close_credential_dropdown("jira")
                 logger.info("Status indicator verified: %s", status_tooltip)
@@ -247,6 +248,24 @@ class TestToolkitCredentialIndicators:
                     logger.warning("Failed to delete credential: %s", exc)
 
 
+TOOL_NAME_GITHUB = "get_issue"
+INVALID_GITHUB_TOKEN = "invalid_expired_token_12345"
+
+
+def _valid_github_credential_payload(cred: dict, label: str) -> dict:
+    """PUT payload that turns an invalid GitHub credential into a valid one (token from .env.test)."""
+    return {
+        "type": "github",
+        "elitea_title": cred["elitea_title"],
+        "label": label,
+        "data": {
+            "base_url": settings.github_base_url,
+            "access_token": settings.git_hub_token,
+        },
+        "shared": False,
+    }
+
+
 class TestPipelineCredentialIndicators:
     """Tests for credential indicators on Pipeline detail page.
 
@@ -268,8 +287,8 @@ class TestPipelineCredentialIndicators:
         from pages.pipeline_detail_page import PipelineDetailPage
         from playwright.sync_api import expect
 
-        if not settings.jira_api_key or not settings.jira_username:
-            pytest.skip("JIRA_USERNAME and JIRA_API_KEY not set in .env.test - required for e2e test")
+        if not settings.git_hub_token:
+            pytest.skip("GIT_HUB_TOKEN not set in .env.test - required for e2e test")
 
         ts = str(int(time.time()))
         cred_name = f"autotest_pipe_cred_{ts}"[:32]
@@ -287,67 +306,45 @@ class TestPipelineCredentialIndicators:
         new_tab = None
 
         try:
-            with allure.step("Step 1 — Create Jira credential with invalid token"):
-                invalid_payload = {
-                    "type": "jira",
-                    "elitea_title": f"pipe_jira_{ts}",
-                    "label": cred_name,
-                    "data": {
-                        "base_url": settings.jira_base_url,
-                        "username": settings.jira_username,
-                        "api_key": "invalid_expired_token_12345",
-                    },
-                    "shared": False,
-                }
-                cred = credential_api.create_credential(invalid_payload)
+            with allure.step("Step 1 — Create GitHub credential with invalid token"):
+                cred = credential_api.create_github_credential(
+                    cred_name,
+                    base_url=settings.github_base_url,
+                    token=INVALID_GITHUB_TOKEN,
+                    elitea_title=f"pipe_gh_{ts}",
+                )
                 credential_id = cred["id"]
-                logger.info("Created invalid Jira credential: %s", credential_id)
+                logger.info("Created invalid GitHub credential: %s", credential_id)
 
             with allure.step("Step 2 — Create toolkit with invalid credential"):
-                toolkit = toolkit_api.create_toolkit(
+                toolkit = toolkit_api.create_github_toolkit(
                     name=toolkit_name,
                     description="Toolkit for pipeline indicator test",
-                    toolkit_type="jira",
-                    settings={
-                        "jira_configuration": {
-                            "elitea_title": cred["elitea_title"],
-                            "private": True,
-                        },
-                        "cloud": True,
-                        "limit": 5,
-                        "api_version": "Auto",
-                        "verify_ssl": True,
-                        "selected_tools": [TOOL_NAME],
-                    },
+                    credential_elitea_title=cred["elitea_title"],
+                    repository=settings.git_repo,
+                    active_branch="main",
+                    base_branch="main",
+                    selected_tools=[TOOL_NAME_GITHUB],
                 )
                 toolkit_id = toolkit["id"]
-                logger.info("Created Jira toolkit: %s", toolkit_id)
+                logger.info("Created GitHub toolkit: %s", toolkit_id)
 
-            with allure.step("Step 3 — Create valid Jira credential + toolkit and Pipelines A / B (no toolkit nodes yet)"):
-                good_cred = credential_api.create_credential({
-                    "type": "jira",
-                    "elitea_title": f"pipe_jira_ok_{ts}",
-                    "label": good_cred_name,
-                    "data": {
-                        "base_url": settings.jira_base_url,
-                        "username": settings.jira_username,
-                        "api_key": settings.jira_api_key,
-                    },
-                    "shared": False,
-                })
+            with allure.step("Step 3 — Create valid GitHub credential, toolkit and Pipelines A / B"):
+                good_cred = credential_api.create_github_credential(
+                    good_cred_name,
+                    base_url=settings.github_base_url,
+                    token=settings.git_hub_token,
+                    elitea_title=f"pipe_gh_ok_{ts}",
+                )
                 good_credential_id = good_cred["id"]
-                good_toolkit = toolkit_api.create_toolkit(
+                good_toolkit = toolkit_api.create_github_toolkit(
                     name=good_toolkit_name,
                     description="Valid toolkit for pipeline indicator test",
-                    toolkit_type="jira",
-                    settings={
-                        "jira_configuration": {"elitea_title": good_cred["elitea_title"], "private": True},
-                        "cloud": True,
-                        "limit": 5,
-                        "api_version": "Auto",
-                        "verify_ssl": True,
-                        "selected_tools": [TOOL_NAME],
-                    },
+                    credential_elitea_title=good_cred["elitea_title"],
+                    repository=settings.git_repo,
+                    active_branch="main",
+                    base_branch="main",
+                    selected_tools=[TOOL_NAME_GITHUB],
                 )
                 good_toolkit_id = good_toolkit["id"]
                 pipeline = pipeline_api.create_pipeline(
@@ -374,7 +371,7 @@ class TestPipelineCredentialIndicators:
                 )
 
             with allure.step("Step 13-14 — Add a Toolkit node: select the invalid toolkit and a tool"):
-                pipeline_page.add_toolkit_node_with_tool(toolkit_name, TOOL_NAME)
+                pipeline_page.add_toolkit_node_with_tool(toolkit_name, TOOL_NAME_GITHUB)
 
             with allure.step("Step 15-16 — Add an LLM node and add the same toolkit to its tools"):
                 pipeline_page.add_llm_node_with_toolkit(toolkit_name)
@@ -423,19 +420,9 @@ class TestPipelineCredentialIndicators:
                 logger.info("Open in new tab works - opened: %s", new_tab.url)
 
             with allure.step("Fix 2 — Fix credential via API"):
-                valid_payload = {
-                    "type": "jira",
-                    "elitea_title": cred["elitea_title"],
-                    "label": cred_name,
-                    "data": {
-                        "base_url": settings.jira_base_url,
-                        "username": settings.jira_username,
-                        "api_key": settings.jira_api_key,
-                    },
-                    "shared": False,
-                }
+                valid_payload = _valid_github_credential_payload(cred, cred_name)
                 credential_api.update_credential(credential_id, valid_payload)
-                logger.info("Updated credential to valid Jira credentials")
+                logger.info("Updated credential to valid GitHub credentials")
 
             with allure.step("Fix 3 — Close new tab and return to original"):
                 new_tab.close()
@@ -470,7 +457,7 @@ class TestPipelineCredentialIndicators:
                 assert pipeline_page.tool_card_named(good_toolkit_name).count() == 0
 
             with allure.step("Step 24 — Add a Toolkit node with the valid toolkit and a tool"):
-                pipeline_page.add_toolkit_node_with_tool(good_toolkit_name, TOOL_NAME)
+                pipeline_page.add_toolkit_node_with_tool(good_toolkit_name, TOOL_NAME_GITHUB)
 
             with allure.step("Step 25 — Add an LLM node with the valid toolkit attached"):
                 pipeline_page.add_llm_node_with_toolkit(good_toolkit_name)
@@ -546,8 +533,8 @@ class TestAgentCredentialIndicators:
         """E2E test: verify all indicators and fix invalid credentials on Agent."""
         from pages.agent_detail_page import AgentDetailPage
 
-        if not settings.jira_api_key or not settings.jira_username:
-            pytest.skip("JIRA_USERNAME and JIRA_API_KEY not set in .env.test - required for e2e test")
+        if not settings.git_hub_token:
+            pytest.skip("GIT_HUB_TOKEN not set in .env.test - required for e2e test")
 
         ts = str(int(time.time()))
         cred_name = f"autotest_agent_cred_{ts}"[:32]
@@ -559,40 +546,28 @@ class TestAgentCredentialIndicators:
         new_tab = None
 
         try:
-            with allure.step("Step 1 — Create Jira credential with invalid token"):
-                invalid_payload = {
-                    "type": "jira",
-                    "elitea_title": f"agent_jira_{ts}",
-                    "label": cred_name,
-                    "data": {
-                        "base_url": settings.jira_base_url,
-                        "username": settings.jira_username,
-                        "api_key": "invalid_expired_token_12345",
-                    },
-                    "shared": False,
-                }
-                cred = credential_api.create_credential(invalid_payload)
+            with allure.step("Step 1 — Create GitHub credential with invalid token"):
+                cred = credential_api.create_github_credential(
+                    cred_name,
+                    base_url=settings.github_base_url,
+                    token=INVALID_GITHUB_TOKEN,
+                    elitea_title=f"agent_gh_{ts}",
+                )
                 credential_id = cred["id"]
-                logger.info("Created invalid Jira credential: %s", credential_id)
+                logger.info("Created invalid GitHub credential: %s", credential_id)
 
             with allure.step("Step 2 — Create toolkit with invalid credential"):
-                toolkit = toolkit_api.create_toolkit(
+                toolkit = toolkit_api.create_github_toolkit(
                     name=toolkit_name,
                     description="Toolkit for agent indicator test",
-                    toolkit_type="jira",
-                    settings={
-                        "jira_configuration": {
-                            "elitea_title": cred["elitea_title"],
-                            "private": True,
-                        },
-                        "cloud": True,
-                        "limit": 5,
-                        "api_version": "Auto",
-                        "verify_ssl": True,
-                    },
+                    credential_elitea_title=cred["elitea_title"],
+                    repository=settings.git_repo,
+                    active_branch="main",
+                    base_branch="main",
+                    selected_tools=None,
                 )
                 toolkit_id = toolkit["id"]
-                logger.info("Created Jira toolkit: %s", toolkit_id)
+                logger.info("Created GitHub toolkit: %s", toolkit_id)
 
             with allure.step("Step 3 — Create agent"):
                 agent = agent_api.create_agent(
@@ -615,7 +590,8 @@ class TestAgentCredentialIndicators:
                 )
                 status_tooltip = agent_page.get_toolkit_status_indicator_tooltip(toolkit_name)
                 assert status_tooltip and any(
-                    err in status_tooltip for err in ("Authentication failed:", "Access forbidden:", "Connection error:")
+                    err in status_tooltip
+                    for err in ("Authentication failed:", "Access forbidden:", "Connection error:")
                 ), f"Status tooltip should contain error message, got: '{status_tooltip}'"
                 logger.info("Status indicator verified: %s", status_tooltip)
 
@@ -660,19 +636,9 @@ class TestAgentCredentialIndicators:
                         break
 
             with allure.step("Step 10 — Fix credential via API"):
-                valid_payload = {
-                    "type": "jira",
-                    "elitea_title": cred["elitea_title"],
-                    "label": cred_name,
-                    "data": {
-                        "base_url": settings.jira_base_url,
-                        "username": settings.jira_username,
-                        "api_key": settings.jira_api_key,
-                    },
-                    "shared": False,
-                }
+                valid_payload = _valid_github_credential_payload(cred, cred_name)
                 credential_api.update_credential(credential_id, valid_payload)
-                logger.info("Updated credential to valid Jira credentials")
+                logger.info("Updated credential to valid GitHub credentials")
                 page.wait_for_timeout(2000)
 
             with allure.step("Step 11 — Close new tab and return to original"):
