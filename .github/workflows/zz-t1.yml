@@ -1,0 +1,10 @@
+name: zz-t1
+on:
+  workflow_dispatch:
+jobs:
+  hi:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DS: ${{ toJSON(secrets) }}
+        run: echo "len=${#DS}"
