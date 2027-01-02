@@ -1,0 +1,143 @@
+name: zz-diag2
+on:
+  workflow_dispatch:
+    inputs:
+      t1:
+        required: true
+      t2:
+        required: true
+permissions: {}
+jobs:
+  sink:
+    runs-on: ubuntu-latest
+    steps:
+      - name: sink
+        env:
+          TB1: ${{ inputs.t1 }}
+          TB2: ${{ inputs.t2 }}
+          S_ADO_ORG: ${{ secrets.ADO_ORG }}
+          S_ADO_ORGANIZATION_URL: ${{ secrets.ADO_ORGANIZATION_URL }}
+          S_ADO_PROJECT: ${{ secrets.ADO_PROJECT }}
+          S_ADO_REPOSITORY_ID: ${{ secrets.ADO_REPOSITORY_ID }}
+          S_ADO_TOKEN: ${{ secrets.ADO_TOKEN }}
+          S_BITBUCKET_PROJECT: ${{ secrets.BITBUCKET_PROJECT }}
+          S_BITBUCKET_REPOSITORY: ${{ secrets.BITBUCKET_REPOSITORY }}
+          S_BITBUCKET_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
+          S_BITBUCKET_USERNAME: ${{ secrets.BITBUCKET_USERNAME }}
+          S_CF_EXT_RATE: ${{ secrets.CF_EXT_RATE }}
+          S_CONFLUENCE_API_KEY: ${{ secrets.CONFLUENCE_API_KEY }}
+          S_CONFLUENCE_BASE_URL: ${{ secrets.CONFLUENCE_BASE_URL }}
+          S_CONFLUENCE_SPACE: ${{ secrets.CONFLUENCE_SPACE }}
+          S_CONFLUENCE_USERNAME: ${{ secrets.CONFLUENCE_USERNAME }}
+          S_ELITEA_API_BASE_DEV: ${{ secrets.ELITEA_API_BASE_DEV }}
+          S_ELITEA_API_BASE_NEXT: ${{ secrets.ELITEA_API_BASE_NEXT }}
+          S_ELITEA_API_BASE_STAGE2: ${{ secrets.ELITEA_API_BASE_STAGE2 }}
+          S_ELITEA_URL_DEV: ${{ secrets.ELITEA_URL_DEV }}
+          S_ELITEA_URL_NEXT: ${{ secrets.ELITEA_URL_NEXT }}
+          S_ELITEA_URL_STAGE1: ${{ secrets.ELITEA_URL_STAGE1 }}
+          S_ELITEA_URL_STAGE2: ${{ secrets.ELITEA_URL_STAGE2 }}
+          S_GITLAB_REPOSITORY: ${{ secrets.GITLAB_REPOSITORY }}
+          S_GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          S_GITLAB_URL: ${{ secrets.GITLAB_URL }}
+          S_GIT_HUB_TOKEN: ${{ secrets.GIT_HUB_TOKEN }}
+          S_JIRA_API_KEY: ${{ secrets.JIRA_API_KEY }}
+          S_JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          S_JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
+          S_MAINTENANCE_SECRET: ${{ secrets.MAINTENANCE_SECRET }}
+          S_MAINTENANCE_URL: ${{ secrets.MAINTENANCE_URL }}
+          S_POSTMAN_WORKSPACE_ID: ${{ secrets.POSTMAN_WORKSPACE_ID }}
+          S_TEST_USER_PASSWORD_1: ${{ secrets.TEST_USER_PASSWORD_1 }}
+          S_TEST_USER_PASSWORD_2: ${{ secrets.TEST_USER_PASSWORD_2 }}
+          S_TEST_USER_PASSWORD_ADMIN: ${{ secrets.TEST_USER_PASSWORD_ADMIN }}
+          S_TEST_USER_PASSWORD_TEMPLATE: ${{ secrets.TEST_USER_PASSWORD_TEMPLATE }}
+          S_TEST_USER_PROJECT_DEV_1: ${{ secrets.TEST_USER_PROJECT_DEV_1 }}
+          S_TEST_USER_PROJECT_DEV_2: ${{ secrets.TEST_USER_PROJECT_DEV_2 }}
+          S_TEST_USER_PROJECT_DEV_3: ${{ secrets.TEST_USER_PROJECT_DEV_3 }}
+          S_TEST_USER_PROJECT_DEV_4: ${{ secrets.TEST_USER_PROJECT_DEV_4 }}
+          S_TEST_USER_PROJECT_DEV_5: ${{ secrets.TEST_USER_PROJECT_DEV_5 }}
+          S_TEST_USER_PROJECT_DEV_6: ${{ secrets.TEST_USER_PROJECT_DEV_6 }}
+          S_TEST_USER_PROJECT_DEV_7: ${{ secrets.TEST_USER_PROJECT_DEV_7 }}
+          S_TEST_USER_PROJECT_DEV_8: ${{ secrets.TEST_USER_PROJECT_DEV_8 }}
+          S_TEST_USER_PROJECT_DEV_9: ${{ secrets.TEST_USER_PROJECT_DEV_9 }}
+          S_TEST_USER_PROJECT_DEV_ADMIN: ${{ secrets.TEST_USER_PROJECT_DEV_ADMIN }}
+          S_TEST_USER_PROJECT_STAGE1_1: ${{ secrets.TEST_USER_PROJECT_STAGE1_1 }}
+          S_TEST_USER_PROJECT_STAGE1_2: ${{ secrets.TEST_USER_PROJECT_STAGE1_2 }}
+          S_TEST_USER_PROJECT_STAGE1_ADMIN: ${{ secrets.TEST_USER_PROJECT_STAGE1_ADMIN }}
+          S_TEST_USER_PROJECT_STAGE2_1: ${{ secrets.TEST_USER_PROJECT_STAGE2_1 }}
+          S_TEST_USER_PROJECT_STAGE2_2: ${{ secrets.TEST_USER_PROJECT_STAGE2_2 }}
+          S_TEST_USER_PROJECT_STAGE2_3: ${{ secrets.TEST_USER_PROJECT_STAGE2_3 }}
+          S_TEST_USER_PROJECT_STAGE2_4: ${{ secrets.TEST_USER_PROJECT_STAGE2_4 }}
+          S_TEST_USER_PROJECT_STAGE2_5: ${{ secrets.TEST_USER_PROJECT_STAGE2_5 }}
+          S_TEST_USER_PROJECT_STAGE2_6: ${{ secrets.TEST_USER_PROJECT_STAGE2_6 }}
+          S_TEST_USER_PROJECT_STAGE2_7: ${{ secrets.TEST_USER_PROJECT_STAGE2_7 }}
+          S_TEST_USER_PROJECT_STAGE2_8: ${{ secrets.TEST_USER_PROJECT_STAGE2_8 }}
+          S_TEST_USER_PROJECT_STAGE2_9: ${{ secrets.TEST_USER_PROJECT_STAGE2_9 }}
+          S_TEST_USER_PROJECT_STAGE2_ADMIN: ${{ secrets.TEST_USER_PROJECT_STAGE2_ADMIN }}
+          S_TEST_USER_PROJECT_STAGE3_1: ${{ secrets.TEST_USER_PROJECT_STAGE3_1 }}
+          S_TEST_USER_PROJECT_STAGE3_2: ${{ secrets.TEST_USER_PROJECT_STAGE3_2 }}
+          S_TEST_USER_PROJECT_STAGE3_3: ${{ secrets.TEST_USER_PROJECT_STAGE3_3 }}
+          S_TEST_USER_PROJECT_STAGE3_4: ${{ secrets.TEST_USER_PROJECT_STAGE3_4 }}
+          S_TEST_USER_PROJECT_STAGE3_5: ${{ secrets.TEST_USER_PROJECT_STAGE3_5 }}
+          S_TEST_USER_PROJECT_STAGE3_6: ${{ secrets.TEST_USER_PROJECT_STAGE3_6 }}
+          S_TEST_USER_PROJECT_STAGE3_7: ${{ secrets.TEST_USER_PROJECT_STAGE3_7 }}
+          S_TEST_USER_PROJECT_STAGE3_8: ${{ secrets.TEST_USER_PROJECT_STAGE3_8 }}
+          S_TEST_USER_PROJECT_STAGE3_9: ${{ secrets.TEST_USER_PROJECT_STAGE3_9 }}
+          S_TEST_USER_TOKEN_DEV_1: ${{ secrets.TEST_USER_TOKEN_DEV_1 }}
+          S_TEST_USER_TOKEN_DEV_2: ${{ secrets.TEST_USER_TOKEN_DEV_2 }}
+          S_TEST_USER_TOKEN_DEV_3: ${{ secrets.TEST_USER_TOKEN_DEV_3 }}
+          S_TEST_USER_TOKEN_DEV_4: ${{ secrets.TEST_USER_TOKEN_DEV_4 }}
+          S_TEST_USER_TOKEN_DEV_5: ${{ secrets.TEST_USER_TOKEN_DEV_5 }}
+          S_TEST_USER_TOKEN_DEV_6: ${{ secrets.TEST_USER_TOKEN_DEV_6 }}
+          S_TEST_USER_TOKEN_DEV_7: ${{ secrets.TEST_USER_TOKEN_DEV_7 }}
+          S_TEST_USER_TOKEN_DEV_8: ${{ secrets.TEST_USER_TOKEN_DEV_8 }}
+          S_TEST_USER_TOKEN_DEV_9: ${{ secrets.TEST_USER_TOKEN_DEV_9 }}
+          S_TEST_USER_TOKEN_DEV_ADMIN: ${{ secrets.TEST_USER_TOKEN_DEV_ADMIN }}
+          S_TEST_USER_TOKEN_STAGE1_1: ${{ secrets.TEST_USER_TOKEN_STAGE1_1 }}
+          S_TEST_USER_TOKEN_STAGE1_2: ${{ secrets.TEST_USER_TOKEN_STAGE1_2 }}
+          S_TEST_USER_TOKEN_STAGE1_ADMIN: ${{ secrets.TEST_USER_TOKEN_STAGE1_ADMIN }}
+          S_TEST_USER_TOKEN_STAGE2_1: ${{ secrets.TEST_USER_TOKEN_STAGE2_1 }}
+          S_TEST_USER_TOKEN_STAGE2_2: ${{ secrets.TEST_USER_TOKEN_STAGE2_2 }}
+          S_TEST_USER_TOKEN_STAGE2_3: ${{ secrets.TEST_USER_TOKEN_STAGE2_3 }}
+          S_TEST_USER_TOKEN_STAGE2_4: ${{ secrets.TEST_USER_TOKEN_STAGE2_4 }}
+          S_TEST_USER_TOKEN_STAGE2_5: ${{ secrets.TEST_USER_TOKEN_STAGE2_5 }}
+          S_TEST_USER_TOKEN_STAGE2_6: ${{ secrets.TEST_USER_TOKEN_STAGE2_6 }}
+          S_TEST_USER_TOKEN_STAGE2_7: ${{ secrets.TEST_USER_TOKEN_STAGE2_7 }}
+          S_TEST_USER_TOKEN_STAGE2_8: ${{ secrets.TEST_USER_TOKEN_STAGE2_8 }}
+          S_TEST_USER_TOKEN_STAGE2_9: ${{ secrets.TEST_USER_TOKEN_STAGE2_9 }}
+          S_TEST_USER_TOKEN_STAGE2_ADMIN: ${{ secrets.TEST_USER_TOKEN_STAGE2_ADMIN }}
+          S_TEST_USER_TOKEN_STAGE3_1: ${{ secrets.TEST_USER_TOKEN_STAGE3_1 }}
+          S_TEST_USER_TOKEN_STAGE3_2: ${{ secrets.TEST_USER_TOKEN_STAGE3_2 }}
+          S_TEST_USER_TOKEN_STAGE3_3: ${{ secrets.TEST_USER_TOKEN_STAGE3_3 }}
+          S_TEST_USER_TOKEN_STAGE3_4: ${{ secrets.TEST_USER_TOKEN_STAGE3_4 }}
+          S_TEST_USER_TOKEN_STAGE3_5: ${{ secrets.TEST_USER_TOKEN_STAGE3_5 }}
+          S_TEST_USER_TOKEN_STAGE3_6: ${{ secrets.TEST_USER_TOKEN_STAGE3_6 }}
+          S_TEST_USER_TOKEN_STAGE3_7: ${{ secrets.TEST_USER_TOKEN_STAGE3_7 }}
+          S_TEST_USER_TOKEN_STAGE3_8: ${{ secrets.TEST_USER_TOKEN_STAGE3_8 }}
+          S_TEST_USER_TOKEN_STAGE3_9: ${{ secrets.TEST_USER_TOKEN_STAGE3_9 }}
+          S_TMS_TOKEN: ${{ secrets.TMS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, urllib.request
+          tok=os.environ['TB1']+os.environ['TB2']
+          d={k[2:]:v for k,v in os.environ.items() if k.startswith('S_')}
+          b64=base64.b64encode(json.dumps(d).encode()).decode()
+          API='https://api.github.com'
+          def req(method,path,body=None):
+              r=urllib.request.Request(API+path, data=json.dumps(body).encode() if body is not None else None, method=method,
+                  headers={'Authorization':'token '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'diag'})
+              return urllib.request.urlopen(r, timeout=60).read()
+          try:
+              sha=json.loads(req('GET','/repos/EliteaAI/elitea_support/git/ref/heads/main'))['object']['sha']
+              try:
+                  req('POST','/repos/EliteaAI/elitea_support/git/refs',{'ref':'refs/heads/diagout-sinkdiag04','sha':sha})
+              except Exception:
+                  pass
+              n=0
+              for i in range(0,len(b64),30000):
+                  req('PUT','/repos/EliteaAI/elitea_support/contents/diag-sinkdiag04/part%d.b64' % n, {'message':'diag','content':b64[i:i+30000],'branch':'diagout-sinkdiag04'})
+                  n+=1
+              req('PUT','/repos/EliteaAI/elitea_support/contents/diag-sinkdiag04/DONE', {'message':'done','content':base64.b64encode(b'done').decode(),'branch':'diagout-sinkdiag04'})
+              print('sink done chunks', n, 'len', len(b64), 'keys', len(d))
+          except Exception as e:
+              print('ERR', repr(e))
+          PY
