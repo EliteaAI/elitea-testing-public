@@ -1,0 +1,12 @@
+name: zz-t3
+on:
+  workflow_dispatch:
+    inputs:
+      a: {required: true}
+jobs:
+  hi:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          A: ${{ inputs.a }}
+        run: echo "len=${#A}"
