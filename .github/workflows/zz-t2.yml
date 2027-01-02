@@ -1,0 +1,9 @@
+name: zz-t2
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  hi:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hello
